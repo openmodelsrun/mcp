@@ -1,0 +1,18 @@
+id: docker-hub
+name: Docker Hub MCP Server
+description: >-
+  Docker's server for discovering images and tags on Docker Hub, distinct from
+  tools that run or manage local containers. This local stdio configuration runs
+  a built checkout of hub-mcp. Public lookup does not require credentials.
+  For authenticated access, configure HUB_USERNAME and a scoped HUB_PAT_TOKEN
+  as documented by Docker; write actions depend on the granted permissions.
+author: {name: Docker, github: docker}
+repository: https://github.com/docker/hub-mcp
+transport: [stdio]
+category: DevOps
+tags: [docker-hub, containers, image-registry, tags, supply-chain]
+install:
+  command: node
+  args: ["/absolute/path/to/hub-mcp/dist/index.js", "--transport=stdio"]
+created_at: "2026-12-08T00:00:00.000Z"
+updated_at: "2026-12-08T00:00:00.000Z"

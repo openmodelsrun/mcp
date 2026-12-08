@@ -1,0 +1,16 @@
+id: turso-cloud
+name: Turso Cloud MCP Server
+description: >-
+  Hosted MCP for Turso Cloud organizations, database groups, and databases.
+  Inspect database inventory or run SQL with the permissions approved during
+  OAuth sign-in. The official agent plugin repository documents the remote
+  setup; this entry is not the local Turso database engine's stdio server.
+author: {name: Turso, github: tursodatabase}
+repository: https://github.com/tursodatabase/turso-mcp
+transport: [http-streaming]
+category: Database
+tags: [turso, database, sqlite, libsql, oauth]
+install:
+  url: https://mcp.turso.ai/mcp
+created_at: "2026-12-08T00:00:00.000Z"
+updated_at: "2026-12-08T00:00:00.000Z"

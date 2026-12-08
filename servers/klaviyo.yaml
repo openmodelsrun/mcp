@@ -1,0 +1,15 @@
+id: klaviyo
+name: Klaviyo MCP Server
+description: >-
+  Official OAuth connection for Klaviyo marketing data. Inspect campaigns, flows,
+  and performance in the authorized account. This configuration selects the
+  documented read-only tool set rather than enabling account changes by default.
+author: {name: Klaviyo, github: klaviyo}
+repository: https://developers.klaviyo.com/en/docs/connect_to_the_klaviyo_mcp_server
+transport: [http-streaming]
+category: Communication
+tags: [klaviyo, email, campaigns, marketing-analytics, oauth]
+install:
+  url: "https://mcp.klaviyo.com/mcp?read-only=true"
+created_at: "2026-12-08T00:00:00.000Z"
+updated_at: "2026-12-08T00:00:00.000Z"

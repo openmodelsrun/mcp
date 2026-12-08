@@ -1,0 +1,16 @@
+id: amplitude
+name: Amplitude MCP Server
+description: >-
+  OAuth-protected access to Amplitude projects, taxonomy, charts, dashboards,
+  cohorts, and experiments. It can query and modify content according to your
+  account role. This is the US analytics endpoint, not the public docs server;
+  the vendor also documents a separate EU endpoint.
+author: {name: Amplitude, github: amplitude}
+repository: https://www.amplitude.com/docs/amplitude-ai/amplitude-mcp/other-clients
+transport: [http-streaming]
+category: Productivity
+tags: [amplitude, product-analytics, dashboards, cohorts, experiments, oauth]
+install:
+  url: https://mcp.amplitude.com/mcp
+created_at: "2026-12-08T00:00:00.000Z"
+updated_at: "2026-12-08T00:00:00.000Z"
