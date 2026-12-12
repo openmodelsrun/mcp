@@ -1,0 +1,30 @@
+id: mimikflow
+name: MimikFlow MCP Server
+description: >
+  Official hosted MCP server for MimikFlow, an AI SDR. Lets an agent work hot sales leads:
+  see leads and their dated buying signals (fundraising, hiring, new role), people engaging
+  with your or a competitor's posts and profile visitors; follow up on LinkedIn, email and
+  WhatsApp; see who to call first; review replies waiting for approval; and track campaigns
+  and booked meetings. Remote Streamable HTTP endpoint at https://mimikflow.com/api/mcp with
+  OAuth 2.1 sign-in (PKCE, dynamic client registration), no API key. Requires a MimikFlow
+  account (paid, 14-day free trial). Some tools send real messages or spend account credits.
+author:
+  name: MimikFlow
+  github: mohamedalani
+repository: https://github.com/mohamedalani/mimikflow-mcp
+transport:
+  - http-streaming
+category: Communication
+tags:
+  - sales
+  - lead-generation
+  - prospecting
+  - outreach
+  - crm
+  - linkedin
+  - email
+  - whatsapp
+  - remote
+  - oauth
+created_at: "2026-12-04T00:00:00.000Z"
+updated_at: "2026-12-04T00:00:00.000Z"
