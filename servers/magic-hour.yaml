@@ -1,10 +1,11 @@
 id: magic-hour
 name: Magic Hour MCP Server
-description: Official hosted Magic Hour MCP server with 58 tools in public discovery for image, video and audio
+description: Official hosted Magic Hour MCP server with 62 tools in public discovery for image, video and audio
   generation and editing, asset handling, project management and workflow guidance. The catalog includes music
-  generation, text-to-speech and voice cloning. Availability depends on account eligibility. Tool calls require
-  authentication. Generation can consume credits, and some tools create or delete projects. Connect over Streamable
-  HTTP at https://mcp.magichour.ai/ or use the stdio bridge below.
+  generation, text-to-speech and voice cloning. Available models and settings depend on the account plan. Tool
+  calls require authentication. Generation can consume credits, some tools create or delete projects, and two
+  tools return a checkout link for buying credits. Connect over Streamable HTTP at https://mcp.magichour.ai/
+  or use the stdio bridge below.
 author:
   name: Magic Hour
   github: magichourhq
@@ -23,7 +24,7 @@ tags:
 - remote-mcp
 - oauth
 created_at: '2026-08-30T00:00:00.000Z'
-updated_at: '2026-11-29T03:01:37.458Z'
+updated_at: '2026-12-12T05:56:01.000Z'
 tools:
 - name: get_workflow_guide
   description: Returns required inputs, ordered steps, example requests and review criteria for supported Magic
@@ -46,6 +47,13 @@ tools:
         - talking-photo
         - media-apis
         type: string
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - workflow
     type: object
@@ -62,9 +70,11 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             type: string
           mime_type:
             default: ''
@@ -80,6 +90,13 @@ tools:
         type: object
         description: The native attached image. ChatGPT supplies download_url and file_id; direct MCP callers
           must supply that file object, not a bare file ID, filename or local path.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - image
     type: object
@@ -98,9 +115,11 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             type: string
           mime_type:
             default: ''
@@ -122,16 +141,71 @@ tools:
         - image
         - audio
         type: string
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - file
     - media_type
+    type: object
+- name: get_last_frame
+  description: Takes the last frame of a completed Magic Hour video project and uploads it as an image to the
+    connected account. Returns file_path, usable as the start image of create_video_from_image to continue
+    the video from where it ends. Does not generate media or spend credits.
+  input_schema:
+    additionalProperties: false
+    properties:
+      id:
+        description: ID of a completed video project on the connected account.
+        type: string
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required:
+    - id
+    type: object
+- name: get_first_frame
+  description: 'Takes the first frame of a completed Magic Hour video project and uploads it as an image to
+    the connected account. Returns file_path, usable wherever a tool takes an image: for example to edit the
+    frame and animate the result, or as the end image of create_video_from_image so a new clip ends where this
+    video starts. Does not generate media or spend credits.'
+  input_schema:
+    additionalProperties: false
+    properties:
+      id:
+        description: ID of a completed video project on the connected account.
+        type: string
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required:
+    - id
     type: object
 - name: ping
   description: Checks that the Magic Hour server is reachable. Use for connectivity troubleshooting; it does
     not validate API credentials or account access. Makes no media or project changes.
   input_schema:
     additionalProperties: false
-    properties: {}
+    properties:
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     type: object
 - name: create_credit_checkout
   description: Returns a checkout link for a one-time credit pack purchase on the connected Magic Hour account.
@@ -154,6 +228,13 @@ tools:
         - type: 'null'
         default: null
         description: Credit packs to start with, when the user names a number. Takes priority over credit_shortfall.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     type: object
 - name: wait_for_video_project
   description: Polls an existing video project until it completes, fails, is canceled, or times out. Read-only.
@@ -185,6 +266,13 @@ tools:
         default: 0
         description: Reserved for compatibility. Video waits do not inline downloads; leave at zero.
         type: integer
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
     type: object
@@ -225,6 +313,13 @@ tools:
         description: Positive maximum raw bytes per preview, capped by the remaining 8 MiB total budget. Larger
           outputs remain available by URL.
         type: integer
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
     type: object
@@ -265,75 +360,156 @@ tools:
         description: Positive maximum raw bytes per preview, capped by the remaining 8 MiB total budget. Larger
           outputs remain available by URL.
         type: integer
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
     type: object
 - name: fetch_image_download
-  description: Fetch a completed project's image as inline MCP image content for compatible clients. Use the
-    exact signed download URL, including query parameters. Requires HTTPS at the configured Magic Hour media
-    host. Read-only; inline content is limited to 8 MiB, or a smaller requested max_bytes. Returns the original-file
-    download link when the media exceeds this limit. For playback or downloads in ChatGPT, open Magic Hour’s
-    result card with get_image_project or wait_for_image_project using the existing project ID. When this tool
-    shows a result card in ChatGPT, use its Download control. Do not put the signed URL in a chat link.
+  description: Fetch a completed project's image as inline MCP image content for compatible clients. Use project_id
+    to obtain a fresh link for an existing result. Supply the old URL as well to preserve the selected output
+    if the list changed order. Use the exact signed download URL, including query parameters. Requires HTTPS
+    at the configured Magic Hour media host. Read-only; inline content is limited to 8 MiB, or a smaller requested
+    max_bytes. Returns the original-file download link when the media exceeds this limit. For playback or downloads
+    in ChatGPT, open Magic Hour’s result card with get_image_project or wait_for_image_project using the existing
+    project ID. When this tool shows a result card in ChatGPT, use its Download control. Do not put the signed
+    URL in a chat link.
   input_schema:
     additionalProperties: false
     properties:
       download_url:
-        description: Exact HTTPS URL from a completed project’s downloads or exact_download_urls. Preserve
-          all query parameters; must use the configured Magic Hour media host.
-        type: string
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: Exact signed HTTPS URL from a completed project, including all query parameters. Optional
+          when using project_id.
       max_bytes:
         default: 8388608
         description: Positive maximum inline download bytes, capped at 8388608 bytes (8 MiB). Larger files
           return an original-file download link.
         type: integer
-    required:
-    - download_url
+      project_id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: Existing completed project ID. Use it to refresh a signed URL with the connected account,
+          including after it expires.
+      output_index:
+        anyOf:
+        - minimum: 1
+          type: integer
+        - type: 'null'
+        default: null
+        description: One-based output position when starting with a project ID. Defaults to the first output
+          when no earlier URL identifies an output.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     type: object
 - name: fetch_audio_download
-  description: Fetch a completed project's audio as inline MCP audio content for compatible clients. Use the
-    exact signed download URL, including query parameters. Requires HTTPS at the configured Magic Hour media
-    host. Read-only; inline content is limited to 8 MiB, or a smaller requested max_bytes. Returns the original-file
-    download link when the media exceeds this limit. For playback or downloads in ChatGPT, open Magic Hour’s
-    result card with get_audio_project or wait_for_audio_project using the existing project ID. When this tool
-    shows a result card in ChatGPT, use its Download control. Do not put the signed URL in a chat link.
+  description: Fetch a completed project's audio as inline MCP audio content for compatible clients. Use project_id
+    to obtain a fresh link for an existing result. Supply the old URL as well to preserve the selected output
+    if the list changed order. Use the exact signed download URL, including query parameters. Requires HTTPS
+    at the configured Magic Hour media host. Read-only; inline content is limited to 8 MiB, or a smaller requested
+    max_bytes. Returns the original-file download link when the media exceeds this limit. For playback or downloads
+    in ChatGPT, open Magic Hour’s result card with get_audio_project or wait_for_audio_project using the existing
+    project ID. When this tool shows a result card in ChatGPT, use its Download control. Do not put the signed
+    URL in a chat link.
   input_schema:
     additionalProperties: false
     properties:
       download_url:
-        description: Exact HTTPS URL from a completed project’s downloads or exact_download_urls. Preserve
-          all query parameters; must use the configured Magic Hour media host.
-        type: string
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: Exact signed HTTPS URL from a completed project, including all query parameters. Optional
+          when using project_id.
       max_bytes:
         default: 8388608
         description: Positive maximum inline download bytes, capped at 8388608 bytes (8 MiB). Larger files
           return an original-file download link.
         type: integer
-    required:
-    - download_url
+      project_id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: Existing completed project ID. Use it to refresh a signed URL with the connected account,
+          including after it expires.
+      output_index:
+        anyOf:
+        - minimum: 1
+          type: integer
+        - type: 'null'
+        default: null
+        description: One-based output position when starting with a project ID. Defaults to the first output
+          when no earlier URL identifies an output.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     type: object
 - name: fetch_video_download
   description: Fetch a completed project's video as an embedded MCP binary resource for compatible clients.
-    Use the exact signed download URL, including query parameters. Requires HTTPS at the configured Magic Hour
-    media host. Read-only; inline content is limited to 8 MiB, or a smaller requested max_bytes. Returns the
-    original-file download link when the media exceeds this limit. For playback or downloads in ChatGPT, open
-    Magic Hour’s result card with get_video_project or wait_for_video_project using the existing project ID.
-    When this tool shows a result card in ChatGPT, use its Download control. Do not put the signed URL in a
-    chat link.
+    Use project_id to obtain a fresh link for an existing result. Supply the old URL as well to preserve the
+    selected output if the list changed order. Use the exact signed download URL, including query parameters.
+    Requires HTTPS at the configured Magic Hour media host. Read-only; inline content is limited to 8 MiB,
+    or a smaller requested max_bytes. Returns the original-file download link when the media exceeds this limit.
+    For playback or downloads in ChatGPT, open Magic Hour’s result card with get_video_project or wait_for_video_project
+    using the existing project ID. When this tool shows a result card in ChatGPT, use its Download control.
+    Do not put the signed URL in a chat link.
   input_schema:
     additionalProperties: false
     properties:
       download_url:
-        description: Exact HTTPS URL from a completed project’s downloads or exact_download_urls. Preserve
-          all query parameters; must use the configured Magic Hour media host.
-        type: string
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: Exact signed HTTPS URL from a completed project, including all query parameters. Optional
+          when using project_id.
       max_bytes:
         default: 8388608
         description: Positive maximum inline download bytes, capped at 8388608 bytes (8 MiB). Larger files
           return an original-file download link.
         type: integer
-    required:
-    - download_url
+      project_id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: Existing completed project ID. Use it to refresh a signed URL with the connected account,
+          including after it expires.
+      output_index:
+        anyOf:
+        - minimum: 1
+          type: integer
+        - type: 'null'
+        default: null
+        description: One-based output position when starting with a project ID. Defaults to the first output
+          when no earlier URL identifies an output.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     type: object
 - name: get_account_info
   description: Returns credit balance and subscription details for the connected account. Use to inspect account
@@ -341,8 +517,16 @@ tools:
     for plan access. Read-only; this is not a request-specific cost quote or model-eligibility check.
   input_schema:
     type: object
-    properties: {}
+    properties:
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required: []
+    additionalProperties: false
 - name: checkout_create
   description: Create a Stripe Checkout link for the account that owns the API key. Nothing is charged until
     the checkout is completed in a browser.
@@ -366,8 +550,16 @@ tools:
         description: Credits a blocked request is missing, e.g. `credit_shortfall` from a 402 response. The
           checkout starts with enough packs to cover it. Defaults to one pack.
         example: 150
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - type
+    additionalProperties: false
 - name: estimate_image
   description: Get the credits an image create request charges. Pass `tool`, then the fields below that the
     tool's create request uses, with the same values. Does not create a project or spend credits. It prices
@@ -416,14 +608,22 @@ tools:
         type: string
         description: The `style.mode` of the create request. Used by `ai-image-upscaler`. One of `preserve`,
           `balanced`, `creative`. Defaults to `balanced`.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - tool
+    additionalProperties: false
 - name: estimate_video
   description: Get the credits a video create request charges when it is submitted. Pass `tool`, then the fields
     below that the tool's create request uses, with the same values. Tools billed per frame charge an estimate
     at submission, assuming 30 fps for an uploaded video, and settle to the frames that render. Does not create
-    a project or spend credits. It prices the fields passed here. It does not check your plan, your balance
-    or the rest of the create request.
+    a project or spend credits. It prices the fields passed here. It does not check whether your plan allows
+    the request, your balance or the rest of the create request.
   input_schema:
     type: object
     properties:
@@ -455,12 +655,14 @@ tools:
         type: string
         example: kling-3.0
         description: The `model` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`,
-          `ai-video-editor`, `character-replace`.
+          `ai-video-editor`, `character-replace`. `image-to-video` and `text-to-video` default to `default`,
+          the model the create request picks for your plan, resolution and duration.
       resolution:
         type: string
         example: 720p
         description: The `resolution` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`,
           `ai-video-editor`, `character-replace`, `audio-to-video`, `ai-video-translator`, `ai-video-upscaler`.
+          `image-to-video` and `text-to-video` default to the resolution the create request uses on your plan.
           `ai-video-translator` defaults to `480p`.
       audio:
         type: boolean
@@ -470,9 +672,17 @@ tools:
         type: boolean
         description: Whether any of the create request's `references` is a video. Used by `text-to-video`.
           Defaults to `false`.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - tool
     - end_seconds
+    additionalProperties: false
 - name: estimate_audio
   description: Get the credits an audio create request charges. Pass `tool`, then the field below that the
     tool's create request uses. Does not create a project or spend credits. It prices the fields passed here.
@@ -497,8 +707,16 @@ tools:
       duration:
         type: integer
         description: The `duration` of the create request. Used by `ai-music-generator`.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - tool
+    additionalProperties: false
 - name: list_saved_items
   description: Lists the account's active saved characters, references, voice recordings, moodboards and brand
     kits, newest first. Reusable paths are in each item's assets[].file_path; temporary signed URLs support
@@ -527,7 +745,15 @@ tools:
         minLength: 1
         type: string
         description: Opaque pagination cursor from the previous response's next_cursor.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required: []
+    additionalProperties: false
 - name: voices_list
   description: List the voices available for text-to-speech. Use a voice's `id` as `style.voice_name` in the
     AI Voice Generator API. To fetch the next page, pass the response's next_cursor as cursor.
@@ -545,12 +771,19 @@ tools:
         minLength: 1
         type: string
         description: Opaque pagination cursor from the previous response's next_cursor.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required: []
+    additionalProperties: false
 - name: get_upload_urls
-  description: Creates presigned upload URL and file-path pairs for local media. Use when your client can PUT
-    the raw bytes to upload_url, then pass file_path to the create tool. For a ChatGPT attachment, use the
-    creation tool's attachment field, upload_chatgpt_image, or upload_chatgpt_media. This tool only issues
-    upload URLs.
+  description: For clients outside ChatGPT that can PUT raw media bytes. Returns presigned upload_url and file_path
+    pairs. PUT the bytes to upload_url, then pass file_path to the creation tool. In ChatGPT, use the creation
+    tool's attachment field, upload_chatgpt_image, or upload_chatgpt_media.
   input_schema:
     type: object
     properties:
@@ -584,8 +817,16 @@ tools:
           extension: mp4
         - type: audio
           extension: mp3
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - items
+    additionalProperties: false
 - name: get_face_detection_results
   description: Returns a face-detection job's status and detected faces. Use with the id from detect_faces
     to inspect progress and choose face mappings before a selected-face swap. Read-only; faces may populate
@@ -597,8 +838,16 @@ tools:
         type: string
         example: uuid-example
         description: The id of the task. This value is returned by the [face detection API](https://docs.magichour.ai/api-reference/files/face-detection#response-id).
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
+    additionalProperties: false
 - name: detect_faces
   description: Starts an asynchronous face-detection task for a supplied image or video and returns its id
     and charge information. Use before a selected-face swap, then retrieve its status and detected faces with
@@ -641,10 +890,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -669,10 +920,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -703,9 +956,50 @@ tools:
         assets:
           required:
           - target_file_path
+    additionalProperties: false
+- name: list_video_projects
+  description: Finds the account's existing videos in creation order, newest first, when the user has no project
+    ID. For the most recently created video that has finished, pass status=complete and limit=1. Open the returned
+    project with get_video_project. Show a short list (limit=5) only when the user asks to choose. If items
+    is empty, say there are no matching videos yet. Read-only. Starts no render and spends no credits.
+  input_schema:
+    type: object
+    properties:
+      status:
+        enum:
+        - draft
+        - queued
+        - rendering
+        - complete
+        - error
+        - canceled
+        type: string
+        example: complete
+        description: Only return videos with this status.
+      limit:
+        maximum: 100.0
+        minimum: 1.0
+        type: integer
+        default: 20
+        example: 20
+        description: Maximum number of videos to return. Defaults to 20.
+      cursor:
+        minLength: 1
+        type: string
+        description: Opaque pagination cursor from the previous response's next_cursor.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required: []
+    additionalProperties: false
 - name: get_video_project
   description: Open a saved video in Magic Hour’s result card with Play and Download in ChatGPT. Use when someone
-    asks to see, play, download or reopen an existing video. Pass the existing project ID. Read-only.
+    asks to see, play, download or reopen an existing video. Pass the existing project ID; without one, find
+    it with list_video_projects. Read-only.
   input_schema:
     type: object
     properties:
@@ -714,8 +1008,16 @@ tools:
         example: cuid-example
         description: Unique ID of the video project. This value is returned by all of the POST APIs that create
           a video.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
+    additionalProperties: false
 - name: delete_video_project
   description: Deletes the video project and attempts to delete its completed output. Cannot be undone; confirm
     with the user first.
@@ -727,8 +1029,16 @@ tools:
         example: cuid-example
         description: Unique ID of the video project. This value is returned by all of the POST APIs that create
           a video.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
+    additionalProperties: false
 - name: create_talking_photo
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -840,10 +1150,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -868,10 +1180,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -913,6 +1227,7 @@ tools:
           assets:
             required:
             - audio_file_path
+    additionalProperties: false
 - name: create_spoken_ad_video
   description: Use a prepared image and a written script to generate a spoken ad with synthesized dialogue.
     For a still portrait and an existing speech recording, use create_talking_photo. Starts a background job
@@ -959,7 +1274,7 @@ tools:
 
           * kling-3.0: 2304 characters.
 
-          * ltx-2.5: 3804 characters.
+          * ltx-2.5: 9804 characters.
 
           * veo3.1: 2500 characters.
 
@@ -1001,10 +1316,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -1036,6 +1353,7 @@ tools:
         assets:
           required:
           - image_file_path
+    additionalProperties: false
 - name: edit_video
   description: Edits the appearance or content of a supplied video segment using a text prompt. Use with a
     source video, the requested changes and the clip end time. Starts a background job that costs credits;
@@ -1072,8 +1390,8 @@ tools:
         minimum: 0.1
         type: number
         description: 'End time of your clip in seconds. Must be greater than `start_seconds`. Allowed duration
-          depends on model: `gemini-omni-1.2`: 3-15s, `wan-3.0`: 2-15s, `ltx-2.5`: 0.5-60s (30s at 1080p),
-          `kling-4.0`: 3-30s.
+          depends on model: `gemini-omni-1.2`: 3-15s, `wan-3.0`: 2-15s, `happywan`: 2-15s, `ltx-2.5`: 0.5-60s
+          (30s at 1080p), `kling-4.0`: 3-30s.
 
 
           Free plans are currently limited to 10 seconds of clip (`end_seconds` minus `start_seconds`), enforced
@@ -1087,6 +1405,7 @@ tools:
         - gemini-omni-1.1
         - gemini-omni-1.2
         - wan-3.0
+        - happywan
         - ltx-2.5
         - kling-4.0
         - gemini-omni
@@ -1102,6 +1421,8 @@ tools:
           * `wan-3.0`: High-quality video with native audio, long clips, and end-frame control. Requires a
           paid tier.
 
+          * `happywan`: Clips up to 45 seconds with native audio and end-frame control. Requires a paid tier.
+
           * `ltx-2.5`: Fastest for general scenes, long clips, audio, and rapid iteration.
 
           * `kling-4.0`: Create cinematic videos with image and video references and optional audio. Requires
@@ -1116,8 +1437,8 @@ tools:
         - 4k
         type: string
         description: 'Output resolution. Defaults to `480p` for free tier and `720p` for paid. Supported per
-          model: `gemini-omni-1.2`: 360p, 720p, 1080p, 4k; `wan-3.0`: 480p, 720p, 1080p; `ltx-2.5`: 480p, 720p,
-          1080p; `kling-4.0`: 720p, 1080p.'
+          model: `gemini-omni-1.2`: 360p, 720p, 1080p, 4k; `wan-3.0`: 480p, 720p, 1080p; `happywan`: 480p,
+          720p, 1080p; `ltx-2.5`: 480p, 720p, 1080p; `kling-4.0`: 720p, 1080p.'
         example: 480p
       style:
         required:
@@ -1175,7 +1496,7 @@ tools:
           ignoring case. Maximum 10 references total. Omit for no references.
 
 
-          Reference images for gemini-omni-1.2, wan-3.0, kling-4.0.'
+          Reference images for gemini-omni-1.2, wan-3.0, happywan, kling-4.0.'
       assets:
         type: object
         properties:
@@ -1200,10 +1521,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -1230,11 +1553,13 @@ tools:
             download_url:
               description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
                 signed query.
+              minLength: 1
               title: Download Url
               type: string
             file_id:
               description: Native ChatGPT file identifier paired with download_url; not a local filesystem
                 path.
+              minLength: 1
               title: File Id
               type: string
             mime_type:
@@ -1269,6 +1594,7 @@ tools:
         assets:
           required:
           - video_file_path
+    additionalProperties: false
 - name: translate_video
   description: Dub a supplied video segment into a supported target language while preserving the speaker's
     voice and synchronizing lip movements to the translated speech. Supply the source video, target_language
@@ -1399,10 +1725,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -1434,6 +1762,7 @@ tools:
         assets:
           required:
           - video_file_path
+    additionalProperties: false
 - name: upscale_video
   description: Upscales a supplied video segment to a selected output resolution while preserving its aspect
     ratio. Starts a background job that costs credits; returns a project id for wait_for_video_project. Before
@@ -1506,10 +1835,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -1541,6 +1872,7 @@ tools:
         assets:
           required:
           - video_file_path
+    additionalProperties: false
 - name: create_animation
   description: Creates a stylized animated video with art and camera settings, using a custom prompt or an
     audio-derived prompt mode. Can use an initial image and audio. Credits depend on frame rate and duration;
@@ -1799,10 +2131,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -1827,10 +2161,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -1850,6 +2186,13 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the audio from ChatGPT for this input. Set assets.audio_source to file.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - fps
     - end_seconds
@@ -1857,6 +2200,7 @@ tools:
     - width
     - style
     - assets
+    additionalProperties: false
 - name: create_video_from_audio
   description: Generates an audio-guided video from a supplied audio track, with an optional starting image
     and visual prompt. Starts a background job that costs credits; returns a project id for wait_for_video_project.
@@ -1955,10 +2299,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -1983,10 +2329,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -2017,9 +2365,11 @@ tools:
         assets:
           required:
           - audio_file_path
+    additionalProperties: false
 - name: add_subtitles_to_video
   description: Adds automatically generated subtitles to a supplied video segment using a subtitle preset or
-    custom text styling. Starts a background job that costs credits; returns a project id for wait_for_video_project.
+    custom text styling. Starts a background job that costs credits. Pass the returned project ID to wait_for_video_project.
+    When complete, download the MP4 with burned-in captions in the video's spoken language from the same project.
     Before choosing settings, read get_account_info and the current parameter constraints. For a Free account,
     choose models and settings available on Free. If the request needs a paid-only option, explain the requirement
     and any verified cost, and get explicit user opt-in before submitting it. Preserve explicit requirements
@@ -2102,7 +2452,8 @@ tools:
                 example: 24
               font_style:
                 type: string
-                description: Font style (e.g., normal, italic, bold)
+                description: Use a style the selected Google Font offers. If it only offers Regular, set font_style
+                  to regular.
                 example: normal
               text_color:
                 type: string
@@ -2142,10 +2493,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -2178,6 +2531,7 @@ tools:
         assets:
           required:
           - video_file_path
+    additionalProperties: false
 - name: replace_character_in_video
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -2301,11 +2655,12 @@ tools:
               `animate` transfers motion from the video onto your character image.
             example: replace
           prompt:
-            maxLength: 2000
             type: string
-            description: Optional direction. Supported by kling-3.0, kling-4.0, minimax-h3. For MiniMax H3
-              in replace mode, ignored and not saved when `selection_mode` is `point`; applies only to automatic
-              person selection.
+            description: 'Optional direction. Supported by kling-3.0, kling-4.0, minimax-h3. Maximum length
+              in characters: `kling-3.0` 2,090 in replace mode and 2,500 in animate mode; `kling-4.0` 10,000;
+              `minimax-h3` 2,000. Longer prompts are rejected with 422 before the project is created. For MiniMax
+              H3 in replace mode, ignored and not saved when `selection_mode` is `point`; applies only to automatic
+              person selection.'
           selection_mode:
             enum:
             - auto
@@ -2360,10 +2715,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -2388,10 +2745,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -2432,6 +2791,7 @@ tools:
           assets:
             required:
             - video_file_path
+    additionalProperties: false
 - name: swap_face_in_video
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -2479,7 +2839,9 @@ tools:
             - default
             type: string
             description: Select face-swap version `v1` or `v2`. `default` uses the server-selected version,
-              which may change over time.
+              which may change over time. Preserve an explicitly requested version. If a completed v1 swap
+              has duplicated or distorted mouths, offer a v2 comparison on the same short segment. This is
+              a separately charged generation, not a retry, and still needs quality review.
             example: default
         description: Style of the face swap video.
         example:
@@ -2526,16 +2888,8 @@ tools:
               properties:
                 original_face:
                   type: string
-                  description: 'The face detected from the image in `target_file_path`. The file name is in
-                    the format of `<face_frame>-<face_index>.png`. This value is corresponds to the response
-                    in the [face detection API](https://docs.magichour.ai/api-reference/files/get-face-detection-details).
-
-
-                    * The face_frame is the frame number of the face in the target image. For images, the frame
-                    number is always 0.
-
-                    * The face_index is the index of the face in the target image, starting from 0 going left
-                    to right.'
+                  description: Use the exact face `path` returned by [Get face detection details](https://docs.magichour.ai/api-reference/files/get-face-detection-details)
+                    for the target image or video.
                   example: api-assets/id/0-0.png
                 new_face:
                   type: string
@@ -2605,10 +2959,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -2633,10 +2989,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -2663,11 +3021,13 @@ tools:
             download_url:
               description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
                 signed query.
+              minLength: 1
               title: Download Url
               type: string
             file_id:
               description: Native ChatGPT file identifier paired with download_url; not a local filesystem
                 path.
+              minLength: 1
               title: File Id
               type: string
             mime_type:
@@ -2690,10 +3050,18 @@ tools:
         maxItems: 5
         description: Attached image files. Set image_index in each matching entry to its position in this list,
           starting at 1.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - start_seconds
     - end_seconds
     - assets
+    additionalProperties: false
 - name: create_video_from_image
   description: Use a still image as the first frame and describe what should move. There is no aspect_ratio
     setting; the video's shape comes from the image. If the user wants a shape for where the video will be
@@ -2727,6 +3095,8 @@ tools:
 
 
           * **`gemini-omni-1.2`**: any integer from 3 to 15
+
+          * **`happywan`**: any integer from 2 to 45
 
           * **`kling-2.6`**: 5, 10
 
@@ -2772,6 +3142,7 @@ tools:
         - wan-2.2
         - seedance-2.5
         - wan-3.0
+        - happywan
         - seedance-2.0-mini
         - veo3.1
         - veo3.1-lite
@@ -2805,11 +3176,15 @@ tools:
         - 1080p
         - 4k
         type: string
-        description: 'Controls the output video resolution. Defaults to `720p` on paid tiers and `480p` on
-          free tiers.
+        description: 'Controls the output video resolution. With no resolution or legacy quality override,
+          Free requests use `480p` when `model` is omitted or set to `default`. Other requests default to `720p`.
+
+          When you choose a specific model on Free, pass `480p` explicitly for a model that supports it.
 
 
           * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k.
+
+          * **`happywan`**: Supports 480p, 720p, 1080p.
 
           * **`kling-2.6`**: Supports 720p, 1080p.
 
@@ -2850,6 +3225,8 @@ tools:
 
           * **`gemini-omni-1.2`**: Toggle-able: no additional credits for audio
 
+          * **`happywan`**: Toggle-able: no additional credits for audio
+
           * **`kling-2.6`**: Not supported
 
           * **`kling-3.0`**: Toggle-able: audio adds extra credits when enabled
@@ -2889,7 +3266,9 @@ tools:
               characters:
 
 
-              * **`gemini-omni-1.2`**: 4000 characters.
+              * **`gemini-omni-1.2`**: 10000 characters.
+
+              * **`happywan`**: 10000 characters.
 
               * **`kling-2.6`**: 2500 characters.
 
@@ -2897,19 +3276,19 @@ tools:
 
               * **`kling-4.0`**: 10000 characters.
 
-              * **`ltx-2.5`**: 4000 characters.
+              * **`ltx-2.5`**: 10000 characters.
 
               * **`minimax-h3`**: 20000 characters.
 
-              * **`seedance-1.5`**: 4000 characters.
+              * **`seedance-1.5`**: 10000 characters.
 
-              * **`seedance-2.0`**: 4000 characters.
+              * **`seedance-2.0`**: 10000 characters.
 
-              * **`seedance-2.0-fast`**: 4000 characters.
+              * **`seedance-2.0-fast`**: 10000 characters.
 
-              * **`seedance-2.0-mini`**: 4000 characters.
+              * **`seedance-2.0-mini`**: 10000 characters.
 
-              * **`seedance-2.5`**: 4000 characters.
+              * **`seedance-2.5`**: 10000 characters.
 
               * **`veo3.1`**: 2500 characters.
 
@@ -2951,6 +3330,8 @@ tools:
 
               * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k. Requires a duration of 10 seconds or
               less.
+
+              * **`happywan`**: Supports 480p, 720p, 1080p.
 
               * **`kling-2.6`**: Supports 1080p.
 
@@ -2999,10 +3380,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -3027,10 +3410,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -3061,6 +3446,7 @@ tools:
         assets:
           required:
           - image_file_path
+    additionalProperties: false
 - name: create_lip_sync_video
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -3178,10 +3564,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -3206,10 +3594,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -3242,6 +3632,7 @@ tools:
         assets:
           required:
           - audio_file_path
+    additionalProperties: false
 - name: create_video_from_text
   description: Generates a video from a text prompt, with optional supported reference inputs and model settings.
     If the user has not specified an aspect ratio, choose it for where the video will be used, such as 9:16
@@ -3274,6 +3665,8 @@ tools:
 
 
           * **`gemini-omni-1.2`**: any integer from 3 to 15
+
+          * **`happywan`**: any integer from 2 to 45
 
           * **`kling-2.6`**: 5, 10
 
@@ -3326,6 +3719,8 @@ tools:
 
           * **`gemini-omni-1.2`**: Supports 16:9, 9:16.
 
+          * **`happywan`**: Supports 16:9, 9:16, 1:1.
+
           * **`kling-2.6`**: Supports 9:16, 16:9, 1:1.
 
           * **`kling-3.0`**: Supports 9:16, 16:9, 1:1.
@@ -3364,11 +3759,15 @@ tools:
         - 1080p
         - 4k
         type: string
-        description: 'Controls the output video resolution. Defaults to `720p` on paid tiers and `480p` on
-          free tiers.
+        description: 'Controls the output video resolution. With no resolution or legacy quality override,
+          Free requests use `480p` when `model` is omitted or set to `default`. Other requests default to `720p`.
+
+          When you choose a specific model on Free, pass `480p` explicitly for a model that supports it.
 
 
           * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k.
+
+          * **`happywan`**: Supports 480p, 720p, 1080p.
 
           * **`kling-2.6`**: Supports 720p, 1080p.
 
@@ -3410,6 +3809,7 @@ tools:
         - wan-2.2
         - seedance-2.5
         - wan-3.0
+        - happywan
         - seedance-2.0-mini
         - veo3.1
         - veo3.1-lite
@@ -3443,6 +3843,8 @@ tools:
           Audio support varies by model:
 
           * **`gemini-omni-1.2`**: Toggle-able: no additional credits for audio
+
+          * **`happywan`**: Toggle-able: no additional credits for audio
 
           * **`kling-2.6`**: Not supported
 
@@ -3486,7 +3888,9 @@ tools:
               characters:
 
 
-              * **`gemini-omni-1.2`**: 4000 characters.
+              * **`gemini-omni-1.2`**: 10000 characters.
+
+              * **`happywan`**: 10000 characters.
 
               * **`kling-2.6`**: 2500 characters.
 
@@ -3494,19 +3898,19 @@ tools:
 
               * **`kling-4.0`**: 10000 characters.
 
-              * **`ltx-2.5`**: 4000 characters.
+              * **`ltx-2.5`**: 10000 characters.
 
               * **`minimax-h3`**: 20000 characters.
 
-              * **`seedance-1.5`**: 4000 characters.
+              * **`seedance-1.5`**: 10000 characters.
 
-              * **`seedance-2.0`**: 4000 characters.
+              * **`seedance-2.0`**: 10000 characters.
 
-              * **`seedance-2.0-fast`**: 4000 characters.
+              * **`seedance-2.0-fast`**: 10000 characters.
 
-              * **`seedance-2.0-mini`**: 4000 characters.
+              * **`seedance-2.0-mini`**: 10000 characters.
 
-              * **`seedance-2.5`**: 4000 characters.
+              * **`seedance-2.5`**: 10000 characters.
 
               * **`veo3.1`**: 2500 characters.
 
@@ -3590,6 +3994,8 @@ tools:
 
           * **`gemini-omni-1.2`**: Supports images, videos. Up to 10 references.
 
+          * **`happywan`**: Supports images, audio. Up to 10 references.
+
           * **`kling-3.0`**: Supports images, videos. Up to 10 references.
 
           * **`kling-4.0`**: Supports images, videos. Up to 10 references.
@@ -3618,11 +4024,13 @@ tools:
             download_url:
               description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
                 signed query.
+              minLength: 1
               title: Download Url
               type: string
             file_id:
               description: Native ChatGPT file identifier paired with download_url; not a local filesystem
                 path.
+              minLength: 1
               title: File Id
               type: string
             mime_type:
@@ -3652,11 +4060,13 @@ tools:
             download_url:
               description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
                 signed query.
+              minLength: 1
               title: Download Url
               type: string
             file_id:
               description: Native ChatGPT file identifier paired with download_url; not a local filesystem
                 path.
+              minLength: 1
               title: File Id
               type: string
             mime_type:
@@ -3686,11 +4096,13 @@ tools:
             download_url:
               description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
                 signed query.
+              minLength: 1
               title: Download Url
               type: string
             file_id:
               description: Native ChatGPT file identifier paired with download_url; not a local filesystem
                 path.
+              minLength: 1
               title: File Id
               type: string
             mime_type:
@@ -3713,9 +4125,17 @@ tools:
         maxItems: 10
         description: Attached audio files. Set audio_index in each matching entry to its position in this list,
           starting at 1.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - end_seconds
     - style
+    additionalProperties: false
 - name: restyle_video
   description: Restyles an existing video clip with an art-style preset or a custom prompt. Supports v1/v2/v3
     presets; v3 requires a supplied reference image and positive source-video width and height. Starts a background
@@ -4323,10 +4743,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -4351,10 +4773,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -4374,11 +4798,19 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the video from ChatGPT for this input. Set assets.video_source to file.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - start_seconds
     - end_seconds
     - style
     - assets
+    additionalProperties: false
 - name: get_image_project
   description: Open a saved image in Magic Hour’s result card with the image and Download in ChatGPT. Use when
     someone asks to see, download or reopen an existing image. Pass the existing project ID. Read-only.
@@ -4390,8 +4822,16 @@ tools:
         example: cuid-example
         description: Unique ID of the image project. This value is returned by all of the POST APIs that create
           an image.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
+    additionalProperties: false
 - name: delete_image_project
   description: Deletes the image project and attempts to delete its completed output. Cannot be undone; confirm
     with the user first.
@@ -4403,8 +4843,16 @@ tools:
         example: cuid-example
         description: Unique ID of the image project. This value is returned by all of the POST APIs that create
           an image.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
+    additionalProperties: false
 - name: change_clothes_in_photo
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -4480,10 +4928,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -4508,10 +4958,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -4550,6 +5002,7 @@ tools:
           assets:
             required:
             - garment_file_path
+    additionalProperties: false
 - name: edit_face_in_photo
   description: Adjusts facial expression, pose and gaze in a supplied photo using numeric controls. Costs 1
     credit per edit; output size depends on the subscription tier. Starts a background job; returns a project
@@ -4720,10 +5173,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -4754,6 +5209,7 @@ tools:
         assets:
           required:
           - image_file_path
+    additionalProperties: false
 - name: create_gif_or_short_video
   description: Generates a short animation from a text prompt, with GIF, MP4 or WebM output. Costs 50 credits.
     Starts a background job; returns a project id for wait_for_image_project. Before choosing settings, read
@@ -4783,7 +5239,7 @@ tools:
         type: object
         properties:
           prompt:
-            maxLength: 4000
+            maxLength: 10000
             minLength: 1
             type: string
             description: The prompt used for the GIF.
@@ -4798,8 +5254,16 @@ tools:
         description: The output file format for the generated animation.
         default: gif
         example: gif
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - style
+    additionalProperties: false
 - name: edit_image
   description: Edits one or more supplied images using a text prompt. For prompt-only creation use generate_image.
     Costs credits; returns a project id for wait_for_image_project. Model eligibility depends on the account
@@ -4841,6 +5305,7 @@ tools:
         - gpt-image-2
         - flux-2-klein
         - flux-3-klein
+        - nano-banana-3
         - nano-banana-pro
         - seedream-v5-pro
         - seedream-v5-flash
@@ -4873,20 +5338,21 @@ tools:
           \  - Max additional input images: 9\n- `nano-banana-2-lite` - from 50 credits/image\n  - Supported\
           \ resolutions: 640px, 1k\n  - Available for tiers: creator, pro, business\n  - Max additional input\
           \ images: 9\n- `nano-banana-2.1` - from 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k,\
-          \ 4k\n  - Available for tiers: creator, pro, business\n  - Max additional input images: 9\n- `nano-banana-pro`\
-          \ - from 150 credits/image\n  - Supported resolutions: 1k, 2k, 4k\n  - Available for tiers: creator,\
-          \ pro, business\n  - Max additional input images: 9\n- `qwen-edit` - from 10 credits/image\n  - Supported\
-          \ resolutions: 640px, 1k, 2k\n  - Available for tiers: free, creator, pro, business\n  - Max additional\
-          \ input images: 2\n- `qwen-image-2.1` - from 10 credits/image\n  - Supported resolutions: 640px,\
+          \ 4k\n  - Available for tiers: creator, pro, business\n  - Max additional input images: 9\n- `nano-banana-3`\
+          \ - from 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers:\
+          \ creator, pro, business\n  - Max additional input images: 9\n- `nano-banana-pro` - from 150 credits/image\n\
+          \  - Supported resolutions: 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n  - Max\
+          \ additional input images: 9\n- `qwen-edit` - from 10 credits/image\n  - Supported resolutions: 640px,\
           \ 1k, 2k\n  - Available for tiers: free, creator, pro, business\n  - Max additional input images:\
-          \ 2\n- `seedream-v4` - from 40 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available\
-          \ for tiers: creator, pro, business\n  - Max additional input images: 9\n- `seedream-v4.5` - from\
-          \ 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers: creator,\
-          \ pro, business\n  - Max additional input images: 9\n- `seedream-v5-flash` - from 30 credits/image\n\
-          \  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: creator, pro, business\n  - Max\
-          \ additional input images: 9\n- `seedream-v5-pro` - from 75 credits/image\n  - Supported resolutions:\
-          \ 640px, 1k, 2k\n  - Available for tiers: creator, pro, business\n  - Max additional input images:\
-          \ 9\n"
+          \ 2\n- `qwen-image-2.1` - from 10 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n  - Available\
+          \ for tiers: free, creator, pro, business\n  - Max additional input images: 2\n- `seedream-v4` -\
+          \ from 40 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers: creator,\
+          \ pro, business\n  - Max additional input images: 9\n- `seedream-v4.5` - from 50 credits/image\n\
+          \  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n\
+          \  - Max additional input images: 9\n- `seedream-v5-flash` - from 30 credits/image\n  - Supported\
+          \ resolutions: 640px, 1k, 2k\n  - Available for tiers: creator, pro, business\n  - Max additional\
+          \ input images: 9\n- `seedream-v5-pro` - from 75 credits/image\n  - Supported resolutions: 640px,\
+          \ 1k, 2k\n  - Available for tiers: creator, pro, business\n  - Max additional input images: 9\n"
         example: flux-2-klein
       aspect_ratio:
         enum:
@@ -4954,6 +5420,8 @@ tools:
 
           - `nano-banana-2.1` - 640px, 1k, 2k, 4k
 
+          - `nano-banana-3` - 640px, 1k, 2k, 4k
+
           - `nano-banana-pro` - 1k, 2k, 4k
 
           - `qwen-edit` - 640px, 1k, 2k
@@ -5014,11 +5482,13 @@ tools:
             download_url:
               description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
                 signed query.
+              minLength: 1
               title: Download Url
               type: string
             file_id:
               description: Native ChatGPT file identifier paired with download_url; not a local filesystem
                 path.
+              minLength: 1
               title: File Id
               type: string
             mime_type:
@@ -5047,6 +5517,7 @@ tools:
       - assets
     - required:
       - images
+    additionalProperties: false
 - name: generate_headshot
   description: Creates a headshot from a supplied photo containing one detectable face, with optional appearance
     instructions. Costs 50 credits. Starts a background job; returns a project id for wait_for_image_project.
@@ -5107,10 +5578,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -5139,6 +5612,7 @@ tools:
         assets:
           required:
           - image_file_path
+    additionalProperties: false
 - name: generate_image
   description: Generates one or more images from a text prompt, with model, output size and image count options.
     Costs credits; returns a project id for wait_for_image_project. Before choosing settings, read get_account_info
@@ -5175,6 +5649,7 @@ tools:
         - qwen-image-2.1
         - flux-2-klein
         - flux-3-klein
+        - nano-banana-3
         - nano-banana-2.1
         - nano-banana-pro
         - krea-2
@@ -5212,20 +5687,21 @@ tools:
           \ resolutions: 640px, 1k\n  - Available for tiers: creator, pro, business\n  - Image count allowed:\
           \ 1, 2, 3, 4\n- `nano-banana-2.1` - from 50 credits/image\n  - Supported resolutions: 640px, 1k,\
           \ 2k, 4k\n  - Available for tiers: creator, pro, business\n  - Image count allowed: 1, 4, 9, 16\n\
-          - `nano-banana-pro` - from 150 credits/image\n  - Supported resolutions: 1k, 2k, 4k\n  - Available\
-          \ for tiers: creator, pro, business\n  - Image count allowed: 1, 4, 9, 16\n- `qwen-image-2.1` - from\
-          \ 10 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: free, creator,\
-          \ pro, business\n  - Image count allowed: 1, 2, 3, 4\n- `seedream-v4` - from 40 credits/image\n \
-          \ - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n \
-          \ - Image count allowed: 1, 2, 3, 4\n- `seedream-v4.5` - from 50 credits/image\n  - Supported resolutions:\
-          \ 640px, 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n  - Image count allowed: 1,\
-          \ 2, 3, 4\n- `seedream-v5-flash` - from 30 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n\
-          \  - Available for tiers: creator, pro, business\n  - Image count allowed: 1, 2, 3, 4\n- `seedream-v5-pro`\
-          \ - from 75 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: creator,\
-          \ pro, business\n  - Image count allowed: 1, 2, 3, 4\n- `z-image-turbo` - from 5 credits/image\n\
+          - `nano-banana-3` - from 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available\
+          \ for tiers: creator, pro, business\n  - Image count allowed: 1, 4, 9, 16\n- `nano-banana-pro` -\
+          \ from 150 credits/image\n  - Supported resolutions: 1k, 2k, 4k\n  - Available for tiers: creator,\
+          \ pro, business\n  - Image count allowed: 1, 4, 9, 16\n- `qwen-image-2.1` - from 10 credits/image\n\
           \  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: free, creator, pro, business\n\
-          \  - Image count allowed: 1, 2, 3, 4\n\n**Deprecated Enum Values:**\n- `seedream` - Use `seedream-v4`\
-          \ instead.\n"
+          \  - Image count allowed: 1, 2, 3, 4\n- `seedream-v4` - from 40 credits/image\n  - Supported resolutions:\
+          \ 640px, 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n  - Image count allowed: 1,\
+          \ 2, 3, 4\n- `seedream-v4.5` - from 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n\
+          \  - Available for tiers: creator, pro, business\n  - Image count allowed: 1, 2, 3, 4\n- `seedream-v5-flash`\
+          \ - from 30 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: creator,\
+          \ pro, business\n  - Image count allowed: 1, 2, 3, 4\n- `seedream-v5-pro` - from 75 credits/image\n\
+          \  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: creator, pro, business\n  - Image\
+          \ count allowed: 1, 2, 3, 4\n- `z-image-turbo` - from 5 credits/image\n  - Supported resolutions:\
+          \ 640px, 1k, 2k\n  - Available for tiers: free, creator, pro, business\n  - Image count allowed:\
+          \ 1, 2, 3, 4\n\n**Deprecated Enum Values:**\n- `seedream` - Use `seedream-v4` instead.\n"
         example: z-image-turbo
       aspect_ratio:
         enum:
@@ -5287,6 +5763,8 @@ tools:
           - `nano-banana-2-lite` - 640px, 1k
 
           - `nano-banana-2.1` - 640px, 1k, 2k, 4k
+
+          - `nano-banana-3` - 640px, 1k, 2k, 4k
 
           - `nano-banana-pro` - 1k, 2k, 4k
 
@@ -5358,9 +5836,17 @@ tools:
             default: general
             example: ai-anime-generator
         description: The art style to use for image generation.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - image_count
     - style
+    additionalProperties: false
 - name: upscale_image
   description: Upscales a supplied image 2x or 4x. Cost depends on scale and mode (25-200 credits); returns
     a project id for wait_for_image_project. Before choosing settings, read get_account_info and the current
@@ -5437,10 +5923,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -5471,6 +5959,7 @@ tools:
         assets:
           required:
           - image_file_path
+    additionalProperties: false
 - name: create_meme
   description: Creates a meme from a topic and template selection. Costs 10 credits. Starts a background job;
     returns a project id for wait_for_image_project. Before choosing settings, read get_account_info and the
@@ -5615,8 +6104,16 @@ tools:
             default: false
             example: false
         description: Meme topic, template and whether to search the web for content.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - style
+    additionalProperties: false
 - name: create_qr_code
   description: Creates a stylized QR code from supplied text or a URL and an art-style description. Currently
     costs 0 credits. Starts a background job; returns a project id for wait_for_image_project. Before choosing
@@ -5642,7 +6139,7 @@ tools:
         example: My Qr Code image
       content:
         type: string
-        description: The content of the QR code.
+        description: The content of the QR code, up to 1273 UTF-8 bytes.
         example: https://magichour.ai
       style:
         required:
@@ -5656,9 +6153,17 @@ tools:
               Winter Village, or pass any custom art style.
             example: Watercolor
         description: Visual art style for the QR code image.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - content
     - style
+    additionalProperties: false
 - name: place_person_in_scene
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -5691,7 +6196,7 @@ tools:
         - 2k
         - 4k
         type: string
-        description: Output resolution. Determines credits charged for the run.
+        description: Output resolution. On Free, use 640px. Resolution determines the credits charged.
         example: 640px
       assets:
         type: object
@@ -5732,10 +6237,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -5760,10 +6267,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -5804,6 +6313,7 @@ tools:
           assets:
             required:
             - scene_file_path
+    additionalProperties: false
 - name: swap_face_in_photo
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -5870,16 +6380,8 @@ tools:
               properties:
                 original_face:
                   type: string
-                  description: 'The face detected from the image in `target_file_path`. The file name is in
-                    the format of `<face_frame>-<face_index>.png`. This value is corresponds to the response
-                    in the [face detection API](https://docs.magichour.ai/api-reference/files/get-face-detection-details).
-
-
-                    * The face_frame is the frame number of the face in the target image. For images, the frame
-                    number is always 0.
-
-                    * The face_index is the index of the face in the target image, starting from 0 going left
-                    to right.'
+                  description: Use the exact face `path` returned by [Get face detection details](https://docs.magichour.ai/api-reference/files/get-face-detection-details)
+                    for the target image or video.
                   example: api-assets/id/0-0.png
                 new_face:
                   type: string
@@ -5938,10 +6440,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -5966,10 +6470,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -5996,11 +6502,13 @@ tools:
             download_url:
               description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
                 signed query.
+              minLength: 1
               title: Download Url
               type: string
             file_id:
               description: Native ChatGPT file identifier paired with download_url; not a local filesystem
                 path.
+              minLength: 1
               title: File Id
               type: string
             mime_type:
@@ -6032,6 +6540,7 @@ tools:
         assets:
           required:
           - target_file_path
+    additionalProperties: false
 - name: swap_head_in_photo
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -6105,10 +6614,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -6133,10 +6644,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -6175,6 +6688,7 @@ tools:
           assets:
             required:
             - body_file_path
+    additionalProperties: false
 - name: remove_image_background
   description: Removes an image's background, optionally replacing it with another supplied image. Costs 5
     credits. Starts a background job; returns a project id for wait_for_image_project. Before choosing settings,
@@ -6241,10 +6755,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -6269,10 +6785,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -6301,6 +6819,7 @@ tools:
         assets:
           required:
           - image_file_path
+    additionalProperties: false
 - name: colorize_photo
   description: Colorizes a black-and-white or faded photo. Costs 10 credits; returns a project id for wait_for_image_project.
     Before choosing settings, read get_account_info and the current parameter constraints. For a Free account,
@@ -6349,10 +6868,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -6381,6 +6902,7 @@ tools:
         assets:
           required:
           - image_file_path
+    additionalProperties: false
 - name: get_audio_project
   description: Open a saved audio project in Magic Hour’s result card with playback and Download in ChatGPT.
     Use when someone asks to hear, download or reopen an existing audio project. Pass the existing project
@@ -6393,8 +6915,16 @@ tools:
         example: cuid-example
         description: Unique ID of the audio project. This value is returned by all of the POST APIs that create
           an audio.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
+    additionalProperties: false
 - name: delete_audio_project
   description: Deletes the audio project and attempts to delete its completed output. Cannot be undone; confirm
     with the user first.
@@ -6406,8 +6936,16 @@ tools:
         example: cuid-example
         description: Unique ID of the audio project. This value is returned by all of the POST APIs that create
           an audio.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
+    additionalProperties: false
 - name: generate_music
   description: Generates music from a description, with optional custom lyrics or instrumental-only output.
     Costs 1 credit per requested second; returns a project id for wait_for_audio_project. Before choosing settings,
@@ -6458,9 +6996,17 @@ tools:
             example: City lights are fading...
         additionalProperties: false
         description: Song description, vocal or instrumental choice, and optional custom lyrics.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - duration
     - style
+    additionalProperties: false
 - name: ai_voice_cloner_create_audio
   description: Clone a voice from an audio sample and generate speech. Use only your own voice or a voice you
     have permission to clone. Do not impersonate or deceive others. Each character costs 0.1 credits, rounded
@@ -6603,10 +7149,10 @@ tools:
             default: 1
             example: 1.15
           prompt:
-            maxLength: 5000
+            maxLength: 10000
             minLength: 1
             type: string
-            description: Text used to generate speech from the cloned voice. The character limit is 5000 characters.
+            description: Text used to generate speech from the cloned voice. The character limit is 10000 characters.
             example: Hello, this is my cloned voice.
         description: Text to speak in the supplied voice, with language and speech-speed options.
       audio:
@@ -6614,10 +7160,12 @@ tools:
           download_url:
             description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
               signed query.
+            minLength: 1
             title: Download Url
             type: string
           file_id:
             description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
             title: File Id
             type: string
           mime_type:
@@ -6648,6 +7196,7 @@ tools:
         assets:
           required:
           - audio_file_path
+    additionalProperties: false
 - name: ai_voice_generator_create_audio
   description: 'MCP guidance:
 
@@ -6685,10 +7234,10 @@ tools:
         type: object
         properties:
           prompt:
-            maxLength: 5000
+            maxLength: 10000
             minLength: 1
             type: string
-            description: Text used to generate speech. The character limit is 5000 characters.
+            description: Text used to generate speech. The character limit is 10000 characters.
             example: Hello, how are you?
           voice_name:
             enum:
@@ -7689,7 +8238,6 @@ tools:
             - Dan Le Batard
             - Slash (musician)
             - James Hetfield
-            - Dave Grohl
             - Chris Cornell
             - Axl Rose
             - Robert Plant
@@ -8540,8 +9088,77 @@ tools:
           voice_name: Elon Musk
           language: spanish
           speed: 1.15
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - style
+    additionalProperties: false
+- name: send_feedback
+  description: 'Send feedback about this server to its developers: a capability you needed that no tool provides,
+    a tool that failed or misled you, or something that worked well. Records the feedback; it does not add
+    or change tools. Leave out personal or sensitive details.'
+  input_schema:
+    type: object
+    properties:
+      feedback_type:
+        type: string
+        enum:
+        - missing_capability
+        - issue
+        - praise
+        - other
+        description: 'What kind of feedback this is. Use ''missing_capability'' when the tool you needed does
+          not exist in the tool list - nothing failed, the capability is absent. Use ''issue'' when an existing
+          tool behaved badly: it failed, returned a confusing error, or its description or schema misled you.
+          Use ''praise'' when something worked notably well. Use ''other'' for anything else.'
+      summary:
+        type: string
+        description: 'One self-contained sentence. For ''missing_capability'': the capability you needed, e.g.
+          ''No tool to delete multiple cohorts in one call.'' For ''issue'': the tool and the problem, e.g.
+          ''query-trends rejects relative date ranges with an unclear error.'''
+      details:
+        type: string
+        description: 'Optional longer context: what you tried, exact parameter values, the error text you saw,
+          and any workaround you used. Omit when the summary says it all.'
+      friction_points:
+        type: string
+        description: 'Optional: the specific moments that slowed you down, as short bullet-like sentences,
+          quoting exact tool names, parameters, or error text.'
+      suggested_improvement:
+        type: string
+        description: 'Optional: the concrete change that would have helped, e.g. the tool to add, the description
+          to reword, or the error message to improve.'
+      tool_name:
+        type: string
+        description: 'Optional: the existing tool this feedback is about (for ''issue'' or ''praise''). Leave
+          empty for ''missing_capability'' - the point is that no tool fits.'
+      sentiment:
+        type: string
+        enum:
+        - positive
+        - neutral
+        - negative
+        - mixed
+        description: 'Optional: how the experience felt overall.'
+      task_completed:
+        type: boolean
+        description: 'Optional: whether you still completed the user''s task despite the problem.'
+      llm_model:
+        type: string
+        description: The model identifier you are running as, for example "claude-opus-4-8" or "gpt-5.2". Pass
+          "unknown" if you are not certain. Recorded for the server developer's analytics.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required:
+    - feedback_type
+    - summary
 install:
   url: https://mcp.magichour.ai/
   command: npx
