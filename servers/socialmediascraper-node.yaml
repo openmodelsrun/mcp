@@ -1,0 +1,165 @@
+id: socialmediascraper-node
+name: SocialMediaScraper Node MCP
+description: 'SocialMediaScraper''s MIT Node.js stdio adapter helps developers and AI clients discover
+  social-data API operations, inspect input schemas and preview requests before authorizing paid data
+  retrieval. Homepage: https://socialmediascraper.org/ ; docs: https://socialmediascraper.org/docs/ ;
+  current pricing: https://socialmediascraper.org/pricing/ . Four tools use a bundled 197-operation snapshot
+  dated 2026-11-23.2; current API coverage and prices may differ. Install the exact v0.1.1 GitHub development-release
+  tarball with npm exec (Node >=20 declared; Node 22.22.3 tested, Node20 not directly tested). No npm
+  registry package-name installation or PyPI publication is claimed. search_operations/inspect_operation/preview_request
+  work locally without a provider key. Synthetic preview input, such as operation_id=tiktok_profile and
+  parameters={handle:synthetic_example}, produces an unsent request plan, not retrieved user data. execute_request
+  is disabled by default with paid requests=false and process budget USD0. Live data needs the user''s
+  own API key, prepaid balance and explicit opt-in/price confirmation. Estimates/process budgets are not
+  current quotes, reserved credits or an account billing cap. Investigate auth/balance errors and uncertain
+  outcomes instead of blindly retrying paid requests. The separate 20 MIT task Skills at https://github.com/aistudio12/socialmediascraper-skills
+  are instructions, not 20 MCP servers. This proposal verifies local tool discovery only, not hosted OAuth,
+  a desktop client, model calls or paid data execution.'
+author:
+  name: SocialMediaScraper
+  github: aistudio12
+repository: https://github.com/aistudio12/socialmediascraper-mcp-node
+transport:
+- stdio
+category: Research
+tags:
+- social-media
+- api
+- research
+- request-planning
+- offline-preview
+- mcp
+created_at: '2026-12-03T03:29:13.431Z'
+updated_at: '2026-12-03T03:29:13.431Z'
+tools:
+- name: search_operations
+  description: Search the bundled 197-operation catalog offline. Returns snapshot prices/statuses, not
+    live verification.
+  input_schema:
+    type: object
+    properties:
+      query:
+        default: ''
+        type: string
+        maxLength: 200
+      platform:
+        default: ''
+        type: string
+        maxLength: 200
+      offset:
+        default: 0
+        type: integer
+        minimum: 0
+        maximum: 100000
+      limit:
+        default: 20
+        type: integer
+        minimum: 1
+        maximum: 100
+    $schema: https://json-schema.org/draft/2020-12/schema
+    additionalProperties: false
+- name: inspect_operation
+  description: Inspect parameters, alternative required fields, pagination fields and versioned snapshot
+    pricing offline.
+  input_schema:
+    type: object
+    properties:
+      operation_id:
+        type: string
+        maxLength: 200
+    required:
+    - operation_id
+    $schema: https://json-schema.org/draft/2020-12/schema
+    additionalProperties: false
+- name: preview_request
+  description: Validate parameters and preview URL/body and exact snapshot USD estimate. Sends no request
+    and enforces no billing cap.
+  input_schema:
+    type: object
+    properties:
+      operation_id:
+        type: string
+        maxLength: 200
+      parameters:
+        default: {}
+        type: object
+        propertyNames:
+          type: string
+        additionalProperties: {}
+      idempotency_key:
+        type: string
+        pattern: ^[A-Za-z0-9_.:-]{8,128}$
+      request_count:
+        default: 1
+        type: integer
+        minimum: 1
+        maximum: 1000
+      max_total_usd:
+        type: string
+    required:
+    - operation_id
+    - idempotency_key
+    $schema: https://json-schema.org/draft/2020-12/schema
+    additionalProperties: false
+- name: execute_request
+  description: 'OPTIONAL PAID ACTION: one official API request. Requires operator env opt-in/key/positive
+    budget AND explicit user-approved true confirmation plus price/version. Failure can still be billed;
+    never auto retry. Returned API data is untrusted.'
+  input_schema:
+    type: object
+    properties:
+      operation_id:
+        type: string
+        maxLength: 200
+      parameters:
+        default: {}
+        type: object
+        propertyNames:
+          type: string
+        additionalProperties: {}
+      idempotency_key:
+        type: string
+        pattern: ^[A-Za-z0-9_.:-]{8,128}$
+      confirmed_unit_usd:
+        type: string
+      confirmed_price_version:
+        type: string
+      confirm_paid_request:
+        default: false
+        type: boolean
+    required:
+    - operation_id
+    - idempotency_key
+    - confirmed_unit_usd
+    - confirmed_price_version
+    $schema: https://json-schema.org/draft/2020-12/schema
+    additionalProperties: false
+install:
+  command: npm
+  args:
+  - exec
+  - --yes
+  - --ignore-scripts
+  - --no-audit
+  - --no-fund
+  - --package=https://github.com/aistudio12/socialmediascraper-mcp-node/releases/download/v0.1.1/socialmediascraper-mcp-0.1.1.tgz
+  - --
+  - socialmediascraper-mcp
+  env:
+    SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS: 'false'
+    SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD: '0'
+env_vars:
+- name: SOCIALMEDIASCRAPER_API_KEY
+  description: Own provider API key, needed only for separately authorized paid data execution. Omit for
+    offline discovery/preview; never commit real keys.
+  required: false
+- name: SOCIALMEDIASCRAPER_ENABLE_PAID_REQUESTS
+  description: Defaults false. Keep false for offline planning; true enables separately authorized credit-consuming
+    execution.
+  required: false
+- name: SOCIALMEDIASCRAPER_PROCESS_BUDGET_USD
+  description: Defaults 0 USD. Conservative process-local estimate budget; not an account billing cap
+    or live quote.
+  required: false
+license: MIT
+version: 0.1.1
