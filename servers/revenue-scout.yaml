@@ -1,11 +1,16 @@
 id: revenue-scout
 name: Revenue Scout
 description: >-
-  Revenue Scout finds buying signals in public social posts. This hosted MCP
-  server lets authorized clients review saved leads with their original posts,
-  check saved discovery activity, and prepare reply drafts. Connect using
-  Streamable HTTP and a scoped Revenue Scout API key. The linked repository
-  contains the official plugin and connection configuration for the hosted server.
+  Revenue Scout lets authorized agents review saved sales leads from public
+  social conversations and inspect source evidence (leads:read, evidence:read).
+  Connect over Streamable HTTP using OAuth or a scoped Revenue Scout API key.
+  Prepare reply drafts with replies:write. Review one-time Finder searches under
+  current credit terms (finder:read, finder:write), with separate approval to
+  start. Review the quote before preparing source-bound profile lookups
+  (profiles:read, profiles:write). Update permitted sales records with
+  pipeline:write and current sales-edit access. Review and approve the exact
+  Gmail message with outreach:read and outreach:write, then queue it with
+  outreach:send and separate per-message authorization.
 author:
   name: Akii Technologies
   github: akii-technologies
@@ -19,6 +24,6 @@ tags:
   - social-media
   - remote-mcp
 created_at: "2026-12-03T02:49:50.996Z"
-updated_at: "2026-12-03T02:49:50.996Z"
+updated_at: "2026-12-13T20:41:05.873Z"
 install:
   url: https://revenuescout.ai/api/mcp
