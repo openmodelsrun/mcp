@@ -7,7 +7,9 @@ description: >
   WhatsApp; see who to call first; review replies waiting for approval; and track campaigns
   and booked meetings. Remote Streamable HTTP endpoint at https://mimikflow.com/api/mcp with
   OAuth 2.1 sign-in (PKCE, dynamic client registration), no API key. Requires a MimikFlow
-  account (paid, 14-day free trial). Some tools send real messages or spend account credits.
+  account (paid, 14-day free trial). Some tools send real messages or spend account credits;
+  tool reference with the access each group needs, how actions are authorized and how to
+  revoke access: https://github.com/mohamedalani/mimikflow-mcp/blob/main/TOOLS.md
 author:
   name: MimikFlow
   github: mohamedalani
@@ -26,5 +28,7 @@ tags:
   - whatsapp
   - remote
   - oauth
+install:
+  url: https://mimikflow.com/api/mcp
 created_at: "2026-12-04T00:00:00.000Z"
-updated_at: "2026-12-04T00:00:00.000Z"
+updated_at: "2026-12-15T00:00:00.000Z"
