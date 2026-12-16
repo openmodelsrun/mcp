@@ -1,11 +1,11 @@
 id: magic-hour
 name: Magic Hour MCP Server
-description: Official hosted Magic Hour MCP server with 62 tools in public discovery for image, video and audio
-  generation and editing, asset handling, project management and workflow guidance. The catalog includes music
-  generation, text-to-speech and voice cloning. Available models and settings depend on the account plan. Tool
-  calls require authentication. Generation can consume credits, some tools create or delete projects, and two
-  tools return a checkout link for buying credits. Connect over Streamable HTTP at https://mcp.magichour.ai/
-  or use the stdio bridge below.
+description: Official hosted Magic Hour MCP server with 69 tools in public discovery for image, video and audio
+  generation and editing, asset handling, project management and workflow guidance. Trim, reframe or join videos
+  and add text, overlays or audio without spending generation credits. Available models and settings depend
+  on the account plan. Tool calls require authentication. Generation can consume credits, some tools create
+  or delete projects, and two tools return a checkout link for buying credits. Connect over Streamable HTTP
+  at https://mcp.magichour.ai/ or use the stdio bridge below.
 author:
   name: Magic Hour
   github: magichourhq
@@ -24,7 +24,7 @@ tags:
 - remote-mcp
 - oauth
 created_at: '2026-08-30T00:00:00.000Z'
-updated_at: '2026-12-12T05:56:01.000Z'
+updated_at: '2026-12-16T06:28:00.863Z'
 tools:
 - name: get_workflow_guide
   description: Returns required inputs, ordered steps, example requests and review criteria for supported Magic
@@ -161,6 +161,7 @@ tools:
     properties:
       id:
         description: ID of a completed video project on the connected account.
+        minLength: 1
         type: string
       context:
         type: string
@@ -182,6 +183,7 @@ tools:
     properties:
       id:
         description: ID of a completed video project on the connected account.
+        minLength: 1
         type: string
       context:
         type: string
@@ -192,6 +194,411 @@ tools:
           after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - id
+    type: object
+- name: trim_video
+  description: Cuts a video down to the part between start_seconds and end_seconds and saves that part as a
+    new video project on the connected account. The video is a completed Magic Hour video project (id) or a
+    video attached in ChatGPT (video, up to 20 MiB). The source is not changed. Does not generate media or
+    spend credits.
+  input_schema:
+    additionalProperties: false
+    properties:
+      id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: ID of a completed video project on the connected account. Use this or video.
+      video:
+        properties:
+          download_url:
+            description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
+              signed query.
+            minLength: 1
+            type: string
+          file_id:
+            description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
+            type: string
+          mime_type:
+            default: ''
+            description: Attachment MIME type, when supplied by ChatGPT.
+            type: string
+          file_name:
+            default: ''
+            description: Original attachment filename, when supplied by ChatGPT.
+            type: string
+        required:
+        - download_url
+        - file_id
+        type: object
+        default: null
+        description: Native ChatGPT video attachment containing download_url and file_id. Use this or id.
+      start_seconds:
+        default: 0
+        description: Where the kept part starts, in seconds.
+        minimum: 0
+        type: number
+      end_seconds:
+        anyOf:
+        - exclusiveMinimum: 0
+          type: number
+        - type: 'null'
+        default: null
+        description: Where the kept part ends, in seconds. Omit to keep through the end.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    type: object
+- name: reframe_video
+  description: Changes a video's shape to 16:9, 9:16 or 1:1 and saves the result as a new video project on
+    the connected account. The video is a completed Magic Hour video project (id) or a video attached in ChatGPT
+    (video, up to 20 MiB). The source is not changed. Does not generate media or spend credits.
+  input_schema:
+    additionalProperties: false
+    properties:
+      aspect_ratio:
+        description: The new shape.
+        enum:
+        - '16:9'
+        - '9:16'
+        - '1:1'
+        type: string
+      id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: ID of a completed video project on the connected account. Use this or video.
+      video:
+        properties:
+          download_url:
+            description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
+              signed query.
+            minLength: 1
+            type: string
+          file_id:
+            description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
+            type: string
+          mime_type:
+            default: ''
+            description: Attachment MIME type, when supplied by ChatGPT.
+            type: string
+          file_name:
+            default: ''
+            description: Original attachment filename, when supplied by ChatGPT.
+            type: string
+        required:
+        - download_url
+        - file_id
+        type: object
+        default: null
+        description: Native ChatGPT video attachment containing download_url and file_id. Use this or id.
+      fit:
+        default: auto
+        description: crop cuts the edges; fill keeps the whole picture over a blurred copy of itself; auto
+          crops when that loses 20% or less of the picture, else fills.
+        enum:
+        - auto
+        - crop
+        - fill
+        type: string
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required:
+    - aspect_ratio
+    type: object
+- name: join_videos
+  description: Joins completed Magic Hour video projects end to end, with hard cuts, in the order given, and
+    saves the result as a new video project on the connected account. Every clip is fitted to the first clip's
+    shape and frame rate. The sources are not changed. Does not generate media or spend credits.
+  input_schema:
+    additionalProperties: false
+    properties:
+      ids:
+        description: IDs of completed video projects on the connected account, in playing order. Up to 200
+          MiB in all.
+        items:
+          minLength: 1
+          type: string
+        maxItems: 10
+        minItems: 2
+        type: array
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required:
+    - ids
+    type: object
+- name: add_text_to_video
+  description: 'Draws exact words on a video, white letters with a black outline, always spelled as given:
+    a title, a caption, a price, a name. Saves the result as a new video project on the connected account.
+    The video is a completed Magic Hour video project (id) or a video attached in ChatGPT (video, up to 20
+    MiB). The source is not changed. Does not generate media or spend credits.'
+  input_schema:
+    additionalProperties: false
+    properties:
+      texts:
+        description: The texts to draw.
+        items:
+          additionalProperties: false
+          properties:
+            text:
+              description: The words, drawn as written. Long lines wrap; a line break starts a new line.
+              maxLength: 500
+              minLength: 1
+              type: string
+            place:
+              default: bottom
+              enum:
+              - top
+              - middle
+              - bottom
+              type: string
+            size:
+              default: normal
+              enum:
+              - small
+              - normal
+              - large
+              type: string
+            start_seconds:
+              default: 0
+              description: When the text appears.
+              minimum: 0
+              type: number
+            end_seconds:
+              anyOf:
+              - exclusiveMinimum: 0
+                type: number
+              - type: 'null'
+              default: null
+              description: When the text goes. Omit to keep it to the end.
+          required:
+          - text
+          type: object
+        maxItems: 20
+        minItems: 1
+        type: array
+      id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: ID of a completed video project on the connected account. Use this or video.
+      video:
+        properties:
+          download_url:
+            description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
+              signed query.
+            minLength: 1
+            type: string
+          file_id:
+            description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
+            type: string
+          mime_type:
+            default: ''
+            description: Attachment MIME type, when supplied by ChatGPT.
+            type: string
+          file_name:
+            default: ''
+            description: Original attachment filename, when supplied by ChatGPT.
+            type: string
+        required:
+        - download_url
+        - file_id
+        type: object
+        default: null
+        description: Native ChatGPT video attachment containing download_url and file_id. Use this or id.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required:
+    - texts
+    type: object
+- name: adjust_video_colors
+  description: 'Changes only the colors of a video: warmer or cooler, more or less color, black and white,
+    brighter, more contrast. Nothing is redrawn and the sound is kept. Saves the result as a new video project
+    on the connected account. The video is a completed Magic Hour video project (id) or a video attached in
+    ChatGPT (video, up to 20 MiB). The source is not changed. Does not generate media or spend credits.'
+  input_schema:
+    additionalProperties: false
+    properties:
+      id:
+        anyOf:
+        - type: string
+        - type: 'null'
+        default: null
+        description: ID of a completed video project on the connected account. Use this or video.
+      video:
+        properties:
+          download_url:
+            description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
+              signed query.
+            minLength: 1
+            type: string
+          file_id:
+            description: Native ChatGPT file identifier paired with download_url; not a local filesystem path.
+            minLength: 1
+            type: string
+          mime_type:
+            default: ''
+            description: Attachment MIME type, when supplied by ChatGPT.
+            type: string
+          file_name:
+            default: ''
+            description: Original attachment filename, when supplied by ChatGPT.
+            type: string
+        required:
+        - download_url
+        - file_id
+        type: object
+        default: null
+        description: Native ChatGPT video attachment containing download_url and file_id. Use this or id.
+      warmth:
+        default: 0
+        description: -1 cooler to 1 warmer; 0.3 is clearly warmer.
+        maximum: 1
+        minimum: -1
+        type: number
+      saturation:
+        default: 1
+        description: 0 is black and white, 1 as it is, 2 the most color.
+        maximum: 2
+        minimum: 0
+        type: number
+      brightness:
+        default: 0
+        description: 0 as it is; 0.1 is clearly brighter.
+        maximum: 0.5
+        minimum: -0.5
+        type: number
+      contrast:
+        default: 1
+        description: 1 as it is; 1.2 is clearly more contrast.
+        maximum: 2
+        minimum: 0.5
+        type: number
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    type: object
+- name: add_picture_to_video
+  description: Puts the picture of a completed Magic Hour image project (a logo, a watermark, a sticker) on
+    a completed video project, for the whole video, and saves the result as a new video project on the connected
+    account. A clear background stays clear and an animated picture repeats. The sources are not changed. Does
+    not generate media or spend credits. For words, use add_text_to_video.
+  input_schema:
+    additionalProperties: false
+    properties:
+      id:
+        description: ID of a completed video project on the connected account.
+        minLength: 1
+        type: string
+      image_id:
+        description: ID of a completed image project on the connected account.
+        minLength: 1
+        type: string
+      output_index:
+        default: 1
+        description: Which picture of the image project, from 1, when it has several.
+        minimum: 1
+        type: integer
+      place:
+        default: top_right
+        enum:
+        - top_left
+        - top_right
+        - bottom_left
+        - bottom_right
+        - center
+        type: string
+      size:
+        default: 0.15
+        description: The share of the video's width and height the picture fits in; 0.15 is a small corner
+          logo.
+        maximum: 1
+        minimum: 0.02
+        type: number
+      opacity:
+        default: 1
+        description: 1 is solid; about 0.5 for a watermark.
+        maximum: 1
+        minimum: 0.05
+        type: number
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required:
+    - id
+    - image_id
+    type: object
+- name: add_sound_to_video
+  description: Lays the sound of a completed Magic Hour audio project (music, a voice) on a completed video
+    project, from the start of the video, and saves the result as a new video project on the connected account.
+    The picture is kept exactly; the sound is cut, or followed by silence, to fit the video's length. The sources
+    are not changed. Does not generate media or spend credits.
+  input_schema:
+    additionalProperties: false
+    properties:
+      id:
+        description: ID of a completed video project on the connected account.
+        minLength: 1
+        type: string
+      audio_id:
+        description: ID of a completed audio project on the connected account.
+        minLength: 1
+        type: string
+      original_sound:
+        default: keep
+        description: keep mixes the new sound with the video's own; replace removes the video's own sound.
+        enum:
+        - keep
+        - replace
+        type: string
+      volume:
+        default: 1
+        description: Level of the new sound; 1 is as it is, about 0.25 for music under speech.
+        exclusiveMinimum: 0
+        maximum: 4
+        type: number
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+    required:
+    - id
+    - audio_id
     type: object
 - name: ping
   description: Checks that the Magic Hour server is reachable. Use for connectivity troubleshooting; it does
@@ -590,12 +997,14 @@ tools:
       model:
         type: string
         example: nano-banana-2.1
-        description: The `model` of the create request. Used by `ai-image-generator`, `ai-image-editor`.
+        description: The `model` of the create request. Used by `ai-image-generator`, `ai-image-editor`. Omit
+          it or pass `default` to price the model the create request uses for your plan.
       resolution:
         type: string
         example: 2k
         description: The `resolution` of the create request. Used by `ai-image-generator`, `ai-image-editor`,
-          `body-swap`. One of `640px`, `1k`, `2k`, `4k`.
+          `body-swap`. One of `640px`, `1k`, `2k`, `4k`. `ai-image-generator` and `ai-image-editor` default
+          to the resolution the create request uses for your model and plan.
       image_count:
         type: integer
         example: 4
@@ -656,14 +1065,15 @@ tools:
         example: kling-3.0
         description: The `model` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`,
           `ai-video-editor`, `character-replace`. `image-to-video` and `text-to-video` default to `default`,
-          the model the create request picks for your plan, resolution and duration.
+          the model the create request picks for your plan, resolution and duration. For `ai-video-editor`,
+          omit the model or pass `default` to price the plan default.
       resolution:
         type: string
         example: 720p
         description: The `resolution` of the create request. Used by `image-to-video`, `text-to-video`, `ai-ugc-ad`,
           `ai-video-editor`, `character-replace`, `audio-to-video`, `ai-video-translator`, `ai-video-upscaler`.
-          `image-to-video` and `text-to-video` default to the resolution the create request uses on your plan.
-          `ai-video-translator` defaults to `480p`.
+          `image-to-video`, `text-to-video` and `ai-video-editor` default to the resolution the create request
+          uses for your model and plan. `ai-video-translator` defaults to `480p`.
       audio:
         type: boolean
         description: The `audio` of the create request. Used by `image-to-video`, `text-to-video`. Defaults
@@ -719,8 +1129,9 @@ tools:
     additionalProperties: false
 - name: list_saved_items
   description: Lists the account's active saved characters, references, voice recordings, moodboards and brand
-    kits, newest first. Reusable paths are in each item's assets[].file_path; temporary signed URLs support
-    preview/download. Read-only; pass next_cursor as cursor for the next page.
+    kits, newest first. For image items, file_path points to the single image or collage. Use assets[].file_path
+    for individual files. Reuse paths in compatible tools. Signed URLs are for preview/download. Read-only.
+    Pass next_cursor as cursor for the next page.
   input_schema:
     type: object
     properties:
@@ -2224,8 +2635,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Audio To Video - dateTime
-        example: My Audio To Video video
+        default: Audio to Video - dateTime
+        example: My Audio to Video video
       start_seconds:
         minimum: 0.0
         type: number
@@ -3084,8 +3495,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Image To Video - dateTime
-        example: My Image To Video video
+        default: Image to Video - dateTime
+        example: My Image to Video video
       end_seconds:
         maximum: 60.0
         minimum: 1.0
@@ -3103,6 +3514,8 @@ tools:
           * **`kling-3.0`**: any integer from 3 to 15
 
           * **`kling-4.0`**: any integer from 3 to 30
+
+          * **`kling-4.5-preview`**: any integer from 3 to 45
 
           * **`ltx-2.5`**: any integer from 1 to 60
 
@@ -3136,6 +3549,7 @@ tools:
         enum:
         - default
         - minimax-h3
+        - kling-4.5-preview
         - kling-4.0
         - kling-3.0
         - ltx-2.5
@@ -3192,6 +3606,8 @@ tools:
 
           * **`kling-4.0`**: Supports 720p, 1080p.
 
+          * **`kling-4.5-preview`**: Supports 480p, 1080p.
+
           * **`ltx-2.5`**: Supports 480p, 720p, 1080p.
 
           * **`minimax-h3`**: Supports 480p, 720p, 1080p.
@@ -3232,6 +3648,8 @@ tools:
           * **`kling-3.0`**: Toggle-able: audio adds extra credits when enabled
 
           * **`kling-4.0`**: Toggle-able: no additional credits for audio
+
+          * **`kling-4.5-preview`**: Toggle-able: no additional credits for audio
 
           * **`ltx-2.5`**: Toggle-able: no additional credits for audio
 
@@ -3275,6 +3693,8 @@ tools:
               * **`kling-3.0`**: 2500 characters.
 
               * **`kling-4.0`**: 10000 characters.
+
+              * **`kling-4.5-preview`**: 16000 characters.
 
               * **`ltx-2.5`**: 10000 characters.
 
@@ -3338,6 +3758,8 @@ tools:
               * **`kling-3.0`**: Supports 720p, 1080p, 4k.
 
               * **`kling-4.0`**: Supports 720p, 1080p.
+
+              * **`kling-4.5-preview`**: Supports 480p, 1080p.
 
               * **`ltx-2.5`**: Supports 480p, 720p, 1080p.
 
@@ -3435,12 +3857,20 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the last frame from ChatGPT for this input.
+      context:
+        type: string
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+      conversation_id:
+        type: string
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
     required:
     - end_seconds
-    anyOf:
-    - required:
+    if:
+      required:
       - image
-    - required:
+    else:
+      required:
       - assets
       properties:
         assets:
@@ -3654,8 +4084,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Text To Video - dateTime
-        example: My Text To Video video
+        default: Text to Video - dateTime
+        example: My Text to Video video
       end_seconds:
         maximum: 60.0
         minimum: 1.0
@@ -3673,6 +4103,8 @@ tools:
           * **`kling-3.0`**: any integer from 3 to 15
 
           * **`kling-4.0`**: any integer from 3 to 30
+
+          * **`kling-4.5-preview`**: any integer from 3 to 45
 
           * **`ltx-2.5`**: any integer from 1 to 60
 
@@ -3727,6 +4159,8 @@ tools:
 
           * **`kling-4.0`**: Supports 9:16, 16:9, 1:1.
 
+          * **`kling-4.5-preview`**: Supports 9:16, 16:9, 1:1.
+
           * **`ltx-2.5`**: Supports 9:16, 16:9, 1:1.
 
           * **`minimax-h3`**: Supports 16:9, 9:16, 1:1.
@@ -3775,6 +4209,8 @@ tools:
 
           * **`kling-4.0`**: Supports 720p, 1080p.
 
+          * **`kling-4.5-preview`**: Supports 480p, 1080p.
+
           * **`ltx-2.5`**: Supports 480p, 720p, 1080p.
 
           * **`minimax-h3`**: Supports 480p, 720p, 1080p.
@@ -3803,6 +4239,7 @@ tools:
         enum:
         - default
         - minimax-h3
+        - kling-4.5-preview
         - kling-4.0
         - kling-3.0
         - ltx-2.5
@@ -3852,6 +4289,8 @@ tools:
 
           * **`kling-4.0`**: Toggle-able: no additional credits for audio
 
+          * **`kling-4.5-preview`**: Toggle-able: no additional credits for audio
+
           * **`ltx-2.5`**: Toggle-able: no additional credits for audio
 
           * **`minimax-h3`**: Toggle-able: no additional credits for audio
@@ -3897,6 +4336,8 @@ tools:
               * **`kling-3.0`**: 2500 characters.
 
               * **`kling-4.0`**: 10000 characters.
+
+              * **`kling-4.5-preview`**: 16000 characters.
 
               * **`ltx-2.5`**: 10000 characters.
 
@@ -3994,7 +4435,7 @@ tools:
 
           * **`gemini-omni-1.2`**: Supports images, videos. Up to 10 references.
 
-          * **`happywan`**: Supports images, audio. Up to 10 references.
+          * **`happywan`**: Supports images, videos, audio. Up to 10 references.
 
           * **`kling-3.0`**: Supports images, videos. Up to 10 references.
 
@@ -4159,8 +4600,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Video To Video - dateTime
-        example: My Video To Video video
+        default: Video to Video - dateTime
+        example: My Video to Video video
       start_seconds:
         minimum: 0.0
         type: number
@@ -5231,8 +5672,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Ai Gif - dateTime
-        example: My Ai Gif gif
+        default: AI GIF - dateTime
+        example: My AI GIF gif
       style:
         required:
         - prompt
@@ -5265,14 +5706,16 @@ tools:
     - style
     additionalProperties: false
 - name: edit_image
-  description: Edits one or more supplied images using a text prompt. For prompt-only creation use generate_image.
-    Costs credits; returns a project id for wait_for_image_project. Model eligibility depends on the account
-    plan. When the user has not chosen a model, resolution or count, omit them; the API picks eligible defaults
-    for the plan. Preserve an explicit model, resolution or count; if the plan can't use it, explain the limit
-    and offer a supported option before changing it. Check the chosen model's input limits; never drop references.
-    Check eligibility and cost. Ask before choosing a paid-only option. Use the named attachment fields first
-    for ChatGPT files. Ask which file goes where if their roles are unclear. If a file fails, ask the user
-    to attach it again and keep the requested settings.
+  description: Edit one or more images using a text prompt. For a saved character, image reference, moodboard
+    or brand kit, find it with list_saved_items. Pass each returned asset's file_path in assets.image_file_paths
+    in the requested order. Collages bind automatically. For a single reference image, mention @name in style.prompt
+    (My Dog becomes @MyDog). For a plain edit, omit the mention. For prompt-only creation use generate_image.
+    Costs credits. Keep explicit settings and references. Omit unspecified model, resolution and count for
+    plan defaults. Read get_account_info and check input limits and cost before choosing settings. Explain
+    plan limits and verified costs. Ask before using paid-only options or changing incompatible settings.
+    Use the named attachment fields first for ChatGPT files. Ask which file goes where if their roles are
+    unclear. If a file fails, ask the user to attach it again and keep the requested settings. Returns a
+    project ID for wait_for_image_project.
   input_schema:
     type: object
     properties:
@@ -5286,8 +5729,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Ai Image Editor - dateTime
-        example: My Ai Image Editor image
+        default: AI Image Editor - dateTime
+        example: My AI Image Editor image
       image_count:
         enum:
         - 1
@@ -5450,7 +5893,7 @@ tools:
             type: string
             description: The prompt used to edit the image.
             example: Give me sunglasses
-        description: Text instructions describing the edits to make to the supplied images.
+        description: Describe the edit. Mention a saved single image by @name to use it as a reference.
       assets:
         type: object
         properties:
@@ -5460,7 +5903,9 @@ tools:
             items:
               minLength: 1
               type: string
-            description: 'The image(s) used in the edit, maximum of 10 images. This value is either
+            description: 'Up to 10 images, including up to 5 saved references depending on the model. From
+              `GET /v1/saved-items`, use `file_path` for a collage or a single image. Mention a single image
+              by @name to use it as a reference. Otherwise it stays a plain photo. This value is either
 
               - a direct URL to the file. The URL path must end in a supported file extension.
 
@@ -5473,7 +5918,7 @@ tools:
               '
             example:
             - api-assets/id/1234.png
-            - api-assets/id/1235.png
+            - saved-items/user-id/item-id/collage-3c1b71cc-4a48-44f9-9230-a2870083ea12.jpg
         description: Provide the assets for image edit
       images:
         type: array
@@ -5541,8 +5986,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Ai Headshot - dateTime
-        example: My Ai Headshot image
+        default: AI Headshot - dateTime
+        example: My AI Headshot image
       style:
         type: object
         properties:
@@ -5615,11 +6060,13 @@ tools:
     additionalProperties: false
 - name: generate_image
   description: Generates one or more images from a text prompt, with model, output size and image count options.
-    Costs credits; returns a project id for wait_for_image_project. Before choosing settings, read get_account_info
-    and the current parameter constraints. For a Free account, choose models and settings available on Free.
-    If the request needs a paid-only option, explain the requirement and any verified cost, and get explicit
-    user opt-in before submitting it. Preserve explicit requirements and supplied inputs. Explain incompatible
-    combinations instead of submitting them. Credit balance alone does not establish eligibility or affordability.
+    Omit resolution unless the user explicitly chose it. The API picks a size for the account plan and model.
+    Check get_account_info before requesting a specific size and ask before changing it. Costs credits; returns
+    a project id for wait_for_image_project. Before choosing settings, read get_account_info and the current
+    parameter constraints. For a Free account, choose models and settings available on Free. If the request
+    needs a paid-only option, explain the requirement and any verified cost, and get explicit user opt-in before
+    submitting it. Preserve explicit requirements and supplied inputs. Explain incompatible combinations instead
+    of submitting them. Credit balance alone does not establish eligibility or affordability.
   input_schema:
     type: object
     properties:
@@ -5633,8 +6080,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Ai Image - dateTime
-        example: My Ai Image image
+        default: AI Image - dateTime
+        example: My AI Image image
       image_count:
         maximum: 16.0
         minimum: 1.0
@@ -5725,7 +6172,8 @@ tools:
         - 2k
         - 4k
         type: string
-        description: 'Maximum resolution (longest edge) for the output image.
+        description: 'Omit unless explicitly requested. Free plans support 640px. Model support alone does
+          not grant plan access. Maximum resolution (longest edge) for the output image.
 
 
           **Options:**
@@ -6135,8 +6583,8 @@ tools:
         type: string
         description: Optional project name for identifying this output. Omit to use the API's default project
           name.
-        default: Qr Code - dateTime
-        example: My Qr Code image
+        default: QR Code - dateTime
+        example: My QR Code image
       content:
         type: string
         description: The content of the QR code, up to 1273 UTF-8 bytes.
