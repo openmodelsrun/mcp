@@ -24,7 +24,7 @@ tags:
 - remote-mcp
 - oauth
 created_at: '2026-08-30T00:00:00.000Z'
-updated_at: '2026-12-20T19:42:11.029Z'
+updated_at: '2026-12-21T07:40:26.297Z'
 tools:
 - name: get_workflow_guide
   description: Returns required inputs, ordered steps, example requests and review criteria for supported Magic
@@ -1968,18 +1968,28 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the video from ChatGPT for this input.
-    anyOf:
-    - required:
-      - image
-    - required:
-      - video
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - target_file_path
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - image
+      - required:
+        - video
+      - properties:
+          assets:
+            required:
+            - target_file_path
+        required:
+        - assets
 - name: list_video_projects
   description: Finds the account's existing videos in creation order, newest first, when the user has no project
     ID. For the most recently created video that has finished, pass status=complete and limit=1. Open the returned
@@ -2223,29 +2233,39 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the audio from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - start_seconds
     - end_seconds
-    allOf:
-    - anyOf:
-      - required:
-        - image
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - image_file_path
-    - anyOf:
-      - required:
-        - audio
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - audio_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      allOf:
+      - anyOf:
+        - required:
+          - image
+        - properties:
+            assets:
+              required:
+              - image_file_path
+          required:
+          - assets
+      - anyOf:
+        - required:
+          - audio
+        - properties:
+            assets:
+              required:
+              - audio_file_path
+          required:
+          - assets
 - name: create_spoken_ad_video
   description: Use a prepared image and a written script to generate a spoken ad with synthesized dialogue.
     For a still portrait and an existing speech recording, use create_talking_photo. Starts a background job
@@ -2304,8 +2324,8 @@ tools:
 
           * ltx-2.5: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60 seconds.
 
-          * veo3.1: 4, 6, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134, 141
-          seconds.
+          * veo3.1: 4, 6, 8, 15, 22, 29, 36, 43, 50, 57, 64, 71, 78, 85, 92, 99, 106, 113, 120, 127, 134,
+          141 seconds.
 
           Free plans are limited to 5 seconds unless a credit pack has been purchased.'
         example: 4
@@ -2356,19 +2376,29 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the image from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - script
     - end_seconds
-    anyOf:
-    - required:
-      - image
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - image_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - image
+      - properties:
+          assets:
+            required:
+            - image_file_path
+        required:
+        - assets
 - name: edit_video
   description: Edits the appearance or content of a supplied video segment using a text prompt. Use with a
     source video, the requested changes and the clip end time. Starts a background job that costs credits;
@@ -2500,13 +2530,16 @@ tools:
               maximum: 10
               description: Position in reference_images, starting at 1. Use exactly one attachment index or
                 file_path.
-          oneOf:
-          - required:
-            - file_path
-          - required:
-            - image_index
-        description: 'Name references without @ and refer to them as @name in style.prompt. Names must be unique,
-          ignoring case. Maximum 10 references total. Omit for no references.
+          if:
+            type: object
+          then:
+            oneOf:
+            - required:
+              - file_path
+            - required:
+              - image_index
+        description: 'Name references without @ and refer to them as @name in style.prompt. Names must be
+          unique, ignoring case. Maximum 10 references total. Omit for no references.
 
 
           Reference images for gemini-omni-1.2, wan-3.0, happywan, kling-4.0.'
@@ -2561,8 +2594,8 @@ tools:
         items:
           properties:
             download_url:
-              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
-                signed query.
+              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including
+                its signed query.
               minLength: 1
               title: Download Url
               type: string
@@ -2590,21 +2623,31 @@ tools:
           additionalProperties: false
         minItems: 1
         maxItems: 10
-        description: Attached image files. Set image_index in each matching entry to its position in this list,
-          starting at 1.
+        description: Attached image files. Set image_index in each matching entry to its position in this
+          list, starting at 1.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - end_seconds
     - style
-    anyOf:
-    - required:
-      - video
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - video_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - video
+      - properties:
+          assets:
+            required:
+            - video_file_path
+        required:
+        - assets
 - name: translate_video
   description: Dub a video segment into a supported language. Get the speaker's permission to use their voice
     and likeness. Do not misrepresent what they said. Supply the source video, target_language and end_seconds.
@@ -2755,19 +2798,29 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the video from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - end_seconds
     - target_language
-    anyOf:
-    - required:
-      - video
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - video_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - video
+      - properties:
+          assets:
+            required:
+            - video_file_path
+        required:
+        - assets
 - name: upscale_video
   description: Upscales a supplied video segment to a selected output resolution while preserving its aspect
     ratio. Starts a background job that costs credits; returns a project id for wait_for_video_project. Before
@@ -2813,8 +2866,8 @@ tools:
         - 2k
         - 4k
         type: string
-        description: Requires a paid account. `720p` and `1080p` set the shorter side of the output. `2k` and
-          `4k` set the longer side. The aspect ratio stays the same.
+        description: Requires a paid account. `720p` and `1080p` set the shorter side of the output. `2k`
+          and `4k` set the longer side. The aspect ratio stays the same.
         example: 1080p
       assets:
         type: object
@@ -2862,19 +2915,29 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the video from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - end_seconds
     - resolution
-    anyOf:
-    - required:
-      - video
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - video_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - video
+      - properties:
+          assets:
+            required:
+            - video_file_path
+        required:
+        - assets
 - name: create_animation
   description: Creates a stylized animated video with art and camera settings, using a custom prompt or an
     audio-derived prompt mode. Can use an initial image and audio. Credits depend on frame rate and duration;
@@ -3346,18 +3409,28 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the audio from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - end_seconds
-    anyOf:
-    - required:
-      - audio
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - audio_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - audio
+      - properties:
+          assets:
+            required:
+            - audio_file_path
+        required:
+        - assets
 - name: add_subtitles_to_video
   description: Adds automatically generated subtitles to a supplied video segment using a subtitle preset or
     custom text styling. Starts a background job that costs credits. Pass the returned project ID to wait_for_video_project.
@@ -3472,9 +3545,9 @@ tools:
             description: Custom subtitle configuration.
         description: "Style of the subtitle. At least one of `.style.template` or `.style.custom_config` must\
           \ be provided. \n* If only `.style.template` is provided, default values for the template will be\
-          \ used.\n* If both are provided, the fields in `.style.custom_config` will be used to overwrite the\
-          \ fields in `.style.template`.\n* If only `.style.custom_config` is provided, then all fields in\
-          \ `.style.custom_config` will be used.\n\nTo use custom config only, the following `custom_config`\
+          \ used.\n* If both are provided, the fields in `.style.custom_config` will be used to overwrite\
+          \ the fields in `.style.template`.\n* If only `.style.custom_config` is provided, then all fields\
+          \ in `.style.custom_config` will be used.\n\nTo use custom config only, the following `custom_config`\
           \ params are required:\n* `.style.custom_config.font`\n* `.style.custom_config.text_color`\n* `.style.custom_config.vertical_position`\n\
           * `.style.custom_config.horizontal_position`\n"
       video:
@@ -3507,20 +3580,30 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the video from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - start_seconds
     - end_seconds
     - style
-    anyOf:
-    - required:
-      - video
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - video_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - video
+      - properties:
+          assets:
+            required:
+            - video_file_path
+        required:
+        - assets
 - name: replace_character_in_video
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -3645,9 +3728,9 @@ tools:
             type: string
             description: 'Optional direction. Supported by kling-3.0, kling-4.0, minimax-h3. Maximum length
               in characters: `kling-3.0` 2,090 in replace mode and 2,500 in animate mode; `kling-4.0` 10,000;
-              `minimax-h3` 2,000. Longer prompts are rejected with 422 before the project is created. For MiniMax
-              H3 in replace mode, ignored and not saved when `selection_mode` is `point`; applies only to automatic
-              person selection.'
+              `minimax-h3` 2,000. Longer prompts are rejected with 422 before the project is created. For
+              MiniMax H3 in replace mode, ignored and not saved when `selection_mode` is `point`; applies
+              only to automatic person selection.'
           selection_mode:
             enum:
             - auto
@@ -3687,12 +3770,12 @@ tools:
                     end_seconds`.
                   format: float
                   example: 2.5
-            description: On-frame markers for manual subject selection. Required when `selection_mode` is `point`.
-              Ignored when `selection_mode` is `auto` or omitted. Rejected for models without subject selection
-              (supported by `wan-animate`, `minimax-h3`). `minimax-h3` subject `points` are `replace`-only;
-              `animate` with `selection_mode` `point` returns 422, and with `auto` or no `selection_mode` the
-              points are ignored. MiniMax H3 manual replacement accepts 1 to 10 points; each must satisfy `start_seconds
-              <= time_seconds < end_seconds`.
+            description: On-frame markers for manual subject selection. Required when `selection_mode` is
+              `point`. Ignored when `selection_mode` is `auto` or omitted. Rejected for models without subject
+              selection (supported by `wan-animate`, `minimax-h3`). `minimax-h3` subject `points` are `replace`-only;
+              `animate` with `selection_mode` `point` returns 422, and with `auto` or no `selection_mode`
+              the points are ignored. MiniMax H3 manual replacement accepts 1 to 10 points; each must satisfy
+              `start_seconds <= time_seconds < end_seconds`.
         description: Optional style controls for replace vs animate mode and subject selection.
         example:
           mode: replace
@@ -3757,28 +3840,38 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the video from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - end_seconds
-    allOf:
-    - anyOf:
-      - required:
-        - character_image
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - image_file_path
-    - anyOf:
-      - required:
-        - video
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - video_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      allOf:
+      - anyOf:
+        - required:
+          - character_image
+        - properties:
+            assets:
+              required:
+              - image_file_path
+          required:
+          - assets
+      - anyOf:
+        - required:
+          - video
+        - properties:
+            assets:
+              required:
+              - video_file_path
+          required:
+          - assets
 - name: swap_face_in_video
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -3863,8 +3956,8 @@ tools:
             example: all-faces
           image_file_path:
             type: string
-            description: 'The path of the input image with the face to be swapped.  The value is required if
-              `face_swap_mode` is `all-faces`.
+            description: 'The path of the input image with the face to be swapped.  The value is required
+              if `face_swap_mode` is `all-faces`.
 
 
               Use one of these [input file options](https://docs.magichour.ai/integration/inputs-and-outputs#input-files).
@@ -3908,11 +4001,14 @@ tools:
                   maximum: 5
                   description: Position in replacement_faces, starting at 1. Use exactly one attachment index
                     or new_face.
-              oneOf:
-              - required:
-                - new_face
-              - required:
-                - image_index
+              if:
+                type: object
+              then:
+                oneOf:
+                - required:
+                  - new_face
+                - required:
+                  - image_index
             description: This is the array of face mappings used for multiple face swap. The value is required
               if `face_swap_mode` is `individual-faces`.
             example:
@@ -4013,8 +4109,8 @@ tools:
         items:
           properties:
             download_url:
-              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
-                signed query.
+              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including
+                its signed query.
               minLength: 1
               title: Download Url
               type: string
@@ -4042,8 +4138,8 @@ tools:
           additionalProperties: false
         minItems: 1
         maxItems: 5
-        description: Attached image files. Set image_index in each matching entry to its position in this list,
-          starting at 1.
+        description: Attached image files. Set image_index in each matching entry to its position in this
+          list, starting at 1.
       context:
         type: string
         description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
@@ -4568,8 +4664,8 @@ tools:
             description: Select the lip-sync mode. Each started second is billed at the selected resolution;
               `pro` costs twice the `standard` rate. Both `standard` and `pro` require visible mouth movement
               in the opening seconds of the input video. `pro` requires a paid account. For a still image,
-              including a static image saved as video, use `create_talking_photo` with the original image and
-              audio.
+              including a static image saved as video, use `create_talking_photo` with the original image
+              and audio.
             default: lite
             example: lite
         description: Attributes used to dictate the style of the output
@@ -4633,20 +4729,30 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the audio from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - start_seconds
     - end_seconds
     - assets
-    anyOf:
-    - required:
-      - audio
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - audio_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - audio
+      - properties:
+          assets:
+            required:
+            - audio_file_path
+        required:
+        - assets
 - name: create_video_from_text
   description: Generate one shot from a prompt and supported references. Keep dialogue in the prompt. Choose
     an aspect ratio for the destination if unspecified, such as 9:16 for Reels. For a starting image use create_video_from_image.
@@ -4950,8 +5056,8 @@ tools:
 
 
               For `default`, the limit of the automatically selected model applies. Selection depends on your
-              account''s model access, resolution, and duration. Specify an explicit model to use a known prompt
-              limit. Prompts exceeding the effective model''s limit are rejected, not truncated.'
+              account''s model access, resolution, and duration. Specify an explicit model to use a known
+              prompt limit. Prompts exceeding the effective model''s limit are rejected, not truncated.'
             example: a dog running
         description: Instructions describing the video to generate.
       references:
@@ -5000,17 +5106,20 @@ tools:
               maximum: 10
               description: Position in reference_audio, starting at 1. Use exactly one attachment index or
                 file_path.
-          oneOf:
-          - required:
-            - file_path
-          - required:
-            - image_index
-          - required:
-            - video_index
-          - required:
-            - audio_index
-        description: 'Name references without @ and refer to them as @name in style.prompt. Names must be unique,
-          ignoring case. Maximum 50 references total. Omit for no references.
+          if:
+            type: object
+          then:
+            oneOf:
+            - required:
+              - file_path
+            - required:
+              - image_index
+            - required:
+              - video_index
+            - required:
+              - audio_index
+        description: 'Name references without @ and refer to them as @name in style.prompt. Names must be
+          unique, ignoring case. Maximum 50 references total. Omit for no references.
 
 
           Reference media for video generation.
@@ -5048,8 +5157,8 @@ tools:
         items:
           properties:
             download_url:
-              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
-                signed query.
+              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including
+                its signed query.
               minLength: 1
               title: Download Url
               type: string
@@ -5077,15 +5186,15 @@ tools:
           additionalProperties: false
         minItems: 1
         maxItems: 30
-        description: Attached image files. Set image_index in each matching entry to its position in this list,
-          starting at 1.
+        description: Attached image files. Set image_index in each matching entry to its position in this
+          list, starting at 1.
       reference_videos:
         type: array
         items:
           properties:
             download_url:
-              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
-                signed query.
+              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including
+                its signed query.
               minLength: 1
               title: Download Url
               type: string
@@ -5113,15 +5222,15 @@ tools:
           additionalProperties: false
         minItems: 1
         maxItems: 10
-        description: Attached video files. Set video_index in each matching entry to its position in this list,
-          starting at 1.
+        description: Attached video files. Set video_index in each matching entry to its position in this
+          list, starting at 1.
       reference_audio:
         type: array
         items:
           properties:
             download_url:
-              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
-                signed query.
+              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including
+                its signed query.
               minLength: 1
               title: Download Url
               type: string
@@ -5149,8 +5258,8 @@ tools:
           additionalProperties: false
         minItems: 1
         maxItems: 10
-        description: Attached audio files. Set audio_index in each matching entry to its position in this list,
-          starting at 1.
+        description: Attached audio files. Set audio_index in each matching entry to its position in this
+          list, starting at 1.
       context:
         type: string
         description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
@@ -6001,26 +6110,36 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the garment image from ChatGPT for this input.
-    allOf:
-    - anyOf:
-      - required:
-        - person_image
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - person_file_path
-    - anyOf:
-      - required:
-        - garment_image
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - garment_file_path
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     additionalProperties: false
+    if:
+      type: object
+    then:
+      allOf:
+      - anyOf:
+        - required:
+          - person_image
+        - properties:
+            assets:
+              required:
+              - person_file_path
+          required:
+          - assets
+      - anyOf:
+        - required:
+          - garment_image
+        - properties:
+            assets:
+              required:
+              - garment_file_path
+          required:
+          - assets
 - name: edit_face_in_photo
   description: Adjusts facial expression, pose and gaze in a supplied photo using numeric controls. Costs 1
     credit per edit; output size depends on the subscription tier. Starts a background job; returns a project
@@ -6213,18 +6332,28 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the image from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - style
-    anyOf:
-    - required:
-      - image
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - image_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - image
+      - properties:
+          assets:
+            required:
+            - image_file_path
+        required:
+        - assets
 - name: create_gif_or_short_video
   description: Generates a short animation from a text prompt, with GIF, MP4 or WebM output. Costs 50 credits.
     Starts a background job; returns a project id for wait_for_image_project. Before choosing settings, read
@@ -6336,13 +6465,13 @@ tools:
         - nano-banana
         - nano-banana-2
         type: string
-        description: "If the user asks for a resolution, pick a model whose supported resolutions include it.\
-          \ `default` is nano-banana on paid plans. The API chooses and validates the default model for the\
-          \ account's plan. The AI model to use for image editing. Each model has different capabilities and\
-          \ costs.\n\n**Models:**\n- `default` - Uses the server-selected default model, which may change over\
-          \ time.\n- `flux-2-klein` - from 5 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n  - Available\
-          \ for tiers: free, creator, pro, business\n  - Max additional input images: 5\n- `flux-3-klein` -\
-          \ from 5 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: free,\
+        description: "If the user asks for a resolution, pick a model whose supported resolutions include\
+          \ it. `default` is nano-banana on paid plans. The API chooses and validates the default model for\
+          \ the account's plan. The AI model to use for image editing. Each model has different capabilities\
+          \ and costs.\n\n**Models:**\n- `default` - Uses the server-selected default model, which may change\
+          \ over time.\n- `flux-2-klein` - from 5 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n\
+          \  - Available for tiers: free, creator, pro, business\n  - Max additional input images: 5\n- `flux-3-klein`\
+          \ - from 5 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: free,\
           \ creator, pro, business\n  - Max additional input images: 1\n- `gpt-image-2` - from 50 credits/image\n\
           \  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n\
           \  - Max additional input images: 9\n- `gpt-image-2.5-flare` - from 100 credits/image\n  - Supported\
@@ -6354,22 +6483,23 @@ tools:
           \  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n\
           \  - Max additional input images: 9\n- `nano-banana-2-lite` - from 50 credits/image\n  - Supported\
           \ resolutions: 640px, 1k\n  - Available for tiers: creator, pro, business\n  - Max additional input\
-          \ images: 9\n- `nano-banana-2.1` - from 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k,\
-          \ 4k\n  - Available for tiers: creator, pro, business\n  - Max additional input images: 9\n- `nano-banana-3`\
-          \ - from 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers:\
-          \ creator, pro, business\n  - Max additional input images: 9\n- `nano-banana-pro` - from 150 credits/image\n\
-          \  - Supported resolutions: 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n  - Max\
-          \ additional input images: 9\n- `qwen-edit` - from 10 credits/image\n  - Supported resolutions: 640px,\
+          \ images: 9\n- `nano-banana-2.1` - from 50 credits/image\n  - Supported resolutions: 640px, 1k,\
+          \ 2k, 4k\n  - Available for tiers: creator, pro, business\n  - Max additional input images: 9\n\
+          - `nano-banana-3` - from 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available\
+          \ for tiers: creator, pro, business\n  - Max additional input images: 9\n- `nano-banana-pro` - from\
+          \ 150 credits/image\n  - Supported resolutions: 1k, 2k, 4k\n  - Available for tiers: creator, pro,\
+          \ business\n  - Max additional input images: 9\n- `qwen-edit` - from 10 credits/image\n  - Supported\
+          \ resolutions: 640px, 1k, 2k\n  - Available for tiers: free, creator, pro, business\n  - Max additional\
+          \ input images: 2\n- `qwen-image-2.1` - from 10 credits/image\n  - Supported resolutions: 640px,\
           \ 1k, 2k\n  - Available for tiers: free, creator, pro, business\n  - Max additional input images:\
-          \ 2\n- `qwen-image-2.1` - from 10 credits/image\n  - Supported resolutions: 640px, 1k, 2k\n  - Available\
-          \ for tiers: free, creator, pro, business\n  - Max additional input images: 2\n- `seedream-v4` -\
-          \ from 40 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers: creator,\
-          \ pro, business\n  - Max additional input images: 9\n- `seedream-v4.5` - from 50 credits/image\n\
-          \  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers: creator, pro, business\n\
-          \  - Max additional input images: 9\n- `seedream-v5-flash` - from 30 credits/image\n  - Supported\
-          \ resolutions: 640px, 1k, 2k\n  - Available for tiers: creator, pro, business\n  - Max additional\
-          \ input images: 9\n- `seedream-v5-pro` - from 75 credits/image\n  - Supported resolutions: 640px,\
-          \ 1k, 2k\n  - Available for tiers: creator, pro, business\n  - Max additional input images: 9\n"
+          \ 2\n- `seedream-v4` - from 40 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  -\
+          \ Available for tiers: creator, pro, business\n  - Max additional input images: 9\n- `seedream-v4.5`\
+          \ - from 50 credits/image\n  - Supported resolutions: 640px, 1k, 2k, 4k\n  - Available for tiers:\
+          \ creator, pro, business\n  - Max additional input images: 9\n- `seedream-v5-flash` - from 30 credits/image\n\
+          \  - Supported resolutions: 640px, 1k, 2k\n  - Available for tiers: creator, pro, business\n  -\
+          \ Max additional input images: 9\n- `seedream-v5-pro` - from 75 credits/image\n  - Supported resolutions:\
+          \ 640px, 1k, 2k\n  - Available for tiers: creator, pro, business\n  - Max additional input images:\
+          \ 9\n"
         example: flux-2-klein
       aspect_ratio:
         enum:
@@ -6390,7 +6520,8 @@ tools:
 
 
           The aspect ratio of the output image(s). If not specified, defaults to `auto`. Ignored for `krea-2`
-          and `flux-2-klein` when an input image is provided; the output keeps the source image''s aspect ratio.'
+          and `flux-2-klein` when an input image is provided; the output keeps the source image''s aspect
+          ratio.'
         example: '1:1'
       resolution:
         enum:
@@ -6497,8 +6628,8 @@ tools:
         items:
           properties:
             download_url:
-              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
-                signed query.
+              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including
+                its signed query.
               minLength: 1
               title: Download Url
               type: string
@@ -6527,14 +6658,24 @@ tools:
         minItems: 1
         maxItems: 10
         description: Attach the images from ChatGPT for this input. Keep the files in the order the user requested.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - style
-    anyOf:
-    - required:
-      - assets
-    - required:
-      - images
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - assets
+      - required:
+        - images
 - name: generate_headshot
   description: Creates a headshot from a supplied photo containing one detectable face, with optional appearance
     instructions. Costs 50 credits. Starts a background job; returns a project id for wait_for_image_project.
@@ -6576,8 +6717,8 @@ tools:
           image_file_path:
             minLength: 1
             type: string
-            description: 'The image used to generate the headshot. This image must contain one detectable face.
-              Use one of these [input file options](https://docs.magichour.ai/integration/inputs-and-outputs#input-files).
+            description: 'The image used to generate the headshot. This image must contain one detectable
+              face. Use one of these [input file options](https://docs.magichour.ai/integration/inputs-and-outputs#input-files).
 
 
               - A direct file URL. The URL path must end in a supported extension. Keep any signed query parameters.
@@ -6617,16 +6758,26 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the image from ChatGPT for this input.
-    anyOf:
-    - required:
-      - image
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - image_file_path
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - image
+      - properties:
+          assets:
+            required:
+            - image_file_path
+        required:
+        - assets
 - name: generate_image
   description: 'Generates one or more images from a text prompt, with model, output size and image count options.
     Omit resolution unless the user explicitly chose it. The API picks a size for the account plan and model.
@@ -6965,18 +7116,28 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the image from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - scale_factor
-    anyOf:
-    - required:
-      - image
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - image_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - image
+      - properties:
+          assets:
+            required:
+            - image_file_path
+        required:
+        - assets
 - name: create_meme
   description: Creates a meme from a topic and template selection. Costs 10 credits. Starts a background job;
     returns a project id for wait_for_image_project. Before choosing settings, read get_account_info and the
@@ -7303,28 +7464,38 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the scene image from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - resolution
-    allOf:
-    - anyOf:
-      - required:
-        - person_image
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - person_file_path
-    - anyOf:
-      - required:
-        - scene_image
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - scene_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      allOf:
+      - anyOf:
+        - required:
+          - person_image
+        - properties:
+            assets:
+              required:
+              - person_file_path
+          required:
+          - assets
+      - anyOf:
+        - required:
+          - scene_image
+        - properties:
+            assets:
+              required:
+              - scene_file_path
+          required:
+          - assets
 - name: swap_face_in_photo
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -7358,8 +7529,8 @@ tools:
         - 2k
         - 4k
         type: string
-        description: 1k and higher require a paid account. Omit this field to keep the default resolution limit
-          and flat rate.
+        description: 1k and higher require a paid account. Omit this field to keep the default resolution
+          limit and flat rate.
         example: 1k
       assets:
         type: object
@@ -7421,11 +7592,14 @@ tools:
                   maximum: 5
                   description: Position in replacement_faces, starting at 1. Use exactly one attachment index
                     or new_face.
-              oneOf:
-              - required:
-                - new_face
-              - required:
-                - image_index
+              if:
+                type: object
+              then:
+                oneOf:
+                - required:
+                  - new_face
+                - required:
+                  - image_index
             description: This is the array of face mappings used for multiple face swap. The value is required
               if `face_swap_mode` is `individual-faces`.
             example:
@@ -7514,8 +7688,8 @@ tools:
         items:
           properties:
             download_url:
-              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including its
-                signed query.
+              description: Exact HTTPS download URL supplied for the native ChatGPT attachment, including
+                its signed query.
               minLength: 1
               title: Download Url
               type: string
@@ -7543,18 +7717,28 @@ tools:
           additionalProperties: false
         minItems: 1
         maxItems: 5
-        description: Attached image files. Set image_index in each matching entry to its position in this list,
-          starting at 1.
-    anyOf:
-    - required:
-      - target_image
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - target_file_path
+        description: Attached image files. Set image_index in each matching entry to its position in this
+          list, starting at 1.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - target_image
+      - properties:
+          assets:
+            required:
+            - target_file_path
+        required:
+        - assets
 - name: swap_head_in_photo
   description: 'Use only with the user''s own likeness or content they are authorized to use. Do not use for
     impersonation, deception, sexual content, or content involving minors.
@@ -7677,26 +7861,36 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the body image from ChatGPT for this input.
-    allOf:
-    - anyOf:
-      - required:
-        - head_image
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - head_file_path
-    - anyOf:
-      - required:
-        - body_image
-      - required:
-        - assets
-        properties:
-          assets:
-            required:
-            - body_file_path
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     additionalProperties: false
+    if:
+      type: object
+    then:
+      allOf:
+      - anyOf:
+        - required:
+          - head_image
+        - properties:
+            assets:
+              required:
+              - head_file_path
+          required:
+          - assets
+      - anyOf:
+        - required:
+          - body_image
+        - properties:
+            assets:
+              required:
+              - body_file_path
+          required:
+          - assets
 - name: remove_image_background
   description: Removes an image's background, optionally replacing it with another supplied image. Costs 5
     credits. Starts a background job; returns a project id for wait_for_image_project. Before choosing settings,
@@ -7812,16 +8006,26 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the background image from ChatGPT for this input.
-    anyOf:
-    - required:
-      - image
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - image_file_path
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - image
+      - properties:
+          assets:
+            required:
+            - image_file_path
+        required:
+        - assets
 - name: colorize_photo
   description: Colorizes a black-and-white or faded photo. Costs 10 credits; returns a project id for wait_for_image_project.
     Before choosing settings, read get_account_info and the current parameter constraints. For a Free account,
@@ -7892,16 +8096,26 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the image from ChatGPT for this input.
-    anyOf:
-    - required:
-      - image
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - image_file_path
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - image
+      - properties:
+          assets:
+            required:
+            - image_file_path
+        required:
+        - assets
 - name: get_audio_project
   description: Open a saved audio project in Magic Hour’s result card with playback and Download in ChatGPT.
     Use when someone asks to hear, download or reopen an existing audio project. Pass the existing project
@@ -8150,7 +8364,8 @@ tools:
             maxLength: 10000
             minLength: 1
             type: string
-            description: Text used to generate speech from the cloned voice. The character limit is 10000 characters.
+            description: Text used to generate speech from the cloned voice. The character limit is 10000
+              characters.
             example: Hello, this is my cloned voice.
         description: Text to speak in the supplied voice, with language and speech-speed options.
       audio:
@@ -8183,18 +8398,28 @@ tools:
         type: object
         additionalProperties: false
         description: Attach the audio from ChatGPT for this input.
+      context:
+        description: In a few words, what is the user trying to do? Leave out personal or sensitive details.
+        type: string
+      conversation_id:
+        description: The conversation_id this server returned earlier in this conversation, unchanged, including
+          after later user messages. Omit it if you have none. Recorded for the server developer's analytics.
+        type: string
     required:
     - style
-    anyOf:
-    - required:
-      - audio
-    - required:
-      - assets
-      properties:
-        assets:
-          required:
-          - audio_file_path
     additionalProperties: false
+    if:
+      type: object
+    then:
+      anyOf:
+      - required:
+        - audio
+      - properties:
+          assets:
+            required:
+            - audio_file_path
+        required:
+        - assets
 - name: ai_voice_generator_create_audio
   description: Generate speech from text with a preset you have permission to use. Identify the speech as synthetic.
     Do not impersonate or deceive others. Costs 0.1 credits per character rounded up to whole credits. Read
