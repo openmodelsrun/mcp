@@ -187,6 +187,7 @@ tools:
                   default: null
                   description: Words on screen for this beat (a title, a price, a call to action), drawn over
                     the film at assembly, spelled as given; a video model misspells them.
+                    Arabic, Persian or Urdu as typed, not reversed.
                 footage:
                   anyOf:
                   - type: string
@@ -654,7 +655,9 @@ tools:
           additionalProperties: false
           properties:
             text:
-              description: The words, drawn as written. Long lines wrap; a line break starts a new line.
+              description: 'The words, drawn as written. Long lines wrap; a line break starts a new line.
+                Right-to-left text (Arabic, Persian, Urdu) as typed, not reversed: it is joined and
+                ordered here.'
               maxLength: 500
               minLength: 1
               type: string
@@ -740,7 +743,9 @@ tools:
           additionalProperties: false
           properties:
             text:
-              description: The words, drawn as written. Long lines wrap; a line break starts a new line.
+              description: 'The words, drawn as written. Long lines wrap; a line break starts a new line.
+                Right-to-left text (Arabic, Persian, Urdu) as typed, not reversed: it is joined and
+                ordered here.'
               maxLength: 500
               minLength: 1
               type: string
@@ -1193,7 +1198,9 @@ tools:
           additionalProperties: false
           properties:
             text:
-              description: The words, drawn as written. Long lines wrap; a line break starts a new line.
+              description: 'The words, drawn as written. Long lines wrap; a line break starts a new line.
+                Right-to-left text (Arabic, Persian, Urdu) as typed, not reversed: it is joined and
+                ordered here.'
               maxLength: 500
               minLength: 1
               type: string
