@@ -2,16 +2,28 @@ id: neverapply
 name: NeverApply
 description: >
   NeverApply's hosted MCP server lets Claude, Cursor, Cline and other MCP clients
-  search and match jobs, tailor resumes, answer screening questions, prepare for
-  interviews, and apply to jobs with your approval. Remote Streamable HTTP endpoint
-  at https://neverapply.co/mcp with OAuth 2.1 sign-in (PKCE and dynamic client
-  registration), 15 tools. Docs: https://neverapply.co/features/mcp. The linked
-  repository holds the public connection config and client plugins, not the hosted
-  server implementation.
+  search jobs, tailor resumes, answer screening questions, prepare for interviews,
+  and apply to jobs the member approves. Remote Streamable HTTP endpoint at
+  https://neverapply.co/mcp. Start with guest job search: search_jobs and get_job
+  work without signing in (at most 10 results, no match scores). Signed-in access
+  uses OAuth 2.1 (PKCE, with CIMD or dynamic client registration). mcp:read covers
+  matches, profile, applications and the Relay Inbox. mcp:write covers profile
+  edits, resume upload and saved answers. Applying needs the mcp:apply scope,
+  credits, a paid plan, and the member's approval of that specific job. A standing
+  send grant for one connected assistant still requires approval of each job.
+  Without that grant, a selected job stays held until the member separately
+  approves it before it is sent. Resume data and screening answers can be sent to
+  NeverApply and, when an application is submitted, to the employer. Privacy
+  policy: https://neverapply.co/privacy. Docs: https://neverapply.co/features/mcp.
+  Authorization: https://neverapply.co/auth.md. The linked repository holds the
+  public connection config and client plugins, not the hosted server
+  implementation.
 author:
   name: NeverApply
   github: kasovy
 repository: https://github.com/kasovy/neverapply-mcp
+install:
+  url: https://neverapply.co/mcp
 transport:
   - http-streaming
 category: Productivity
@@ -23,5 +35,5 @@ tags:
   - remote-mcp
   - oauth
 created_at: "2026-11-01T13:15:00.000Z"
-updated_at: "2026-11-01T13:15:00.000Z"
+updated_at: "2026-12-26T00:00:00.000Z"
 license: MIT
