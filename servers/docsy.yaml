@@ -1,0 +1,156 @@
+id: docsy
+name: Docsy — Versioned Developer Documentation
+description: Hosted, free, read-only remote MCP server for source-linked developer documentation. Resolve package
+  IDs, query version-specific library documentation, list indexed versions, search across public docs, and fetch
+  a cited result by ID. Connect to https://docsy.remcp.site/mcp/registry via Streamable HTTP with OAuth 2.1 sign-in
+  (no separate API key). The public GitHub repository contains the open-source MCP client plugin and manifests;
+  the hosted indexing backend is a managed service.
+author:
+  name: getremcp
+  github: getremcp
+repository: https://github.com/getremcp/docsy-plugin
+install:
+  url: https://docsy.remcp.site/mcp/registry
+transport:
+- http-streaming
+category: Development
+tags:
+- documentation
+- developer-tools
+- mcp
+- library-docs
+- source-links
+- versioned-docs
+- read-only
+- coding-agents
+created_at: '2026-10-14T16:33:42.111Z'
+updated_at: '2026-12-26T11:16:51Z'
+tools:
+- name: resolve-library-id
+  description: Resolve a package or product name to a Docsy library ID. Call before query-docs unless an exact /org/project
+    or /org/project/version ID is already known. The query is used only to rank likely libraries; do not include
+    credentials, PII, proprietary code, or other confidential data.
+  input_schema:
+    type: object
+    $schema: https://json-schema.org/draft/2020-12/schema
+    properties:
+      libraryName:
+        type: string
+        minLength: 1
+        maxLength: 200
+        description: Official library, framework, SDK, API, CLI, or product name to resolve.
+      query:
+        type: string
+        minLength: 1
+        maxLength: 2000
+        description: What documentation you need so Docsy can rank matching libraries. Keep it focused and never
+          include secrets, credentials, PII, proprietary code, or confidential data.
+    required:
+    - libraryName
+    - query
+- name: query-docs
+  description: 'Search one resolved library and exact version for source-linked documentation. Use response: links
+    for publisher URLs without page bodies, or snippets for excerpts. Snippets default to 6,000 characters to keep
+    agent context concise; set maxCharacters up to 50,000 for more. For unscoped discovery use search. Limit to
+    3 focused queries per question.'
+  input_schema:
+    type: object
+    $schema: https://json-schema.org/draft/2020-12/schema
+    properties:
+      libraryId:
+        type: string
+        minLength: 3
+        maxLength: 500
+        description: Exact Docsy library ID such as /org/project or /org/project/version.
+      query:
+        type: string
+        minLength: 2
+        maxLength: 4000
+        description: Specific documentation concept to retrieve. Use one topic per query and never include secrets,
+          credentials, PII, proprietary code, or confidential data.
+      limit:
+        description: Maximum results to return (snippets or links); omit to use the production default.
+        type: integer
+        minimum: 1
+        maximum: 15
+      language:
+        description: Preferred code example language. Source URLs and exact versions stay unchanged.
+        type: string
+        enum:
+        - TypeScript
+        - JavaScript
+        - Python
+        - Go
+        - Rust
+      maxCharacters:
+        description: Maximum characters of snippets response including citations; default 6000, max 50000. This
+          is a character cap, not an exact token count.
+        type: integer
+        minimum: 1000
+        maximum: 50000
+      response:
+        description: Choose links to search existing publisher/version metadata without loading, parsing, embedding
+          or saving documentation page contents. Defaults to snippets.
+        type: string
+        enum:
+        - snippets
+        - links
+    required:
+    - libraryId
+    - query
+- name: list-library-versions
+  description: 'Default: representative version preview. Supply limit/offset to paginate individual stable GitHub
+    release tags, including patch versions absent from the preview. Indexed docs and upstream tags are distinguished.
+    Upstream tags may have no usable documentation.'
+  input_schema:
+    type: object
+    $schema: https://json-schema.org/draft/2020-12/schema
+    properties:
+      libraryId:
+        type: string
+        minLength: 3
+        maxLength: 500
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 100
+      offset:
+        type: integer
+        minimum: 0
+        maximum: 100000
+      includePrerelease:
+        type: boolean
+    required:
+    - libraryId
+- name: search
+  description: Search all public indexed documentation and return stable IDs and absolute URLs.
+  input_schema:
+    type: object
+    $schema: https://json-schema.org/draft/2020-12/schema
+    properties:
+      query:
+        type: string
+        minLength: 1
+        maxLength: 4000
+    required:
+    - query
+- name: fetch
+  description: Fetch one indexed search result by stable ID, or fetch a verified publisher page via libraryId +
+    url previously obtained from link-only query-docs. The URL must belong to the exact authorized source and version;
+    no arbitrary web fetching.
+  input_schema:
+    type: object
+    $schema: https://json-schema.org/draft/2020-12/schema
+    properties:
+      id:
+        type: string
+        format: uuid
+        pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+      libraryId:
+        type: string
+        minLength: 3
+        maxLength: 500
+      url:
+        type: string
+        format: uri
+version: 1.0.9
