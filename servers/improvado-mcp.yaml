@@ -1,0 +1,24 @@
+id: improvado-mcp
+name: Improvado MCP
+description: >-
+  Hosted MCP server that queries connected advertising, web analytics, and CRM
+  data in an Improvado workspace for cross-channel reporting. Connect over
+  Streamable HTTP at https://ai.improvado.io/experimental/agent/api/mcp-customer/v1/invoke/
+  and sign in via OAuth with an Improvado account. The linked repository contains
+  the official setup files and documentation. The hosted server implementation
+  is proprietary.
+author:
+  name: Improvado
+  github: tekliner
+repository: https://github.com/tekliner/improvado-mcp
+transport:
+  - http-streaming
+category: Productivity
+tags:
+  - marketing
+  - analytics
+  - reporting
+  - oauth
+  - remote-mcp
+created_at: "2026-12-22T23:03:16Z"
+updated_at: "2026-12-22T23:03:16Z"
