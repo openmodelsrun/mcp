@@ -21,7 +21,7 @@ tags:
   - data-extraction
   - actors
 created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: run_actor
     description: Run an Apify Actor with the given input and wait for results.
@@ -51,6 +51,8 @@ tools:
       required:
         - dataset_id
 install:
+  # https://github.com/apify/apify-mcp-server/blob/master/README.md
+  url: https://mcp.apify.com
   npm: "@apify/actors-mcp-server"
   command: npx
   args:

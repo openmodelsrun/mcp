@@ -10,8 +10,8 @@ author:
   github: mapbox
 repository: https://github.com/mapbox/mcp-server
 transport:
-  - stdio
   - http-streaming
+  - stdio
 category: Development
 tags:
   - geospatial
@@ -21,7 +21,7 @@ tags:
   - directions
   - location
 created_at: "2026-07-25T00:00:00.000Z"
-updated_at: "2026-07-25T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: geocode
     description: Convert an address or place name into geographic coordinates (or reverse).
@@ -48,6 +48,9 @@ tools:
           description: Travel profile (driving, walking, cycling)
       required:
         - coordinates
+install:
+  # https://docs.mapbox.com/location-ai/mcp-servers/mcp-server/
+  url: https://mcp.mapbox.com/mcp
 env_vars:
   - name: MAPBOX_ACCESS_TOKEN
     description: Mapbox API access token

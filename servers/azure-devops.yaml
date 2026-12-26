@@ -21,7 +21,7 @@ tags:
   - repos
   - devops
 created_at: "2026-07-12T00:00:00.000Z"
-updated_at: "2026-07-12T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: list_work_items
     description: List or query work items from an Azure DevOps project.
@@ -64,6 +64,9 @@ tools:
       required:
         - project
 install:
+  # Shared endpoint. Specify the organization on each tool call.
+  # https://learn.microsoft.com/azure/devops/mcp-server/remote-mcp-server
+  url: https://mcp.dev.azure.com/
   npm: "@azure-devops/mcp"
   command: npx
   args:

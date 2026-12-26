@@ -12,8 +12,10 @@ transport: [stdio, http-streaming]
 category: Research
 tags: [web-scraping, web-search, data-extraction, proxy, web-access]
 created_at: "2026-10-01T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 install:
+  # https://brightdata.com/ai/mcp-server
+  url: https://mcp.brightdata.com/mcp
   command: npx
   args: ["@brightdata/mcp"]
 env_vars:

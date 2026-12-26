@@ -19,8 +19,11 @@ tags:
   - video-conferencing
   - transcripts
   - communication
+install:
+  # https://github.com/zoom/mcp-registry/blob/main/README.md
+  url: https://mcp.zoom.us/mcp/zoom/streamable
 created_at: "2026-07-12T00:00:00.000Z"
-updated_at: "2026-07-12T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: search_meetings
     description: Perform semantic search across Zoom meetings and recordings.

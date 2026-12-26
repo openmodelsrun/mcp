@@ -11,8 +11,8 @@ author:
   github: sanity-io
 repository: https://github.com/sanity-io/sanity-mcp-server
 transport:
-  - stdio
   - http-streaming
+  - stdio
 category: Development
 tags:
   - sanity
@@ -22,7 +22,7 @@ tags:
   - content-management
   - developer-tools
 created_at: "2026-07-12T00:00:00.000Z"
-updated_at: "2026-07-12T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: query_documents
     description: Run a GROQ query to fetch documents from the Sanity dataset.
@@ -49,6 +49,9 @@ tools:
     input_schema:
       type: object
       properties: {}
+install:
+  # https://www.sanity.io/docs/ai/mcp-server
+  url: https://mcp.sanity.io
 env_vars:
   - name: SANITY_PROJECT_ID
     description: Sanity project ID

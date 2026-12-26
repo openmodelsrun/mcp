@@ -24,7 +24,7 @@ tags:
   - cloud
   - frontend
 created_at: "2025-05-07T00:00:00.000Z"
-updated_at: "2026-05-27T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: search_docs
     description: >
@@ -118,6 +118,9 @@ tools:
           description: Project ID or name
       required:
         - projectId
+install:
+  # https://vercel.com/docs/agent-resources/vercel-mcp
+  url: https://mcp.vercel.com
 env_vars:
   - name: VERCEL_TOKEN
     description: Vercel authentication token (OAuth handled automatically via remote MCP)
