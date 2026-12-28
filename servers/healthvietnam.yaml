@@ -1,12 +1,12 @@
 id: healthvietnam
 name: Health Vietnam
-description: Read-only bilingual and multilingual healthcare reference MCP server for clinical guides,
-  ICD-10/WHO ATC hubs, validated clinical calculators (including WHO Asia-Pacific BMI/metabolic thresholds,
-  CKD-EPI 2021 eGFR, and ADAG HbA1c), 12,200+ verified medical facilities across Vietnam, and healthcare
-  career listings. Connect directly to the hosted Streamable HTTP endpoint at https://healthvietnam.com/mcp
-  with no account or API key. Informational reference only; not for diagnosis or emergency triage. The
-  linked repository publishes the companion 5 installable SKILL.md workflows, Claude plugin marketplace
-  manifest, and open CC BY 4.0 documentation.
+description: 'Read-only multilingual healthcare reference MCP server for evidence-based medical guides,
+  ICD-10/WHO ATC hubs, deterministic clinical and nutrition calculators (including WHO Asia-Pacific BMI/metabolic
+  cutoffs, CKD-EPI 2021 eGFR, and ADAG HbA1c), verified medical facilities in Vietnam, and healthcare
+  career benchmarks. Connect directly to the hosted Streamable HTTP endpoint at https://healthvietnam.com/mcp
+  with no account or API key. Calculator inputs and queries are sent to a remote service; omit identifying
+  patient information. Informational and educational reference only; not for diagnosis or emergency triage.
+  Data handling notice and companion open CC-BY-4.0 SKILL.md workflows: https://github.com/healthvietnam/healthvietnam.com/blob/main/mcp/README.md'
 author:
   name: Health Vietnam
   github: healthvietnam
@@ -24,11 +24,11 @@ tags:
 - read-only
 - remote-mcp
 created_at: '2026-12-19T00:00:00.000Z'
-updated_at: '2026-12-19T00:00:00.000Z'
+updated_at: '2026-12-28T00:00:00.000Z'
 tools:
 - name: search_medical_guides
-  description: Search evidence-based medical articles across active site languages using hybrid FTS5 +
-    medical synonym + semantic Vectorize ranking. Always cite the returned canonical HTML URL.
+  description: Search evidence-based medical articles across active site languages using hybrid FTS5,
+    medical synonym, and semantic Vectorize ranking, returning canonical HTML URLs for reference.
   input_schema:
     type: object
     properties:
@@ -142,9 +142,9 @@ tools:
         - id
         default: vi
 - name: recommend_clinical_tools
-  description: Recommend the best matching calculators from all 41 clinical tools based on a natural-language
-    question, symptom description, or extracted lab report keys (e.g. ["creatinine","ast","alt","platelets","hba1c"]),
-    returning exact inputSchemas and examples ready for calculate_health_metric.
+  description: Recommend matching calculators from the available clinical tools based on a natural-language
+    question, symptom description, or extracted lab report keys, returning input schemas and examples
+    compatible with calculate_health_metric.
   input_schema:
     type: object
     properties:
@@ -156,8 +156,8 @@ tools:
         items:
           type: string
         description: Optional structured analyte keys read from a lab report (e.g. creatinine, ast, alt,
-          platelets, hba1c, glucose, totalChol, hdl, ldl, triglycerides, sbp, dbp, hemoglobin, wbc, mcv,
-          uacr).
+          ggt, platelets, hba1c, glucose, totalChol, hdl, ldl, triglycerides, sbp, dbp, hemoglobin, wbc,
+          mcv, uacr, tsh, ft4, ft3, hbsag, uricAcid).
       limit:
         type: integer
         minimum: 1
@@ -176,11 +176,11 @@ tools:
         - id
         default: vi
 - name: calculate_health_metric
-  description: Run deterministic clinical formulas for any of all 41 validated calculators & screeners
-    (BMI WHO Asia-Pacific, eGFR CKD-EPI 2021, KFRE, FIB-4, AHA PREVENT 2024, Blood Pressure VNHA, HbA1c
-    ADAG, Lipid, HOMA-IR, CBC/ANC, Lab Units SI↔US, Ovulation, Due Date, Diabetes Risk, PHQ-9/GAD-7/MDQ,
-    AUDIT-C/BAC, Hybrid Symptom Triage, Child BMI/Milestones, Hearing HHIA-S, BHYT, Doctor Visit Prep,
-    etc.). Never do mental math — always call this tool and cite canonicalUrl.
+  description: Run deterministic clinical formulas across validated calculators and screeners (including
+    WHO Asia-Pacific BMI, CKD-EPI 2021 eGFR, KFRE, FIB-4 & Bedogni FLI, AHA PREVENT 2024, blood pressure
+    HBPM, HbA1c ADAG, Sampson-NIH 2020 lipid, HOMA-IR/TyG, CBC/ANC, lab unit conversion, maternal/pediatric
+    dosing, screening navigators, and mental/wellness screeners). Calculator inputs are sent to the remote
+    service; omit identifying patient information. Educational reference only; outputs include a canonicalUrl.
   input_schema:
     type: object
     properties:
@@ -228,6 +228,25 @@ tools:
         - cbc
         - ovulation
         - doctor-visit-prep
+        - vn-vaccine-schedule
+        - pediatric-fever-dosing
+        - dry-eye-vision-screener
+        - oral-gum-caries-risk
+        - supplement-dosage-ul
+        - vn-sodium-salt-tracker
+        - prostate-ipss-urology
+        - osteoporosis-osta-frax
+        - uv-spf-skin-type
+        - pregnancy-weight-preeclampsia
+        - thyroid-lab-interpreter
+        - afib-stroke-cha2ds2va
+        - hepatitis-b-liver-cancer
+        - cancer-screening-navigator
+        - herb-drug-interaction
+        - migraine-headache-triage
+        - asthma-copd-control
+        - senior-sarcf-frail-steadi
+        - sore-throat-centor
       inputs:
         type: object
         description: Tool-specific numeric/enum parameters (call recommend_clinical_tools or get_clinical_methodology
@@ -248,9 +267,9 @@ tools:
     - tool
     - inputs
 - name: get_clinical_methodology
-  description: Get the complete clinical methodology dossier for a calculator (formulas, Vietnam WHO-APAC/VNHA/SI
-    adaptations, how-to-read thresholds, clinical limitations, AI/OCR safeguards, inputSchema, example,
-    citations, and medical review date), or omit `tool` to list the full 41-tool catalog.
+  description: Get the clinical methodology dossier for a calculator (formulas, Vietnam WHO-APAC/VNHA/SI
+    adaptations, threshold interpretation, clinical limitations, inputSchema, example, citations, and
+    medical review date), or omit `tool` to list the available calculator catalog.
   input_schema:
     type: object
     properties:
@@ -270,17 +289,38 @@ tools:
         - id
         default: vi
 - name: get_health_quiz_methodology
-  description: Get the complete deterministic scoring methodology dossier for any of the 38 HealthVietnam
-    interactive health quizzes (engine formulas, score bands, Vietnam/WHO-APAC adaptations, hard-caps,
-    115 safety rules, clinical exclusions, reviewer, and citations), or omit `quiz` to list all 38 quizzes
-    and 5 engines.
+  description: Search, filter, or retrieve the deterministic scoring methodology dossier for Health Vietnam
+    interactive health quizzes (engine formulas, score bands, regional adaptations, hard-caps, safety
+    rules, clinical exclusions, reviewer metadata, and citations). Pass `quiz` for a full dossier, `query`/`cluster`/`audience`
+    to filter, or omit filters to list available quizzes and scoring engines.
   input_schema:
     type: object
     properties:
       quiz:
         type: string
-        description: Optional specific quiz slug (e.g. 8-chi-so-vang-tim-mach, danh-gia-che-do-an-viet);
-          omit to list all 38 quizzes.
+        description: Optional specific quiz slug (e.g. 8-chi-so-vang-tim-mach, danh-gia-che-do-an-viet,
+          an-toan-dung-thuoc-khong-ke-don); omit to search or list all 52 quizzes.
+      query:
+        type: string
+        description: Optional search keyword in Vietnamese or English (e.g. 'trẻ sốt', 'gout', 'kem trộn',
+          'sau sinh', 'kháng sinh', 'sleep') to filter matching quizzes when `quiz` is omitted.
+      cluster:
+        type: string
+        description: Optional cluster ID filter (general-lifestyle, cardio-metabolic-kidney, nutrition-fitness,
+          mental-sleep-neuro, digestive-resp-ortho-onco, infectious-allergy-firstaid, life-stages, digital-health).
+      audience:
+        type: string
+        enum:
+        - adult
+        - pregnancy
+        - pediatric
+        - older_adult
+        description: Optional target audience filter.
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 60
+        description: Optional max quizzes to return when filtering.
       lang:
         type: string
         enum:
@@ -338,10 +378,9 @@ tools:
     required:
     - tool
 - name: search_medical_directory
-  description: Search 12,200+ verified Vietnam hospitals, polyclinics, specialty clinics, vaccination
-    centers, ISO 15189/CAP labs, pharmacies, and 6,011 official BHYT 5-digit facility codes across Vietnam's
-    34 post-2025 provinces (with automatic 63-legacy-province resolution), clinical tiers, DoH quality
-    scores, and JCI/WSO/RTAC accreditations.
+  description: Search verified Vietnam hospitals, polyclinics, specialty clinics, vaccination centers,
+    ISO 15189/CAP labs, pharmacies, and BHYT-participating facilities with official 5-digit codes across
+    Vietnam's provinces, clinical tiers, DoH quality scores, and international accreditations.
   input_schema:
     type: object
     properties:
@@ -384,9 +423,9 @@ tools:
         maximum: 20
         default: 10
 - name: search_healthcare_jobs
-  description: Search 3,400+ live Vietnam healthcare job openings, 2,000+ verified employers, 40 Standard
-    JDs, 270 interview Q&As, and 2026 salary benchmarks across 12 sectors, 21 categories, 32 professions,
-    63 provinces, and 6 company size tiers.
+  description: Search active Vietnam healthcare job openings, verified employers, standard job descriptions,
+    interview Q&As, and salary benchmarks across clinical sectors, categories, professions, provinces,
+    and employer size tiers.
   input_schema:
     type: object
     properties:
@@ -469,9 +508,9 @@ tools:
         maximum: 20
         default: 8
 - name: get_career_knowledge_graph
-  description: Traverse Health Vietnam's Career Knowledge Graph connecting live jobs, verified employers,
-    40 Standard JDs, 12 sectors, 21 categories, 63 locations, career transitions, 10 research dossiers,
-    10 salary calculators, and clinical medical topics.
+  description: Traverse Health Vietnam's Career Knowledge Graph connecting healthcare job listings, verified
+    employers, standard job descriptions, sectors, categories, locations, career transitions, research
+    dossiers, salary calculators, and clinical topics.
   input_schema:
     type: object
     properties:
@@ -502,6 +541,9 @@ tools:
     required:
     - kind
     - slug
+install:
+  url: https://healthvietnam.com/mcp
+env_vars: []
 license: CC-BY-4.0
-version: 1.0.0
-stars: 4
+version: 1.2.0
+stars: 7
