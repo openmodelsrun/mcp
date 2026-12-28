@@ -1,0 +1,28 @@
+{
+  "id": "apimaster-mcp",
+  "name": "APIMaster MCP",
+  "description": "List available models, generate images and videos and retrieve jobs by task ID. The hosted server uses OAuth. Generation uses APIMaster balance.",
+  "author": {
+    "name": "APIMaster",
+    "github": "apimaster-ai"
+  },
+  "repository": "https://github.com/apimaster-ai/apimaster-mcp",
+  "transport": [
+    "stdio",
+    "http-streaming"
+  ],
+  "category": "AI",
+  "tags": [
+    "image-generation",
+    "video-generation",
+    "media"
+  ],
+  "created_at": "2026-12-28T15:33:20Z",
+  "updated_at": "2026-12-28T15:33:20Z",
+  "install": {
+    "type": "http-streaming",
+    "url": "https://apimaster.ai/mcp"
+  },
+  "license": "MIT",
+  "version": "0.1.1"
+}
