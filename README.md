@@ -169,6 +169,7 @@ See the [`servers/`](servers/) directory for the complete registry.
 
 | Server | Category | Author | Transport |
 |--------|----------|--------|-----------|
+| [Agent QA](servers/agent-qa.yaml) | Browser Automation | Vostride | stdio |
 | [ArXiv](servers/arxiv.yaml) | Research | Joe Blazick | stdio, http-streaming |
 | [AWS Docs](servers/aws-docs.yaml) | Cloud | AWS | stdio |
 | [Brave Search](servers/brave-search.yaml) | Research | Brave | stdio, http-streaming |
