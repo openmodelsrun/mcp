@@ -1,0 +1,16 @@
+id: mux
+name: Mux MCP Server
+description: >-
+  Hosted Mux integration for video assets, live streams, and playback analytics.
+  Its code-mode tool can use the Mux SDK within an authorized environment and can
+  perform writes when permitted. Use OAuth with a selected Mux environment; this
+  endpoint does not allow unauthenticated connections.
+author: {name: Mux, github: muxinc}
+repository: https://www.mux.com/docs/integrations/mcp-server
+transport: [http-streaming]
+category: Cloud
+tags: [mux, video, live-streaming, analytics, oauth]
+install:
+  url: https://mcp.mux.com
+created_at: "2026-12-08T00:00:00.000Z"
+updated_at: "2026-12-08T00:00:00.000Z"

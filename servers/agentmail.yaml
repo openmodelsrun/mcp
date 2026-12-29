@@ -3,9 +3,12 @@ name: AgentMail MCP
 description: AgentMail MCP gives AI agents secure email operations through hosted MCP access and local stdio bridges for agent-native inbox workflows.
 author: {name: AgentMail, github: agentmail-to}
 repository: https://github.com/agentmail-to/agentmail-mcp
-transport: [stdio, http-streaming]
+transport: [http-streaming, stdio]
 category: Communication
 tags: [email, agentmail, communication, inbox, automation]
+install:
+  # https://github.com/agentmail-to/agentmail-mcp/blob/main/README.md
+  url: https://mcp.agentmail.to/mcp
 created_at: "2026-07-15T00:00:00.000Z"
-updated_at: "2026-07-15T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 license: MIT

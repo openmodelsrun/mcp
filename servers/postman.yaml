@@ -20,7 +20,7 @@ tags:
   - collections
   - developer-tools
 created_at: "2026-07-12T00:00:00.000Z"
-updated_at: "2026-07-12T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: list_collections
     description: List the Postman collections available in the authenticated account or workspace.
@@ -54,6 +54,9 @@ tools:
       required:
         - name
 install:
+  # US OAuth quick start. EU workspaces use the EU endpoint and an API key.
+  # https://github.com/postmanlabs/postman-mcp-server/blob/main/README.md
+  url: https://mcp.postman.com/minimal
   npm: "@postman/postman-mcp-server"
   command: npx
   args:

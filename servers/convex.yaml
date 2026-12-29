@@ -1,0 +1,18 @@
+id: convex
+name: Convex MCP Server
+description: >-
+  The beta MCP server built into the Convex CLI. Inspect deployment status, table schemas,
+  function metadata, logs, and health insights from a Convex project. The CLI uses
+  existing Convex authentication. This config leaves production access defaults
+  unchanged and disables function execution and environment-variable tools.
+author: {name: Convex, github: convex}
+repository: https://github.com/convex/convex-backend/tree/main/npm-packages/convex/src/cli/lib/mcp
+transport: [stdio]
+category: Database
+tags: [convex, database, schema, functions, observability]
+install:
+  npm: convex
+  command: npx
+  args: ["-y", convex, mcp, start, "--disable-tools", "run,envGet,envList,envSet,envRemove"]
+created_at: "2026-12-08T00:00:00.000Z"
+updated_at: "2026-12-08T00:00:00.000Z"

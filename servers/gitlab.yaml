@@ -21,7 +21,7 @@ tags:
   - ci-cd
   - issues
 created_at: "2026-06-19T00:00:00.000Z"
-updated_at: "2026-06-19T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: create_merge_request
     description: Create a new merge request in a GitLab project.
@@ -81,6 +81,9 @@ tools:
         - project_id
         - pipeline_id
 install:
+  # GitLab.com only. For self-managed instances use the instance host.
+  # https://docs.gitlab.com/user/model_context_protocol/mcp_server/
+  url: https://gitlab.com/api/v4/mcp
   npm: "@gitlab/mcp-server"
   command: npx
   args:

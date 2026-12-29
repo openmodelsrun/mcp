@@ -19,7 +19,7 @@ tags:
   - tasks
   - productivity
 created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: create_item
     description: Create a new item on a monday.com board with column values.
@@ -52,6 +52,8 @@ tools:
       required:
         - board_id
 install:
+  # https://developer.monday.com/api-reference/docs/compatible-mcp-clients
+  url: https://mcp.monday.com/mcp
   npm: "@mondaydotcomorg/monday-api-mcp"
   command: npx
   args:

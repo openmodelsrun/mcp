@@ -22,7 +22,7 @@ tags:
   - database
   - olap
 created_at: "2026-07-12T00:00:00.000Z"
-updated_at: "2026-07-12T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: query
     description: Execute a SQL query against DuckDB or MotherDuck and return the results.
@@ -35,6 +35,9 @@ tools:
       required:
         - query
 install:
+  # Hosted MotherDuck. Local DuckDB connections use stdio.
+  # https://motherduck.com/docs/sql-reference/mcp/
+  url: https://api.motherduck.com/mcp
   command: uvx
   args:
     - "mcp-server-motherduck"

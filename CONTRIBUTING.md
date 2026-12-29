@@ -76,16 +76,22 @@ prompts:
 
 | Field | Description |
 |-------|-------------|
-| `install` | Installation config (`npm`, `command`, `args`) |
+| `install` | Connection details (`command`, `args`, `url`, `npm`, `pip`, `type`) |
 | `env_vars` | Environment variables needed (`name`, `description`, `required`) |
 | `license` | SPDX license identifier (e.g., `MIT`, `Apache-2.0`) |
 | `version` | Current version of the MCP server |
 | `stars` | GitHub star count (updated periodically by maintainers) |
 
+For local setup, use the publisher's documented command and string arguments.
+Include arguments when using `npx` or `uvx`. For remote setup, use the documented
+HTTPS endpoint without embedded credentials. Omit unavailable setup details.
+The catalog can list a server while its setup instructions are pending.
+
 ### 5. Validate locally
 
 ```bash
 pip install -r requirements.txt
+python -m unittest discover -s tests -v
 python validate.py
 ```
 
@@ -112,7 +118,7 @@ Fork repo → Create YAML → Validate locally → Open PR → CI validates → 
 
 ### What happens after you open a PR:
 
-1. **Automated validation** — GitHub Actions runs `validate.py` on your PR. If validation fails, a comment is posted with the specific errors.
+1. **Automated validation** — The required **Validate MCP registry** check runs the tests and validates the entire registry on each PR to `main`. Open the check log to see errors and push fixes to rerun it.
 2. **Review** — A maintainer reviews the submission for quality and accuracy.
 3. **Merge** — Once validation passes and a maintainer approves, the PR is merged.
 4. **Ingestion** — On the next deployment, your server is ingested into the platform and appears on [openmodels.run/mcp](https://openmodels.run/mcp).

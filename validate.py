@@ -52,6 +52,7 @@ class McpValidator:
 
         self.server_schema = self._load_schema('server.schema.json')
 
+        Draft7Validator.check_schema(self.server_schema)
         self.server_validator = Draft7Validator(
             self.server_schema,
             format_checker=FormatChecker()
@@ -179,6 +180,13 @@ class McpValidator:
             pass  # YAML errors are caught elsewhere
         return None
 
+    def server_files(self) -> List[Path]:
+        """Cover both extensions ingested by the platform, excluding templates."""
+        return sorted(
+            f for f in self.servers_path.glob('*')
+            if f.suffix in ('.yaml', '.yml') and not f.name.startswith(('.', '_'))
+        )
+
     def check_duplicate_ids(self) -> List[str]:
         """
         Find duplicate server IDs across all files.
@@ -190,13 +198,7 @@ class McpValidator:
         duplicates = []
         server_ids: Dict[str, Path] = {}
 
-        if not self.servers_path.exists():
-            return duplicates
-
-        for yaml_file in sorted(self.servers_path.glob('*.yaml')):
-            if yaml_file.name == '_template.yaml':
-                continue
-
+        for yaml_file in self.server_files():
             try:
                 with open(yaml_file, 'r') as f:
                     data = yaml.safe_load(f)
@@ -218,12 +220,11 @@ class McpValidator:
         """Validate all MCP server YAML files in the registry"""
         report = ValidationReport(success=True)
 
-        if not self.servers_path.exists():
-            print("  Warning: servers/ directory not found")
+        server_files = self.server_files()
+        if not server_files:
+            report.success = False
+            report.filename_errors.append("No server definitions found in servers/")
             return report
-
-        yaml_files = sorted(self.servers_path.glob('*.yaml'))
-        server_files = [f for f in yaml_files if f.name != '_template.yaml']
 
         for yaml_file in server_files:
             report.total_files += 1

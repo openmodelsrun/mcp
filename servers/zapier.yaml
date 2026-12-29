@@ -11,7 +11,6 @@ author:
 repository: https://github.com/zapier/zapier-mcp
 transport:
   - http-streaming
-  - sse
 category: Productivity
 tags:
   - zapier
@@ -21,7 +20,7 @@ tags:
   - no-code
   - actions
 created_at: "2026-06-19T00:00:00.000Z"
-updated_at: "2026-06-19T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: list_actions
     description: List the Zapier actions that have been enabled for this MCP endpoint.
@@ -42,10 +41,13 @@ tools:
       required:
         - action_id
         - inputs
+install:
+  # https://docs.zapier.com/mcp/get-started/connect/claude-code
+  url: https://mcp.zapier.com/api/v1/connect
 env_vars:
   - name: ZAPIER_MCP_URL
-    description: Your personal Zapier MCP server endpoint URL with embedded API key
-    required: true
+    description: Optional personal endpoint for legacy clients. The shared OAuth endpoint does not require this variable.
+    required: false
 license: MIT
 version: "1.0.0"
 stars: 1200

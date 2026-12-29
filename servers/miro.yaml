@@ -1,0 +1,15 @@
+id: miro
+name: Miro MCP Server
+description: >-
+  Connects an MCP client to Miro boards for reading workshop material, design notes,
+  and diagrams, and for creating or updating content where permitted. The hosted
+  server requires OAuth and team selection; a board URL does not grant access on its own.
+author: {name: Miro, github: miroapp}
+repository: https://developers.miro.com/docs/connecting-to-miro-mcp
+transport: [http-streaming]
+category: Productivity
+tags: [miro, whiteboard, collaboration, diagrams, oauth]
+install:
+  url: https://mcp.miro.com/
+created_at: "2026-12-08T00:00:00.000Z"
+updated_at: "2026-12-08T00:00:00.000Z"

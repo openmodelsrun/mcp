@@ -1,0 +1,16 @@
+id: axiom
+name: Axiom MCP Server
+description: >-
+  Queries logs, traces, events, and metrics in Axiom. Use it to investigate
+  incidents and inspect datasets; the server also includes dashboard and monitor
+  operations subject to your permissions. The listed endpoint is the US option.
+  Axiom documents an EU endpoint and OAuth setup for both regions.
+author: {name: Axiom, github: axiomhq}
+repository: https://axiom.co/docs/console/intelligence/mcp-server
+transport: [http-streaming]
+category: DevOps
+tags: [axiom, observability, logs, traces, metrics, oauth]
+install:
+  url: https://mcp.axiom.co/mcp
+created_at: "2026-12-08T00:00:00.000Z"
+updated_at: "2026-12-08T00:00:00.000Z"

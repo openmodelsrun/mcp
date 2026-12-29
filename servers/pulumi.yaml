@@ -12,7 +12,7 @@ author:
 repository: https://www.pulumi.com/docs/ai/mcp-server/
 transport:
   - stdio
-  - sse
+  - http-streaming
 category: DevOps
 tags:
   - pulumi
@@ -22,7 +22,7 @@ tags:
   - deployment
   - devops
 created_at: "2026-07-12T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: preview
     description: Run a Pulumi preview to show the changes a deployment would make.
@@ -59,6 +59,8 @@ tools:
         - provider
         - resource
 install:
+  # https://www.pulumi.com/docs/ai/guides/set-up-mcp-server/
+  url: https://mcp.ai.pulumi.com/mcp
   npm: "@pulumi/mcp-server"
   command: npx
   args:

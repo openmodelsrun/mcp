@@ -5,6 +5,20 @@ All notable changes to the OpenModels MCP Server Registry will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.14.0] - 2026-12-08
+
+### Added
+
+- Ten MCP servers with publisher setup links: Amplitude, Axiom, Convex, DeepL, Docker Hub, Klaviyo, Miro, Mux, OpenAI Developer Docs, and Turso Cloud.
+- Explicit remote URLs or local setup configurations. Klaviyo uses its documented read-only tool set; Docker Hub defaults to public lookup without credentials.
+- Includes Shop Nobi and x402 Preflight, accepted since the previous version.
+
+### Changed
+
+- Total MCP servers: 242 (from 230 in 1.13.1).
+
 ## [1.13.1] - 2026-10-01
 ### Fixed
 - Replaced 15 repository links that returned 404:

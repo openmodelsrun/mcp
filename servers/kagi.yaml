@@ -20,7 +20,7 @@ tags:
   - research
   - web-search
 created_at: "2026-07-12T00:00:00.000Z"
-updated_at: "2026-07-12T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: kagi_search_fetch
     description: Search the web with Kagi and return ranked results with titles, URLs, and snippets.
@@ -45,6 +45,8 @@ tools:
       required:
         - url
 install:
+  # https://github.com/kagisearch/kagimcp/blob/main/README.md
+  url: https://mcp.kagi.com/mcp
   command: uvx
   args:
     - "kagimcp"
