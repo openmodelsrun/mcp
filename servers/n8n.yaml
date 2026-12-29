@@ -21,7 +21,7 @@ tags:
   - no-code
   - productivity
 created_at: "2026-07-12T00:00:00.000Z"
-updated_at: "2026-07-12T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: search_nodes
     description: Search n8n nodes by keyword and return their documentation and properties.
@@ -54,6 +54,9 @@ tools:
       required:
         - workflow
 install:
+  # Hosted by the n8n-mcp community project.
+  # https://github.com/czlonkowski/n8n-mcp/blob/main/data/skills/using-n8n-mcp-skills/SKILL.md
+  url: https://api.n8n-mcp.com/mcp
   npm: "n8n-mcp"
   command: npx
   args:

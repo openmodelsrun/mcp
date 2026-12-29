@@ -25,7 +25,7 @@ tags:
   - collaboration
   - figjam
 created_at: "2025-06-08T00:00:00.000Z"
-updated_at: "2026-05-27T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 tools:
   - name: get_design_context
     description: >
@@ -180,6 +180,9 @@ tools:
           description: Figma file key
       required:
         - nodeId
+install:
+  # https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/
+  url: https://mcp.figma.com/mcp
 env_vars:
   - name: FIGMA_ACCESS_TOKEN
     description: Figma personal access token for authentication

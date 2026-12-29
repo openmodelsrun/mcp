@@ -1,14 +1,17 @@
 # OpenModels MCP Server Registry
 
-A community-maintained registry of MCP (Model Context Protocol) servers — structured, searchable, and integrated with the [OpenModels](https://openmodels.run) ecosystem.
+The [OpenModels MCP catalog](https://openmodels.run/mcp) uses this community-maintained registry of Model Context Protocol servers. Each YAML file describes a server’s tools, supported transports, and connection settings.
 
 ## Stats
 
 | Metric | Count |
 |--------|-------|
-| Servers | 207 |
+| Servers | 247 |
+| Tools declared by servers | 602 |
 | Categories | 11 |
 | Transport types | 3 (stdio, sse, http-streaming) |
+
+Counts verified on December 29, 2026. [Live statistics](https://api.openmodels.run/api/v1/mcp/stats) · [Browse the catalog](https://openmodels.run/mcp)
 
 ## What is this?
 
@@ -28,9 +31,11 @@ mcp/
 │   ├── _template.yaml      # Template for contributors
 │   ├── arxiv.yaml
 │   ├── aws-docs.yaml
+│   ├── blockvectra.yaml
 │   ├── brave-search.yaml
 │   ├── cloudflare.yaml
 │   ├── context7.yaml
+│   ├── docsy.yaml
 │   ├── docker.yaml
 │   ├── elasticsearch.yaml
 │   ├── exa.yaml
@@ -43,6 +48,7 @@ mcp/
 │   ├── github.yaml
 │   ├── grafana.yaml
 │   ├── huggingface.yaml
+│   ├── improvado-mcp.yaml
 │   ├── jira.yaml
 │   ├── jupyter.yaml
 │   ├── kubernetes.yaml
@@ -70,8 +76,6 @@ mcp/
 │   ├── xcode.yaml
 │   ├── aws.yaml
 │   ├── terraform.yaml
-│   ├── anthropic.yaml
-│   ├── openai.yaml
 │   ├── datadog.yaml
 │   ├── posthog.yaml
 │   ├── resend.yaml
@@ -88,7 +92,7 @@ mcp/
 ├── CHANGELOG.md             # Version history
 ├── LICENSE                  # MIT
 ├── README.md                # This file
-└── VERSION                  # Current version (1.9.0)
+└── VERSION                  # Registry version
 ```
 
 ## Quick Start
@@ -101,7 +105,7 @@ Or explore the YAML files directly in the [`servers/`](servers/) directory.
 
 ### Install a server
 
-Each server detail page at `openmodels.run/mcp/{server-id}` includes an **Install MCP server** button that copies the install command to your clipboard and provides IDE-specific configuration snippets.
+Open a server's page and choose your client to see the connection instructions. For example, [Docsy](https://openmodels.run/mcp/docsy) and [Improvado](https://openmodels.run/mcp/improvado-mcp) use Streamable HTTP and OAuth. For Improvado, use your workspace's sign-in domain and keep the endpoint path.
 
 ### Add a new server
 
@@ -113,7 +117,7 @@ Each server detail page at `openmodels.run/mcp/{server-id}` includes an **Instal
 
 ## Server Format
 
-Each server is a YAML file validated against a [JSON Schema](schemas/server.schema.json):
+This abridged [GitHub entry](servers/github.yaml) shows how the [server schema](schemas/server.schema.json) represents remote and local connections.
 
 ```yaml
 id: github
@@ -146,6 +150,7 @@ tools:
           type: string
       required: [owner, repo, title]
 install:
+  url: https://api.githubcopilot.com/mcp/
   npm: "@github/github-mcp-server"
   command: docker
   args: ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server"]
@@ -155,27 +160,27 @@ env_vars:
     required: true
 license: MIT
 version: "1.0.5"
-stars: 30200
 created_at: "2024-11-25T00:00:00.000Z"
-updated_at: "2026-05-21T00:00:00.000Z"
+updated_at: "2026-12-26T10:56:19.000Z"
 ```
 
 ## Selected servers
 
-The table below highlights representative entries. See the [`servers/`](servers/) directory for
-the complete 207-server registry.
+See the [`servers/`](servers/) directory for the complete registry.
 
 | Server | Category | Author | Transport |
 |--------|----------|--------|-----------|
 | [ArXiv](servers/arxiv.yaml) | Research | Joe Blazick | stdio, http-streaming |
-| [AWS Docs](servers/aws-docs.yaml) | Development | AWS Labs | stdio |
-| [Brave Search](servers/brave-search.yaml) | Research | Brave | stdio |
+| [AWS Docs](servers/aws-docs.yaml) | Cloud | AWS | stdio |
+| [BlockVectra](servers/blockvectra.yaml) | Development | BlockVectra | http-streaming |
+| [Brave Search](servers/brave-search.yaml) | Research | Brave | stdio, http-streaming |
 | [Cloudflare](servers/cloudflare.yaml) | Cloud | Cloudflare | stdio |
 | [Context7](servers/context7.yaml) | Development | Upstash | stdio, http-streaming |
+| [Docsy](servers/docsy.yaml) | Development | getremcp | http-streaming |
 | [Docker](servers/docker.yaml) | DevOps | Docker | stdio |
 | [Elasticsearch](servers/elasticsearch.yaml) | Database | Elastic | stdio, http-streaming |
-| [Exa](servers/exa.yaml) | Research | Exa Labs | stdio |
-| [Expo](servers/expo.yaml) | Development | Expo | stdio, http-streaming |
+| [Exa](servers/exa.yaml) | Research | Exa | stdio |
+| [Expo](servers/expo.yaml) | Development | Expo | http-streaming |
 | [Fetch](servers/fetch.yaml) | Development | Anthropic | stdio |
 | [Figma](servers/figma.yaml) | Development | Figma | stdio, http-streaming |
 | [Firecrawl](servers/firecrawl.yaml) | Research | Mendable | stdio |
@@ -184,6 +189,7 @@ the complete 207-server registry.
 | [GitHub](servers/github.yaml) | Development | GitHub | stdio, http-streaming |
 | [Grafana](servers/grafana.yaml) | DevOps | Grafana Labs | stdio, sse |
 | [Hugging Face](servers/huggingface.yaml) | AI | Hugging Face | stdio, http-streaming |
+| [Improvado MCP](servers/improvado-mcp.yaml) | Productivity | Improvado | http-streaming |
 | [Jira (Atlassian)](servers/jira.yaml) | Productivity | Atlassian | stdio, http-streaming |
 | [Jupyter](servers/jupyter.yaml) | Development | Datalayer | stdio |
 | [Kubernetes](servers/kubernetes.yaml) | DevOps | Marc Nuri | stdio, http-streaming |
@@ -200,21 +206,19 @@ the complete 207-server registry.
 | [Redis](servers/redis.yaml) | Database | Anthropic | stdio |
 | [Sentry](servers/sentry.yaml) | DevOps | Sentry | stdio |
 | [Sequential Thinking](servers/sequential-thinking.yaml) | AI | Anthropic | stdio |
-| [Slack](servers/slack.yaml) | Communication | Anthropic | stdio |
+| [Slack](servers/slack.yaml) | Communication | Zencoder | stdio |
 | [SQLite](servers/sqlite.yaml) | Database | Anthropic | stdio |
 | [Stripe](servers/stripe.yaml) | Development | Stripe | stdio |
 | [Supabase](servers/supabase.yaml) | Database | Supabase | stdio |
 | [Tavily](servers/tavily.yaml) | Research | Tavily | stdio |
 | [Time](servers/time.yaml) | Productivity | Anthropic | stdio |
-| [Vercel](servers/vercel.yaml) | DevOps | Vercel | stdio, http-streaming |
+| [Vercel](servers/vercel.yaml) | DevOps | Vercel | http-streaming |
 | [VSCode](servers/vscode.yaml) | Development | acomagu | stdio |
 | [Xcode](servers/xcode.yaml) | Development | Apple | stdio |
 | [AWS](servers/aws.yaml) | Cloud | AWS Labs | stdio |
-| [Anthropic](servers/anthropic.yaml) | AI | Anthropic | stdio |
 | [ChromaDB](servers/chromadb.yaml) | Database | Chroma | stdio |
 | [ClickHouse](servers/clickhouse.yaml) | Database | ClickHouse | stdio |
 | [Datadog](servers/datadog.yaml) | DevOps | Datadog | stdio |
-| [OpenAI](servers/openai.yaml) | AI | OpenAI | stdio |
 | [PostHog](servers/posthog.yaml) | Productivity | PostHog | stdio |
 | [Resend](servers/resend.yaml) | Communication | Resend | stdio |
 | [Terraform](servers/terraform.yaml) | Cloud | HashiCorp | stdio |
@@ -238,22 +242,18 @@ the complete 207-server registry.
 
 ## Validation
 
-All server definitions are validated against JSON Schema on every PR:
+Run the validator from the repository root before opening a pull request.
 
 ```bash
 pip install -r requirements.txt
 python validate.py
 ```
 
-Validation checks:
+The validator checks the following items.
 - YAML syntax
 - Schema conformance (required fields, types, enums, patterns)
 - No duplicate IDs across all server definitions
 - Filename matches the `id` field
-
-### CI Integration
-
-A GitHub Actions workflow runs validation automatically on every pull request that modifies files in `servers/`, `schemas/`, or `validate.py`. PRs that fail validation cannot be merged.
 
 ## Contributing
 
@@ -268,12 +268,9 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for the full gu
 
 ## Integration with OpenModels
 
-MCP servers are ingested into the OpenModels platform and available via:
-
-- **Web UI** — browse, filter, search, and compare at [openmodels.run/mcp](https://openmodels.run/mcp)
-- **API** — query programmatically via `/api/v1/mcp/servers`
-- **IDE configs** — generate connection snippets for Claude Code, Cursor, Windsurf, Gemini CLI, Kiro, and VS Code
-- **Install button** — one-click copy of install commands on each server detail page
+- Browse, filter, and compare servers in the [MCP catalog](https://openmodels.run/mcp).
+- Query the [server list in the public API](https://api.openmodels.run/api/v1/mcp/servers).
+- Check each server’s setup for Claude Code, Claude Desktop, Cursor, Windsurf, Gemini CLI, Kiro, and VS Code. The available options depend on the transport and client.
 
 ## License
 

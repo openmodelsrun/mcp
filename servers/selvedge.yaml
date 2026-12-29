@@ -1,0 +1,429 @@
+id: selvedge
+name: Selvedge
+description: Local decision memory for coding agents. Records what changed, rationale,
+  rejected or reverted approaches and explicit supersessions, keyed to codebase entities
+  in a local SQLite database. Agents can recall prior attempts before editing and
+  surface decisions for review when conditions change. The server exposes read and
+  write operations over stdio; a compatible MCP client starts it locally. Requires
+  Python 3.10+ and uv. No API key or account is required for the local core. Recorded
+  rationales and chain checks are not proof of correctness, authenticity or complete
+  history. See https://selvedge.sh/ for documentation and the synthetic Decision Lab.
+author:
+  name: Mason Delan
+  github: masondelan
+repository: https://github.com/masondelan/selvedge
+transport:
+- stdio
+category: Development
+tags:
+- decision-memory
+- coding-agents
+- agent-memory
+- sqlite
+- codebase-history
+- mcp-server
+created_at: '2026-12-25T21:04:14Z'
+updated_at: '2026-12-25T21:04:14Z'
+tools:
+- name: log_change
+  description: Write a change or decision event for a codebase entity to local SQLite.
+    Records explicit rejection without an edit, rollback, and superseding a rejected
+    or reverted decision with its reason. Rename requires rename_from and writes linked
+    events on old and new paths. Weak reasoning or an unusual entity path can produce
+    warnings while still storing the event; invalid change types, missing paths, incompatible
+    rename_from/supersedes fields, supersede without a target, and invalid expiry
+    patterns return an error without writing.
+  input_schema:
+    properties:
+      entity_path:
+        description: 'Dot/slash-notation path to the entity. Required and non-empty.
+          Examples: ''users.email'' (DB column), ''users'' (DB table), ''src/auth.py::login''
+          (function in file), ''src/auth.py'' (file), ''api/v1/users'' (API route),
+          ''deps/stripe'' (dependency), ''env/STRIPE_SECRET_KEY'' (env variable).'
+        title: Entity Path
+        type: string
+      change_type:
+        description: 'What kind of change. One of: add, remove, modify, rename, retype,
+          create, delete, index_add, index_remove, migrate, revert (tried and rolled
+          back), reject (considered and decided against, without writing the change),
+          supersede (re-open a reverted decision). Invalid values are rejected — pick
+          the closest match.'
+        title: Change Type
+        type: string
+      diff:
+        default: ''
+        description: The actual change — SQL migration text, code diff, or a human-readable
+          description of what changed. Optional but strongly recommended for non-trivial
+          changes.
+        title: Diff
+        type: string
+      entity_type:
+        default: other
+        description: 'Category of entity. One of: column, table, file, function, class,
+          endpoint, dependency, env_var, index, schema, config, other. Unknown values
+          are coerced to ''other''.'
+        title: Entity Type
+        type: string
+      reasoning:
+        default: ''
+        description: 'Why the change was made. Include the user''s original request,
+          the problem being solved, or any context that won''t be obvious from the
+          diff alone. Good example: ''User asked to add 2FA — needs phone number to
+          send SMS verification codes.'' Avoid generic placeholders like ''user request''
+          or ''done'' — these are flagged by the quality validator and returned in
+          `warnings`.'
+        title: Reasoning
+        type: string
+      agent:
+        default: ''
+        description: Name/ID of the AI agent making the change (e.g. 'claude-code',
+          'cursor', 'copilot', 'human').
+        title: Agent
+        type: string
+      session_id:
+        default: ''
+        description: The agent session or conversation ID, if available.
+        title: Session Id
+        type: string
+      git_commit:
+        default: ''
+        description: The git commit hash this change will land in. Can be backfilled
+          later via `selvedge backfill-commit` or the post-commit hook.
+        title: Git Commit
+        type: string
+      project:
+        default: ''
+        description: Repository or project name. Useful when one DB tracks multiple
+          projects.
+        title: Project
+        type: string
+      changeset_id:
+        default: ''
+        description: Optional grouping ID for related changes that belong to the same
+          feature or task. Use a short slug like 'add-stripe-billing'. All events
+          sharing a changeset_id can be queried together via the `changeset` tool.
+        title: Changeset Id
+        type: string
+      revisit_after:
+        default: ''
+        description: Optional revisit date for an architectural decision (table, schema,
+          dependency, config). An ISO date OR a relative offset from this event's
+          timestamp (e.g. '90d', '6mo'). `stale_decisions` surfaces it once it passes,
+          if the entity is still in active use. Leave empty otherwise.
+        title: Revisit After
+        type: string
+      expires_when:
+        default: ''
+        description: 'Optional machine-checkable expiry condition for this decision.
+          Closed grammar, validated at write time: ''library:NAME>=VERSION'' (revisit
+          when the named dependency reaches a version, e.g. ''library:django>=5.0''),
+          ''entity:PATH:changes'' (revisit when that entity next changes, e.g. ''entity:users.email:changes''),
+          ''date:ISO'' (revisit on a date, e.g. ''date:2027-01-01''), or ''manual:LABEL''
+          (opaque label for human review; never auto-fires). `stale_decisions` evaluates
+          these from local state — no network, no LLM — and flags ''expired'' with
+          the pattern that fired. Values outside the grammar are rejected.'
+        title: Expires When
+        type: string
+      constraint:
+        default: ''
+        description: 'Optional: the testable principle behind the decision, kept queryable
+          (e.g. ''card data in our own DB = PCI scope'').'
+        title: Constraint
+        type: string
+      stale_when:
+        default: ''
+        description: 'Optional: what would invalidate this decision (e.g. ''payment
+          provider changed''). stale_decisions matches it against later events and
+          flags ''review suggested'' — surfacing only.'
+        title: Stale When
+        type: string
+      supersedes:
+        default: ''
+        description: Id of the prior event this change overrides; only valid with
+          change_type='supersede'. Empty auto-links the entity's most recent removal
+          event (remove/delete/index_remove/revert/reject) — so after a standalone
+          rejection it re-opens the rejection. Append-only — the old verdict is never
+          edited, just derived as superseded.
+        title: Supersedes
+        type: string
+      rename_from:
+        default: ''
+        description: 'The entity''s previous path, when this change is a rename. Set
+          it together with change_type=''rename'' and put the NEW path in entity_path.
+          Selvedge records the dual-event rename pattern: a ''rename'' event on the
+          old path and a ''create'' event on the new path whose metadata.renamed_from
+          points back to the old one, so blame/diff/prior_attempts on the new path
+          still see the history. Leave empty for any non-rename change.'
+        title: Rename From
+        type: string
+    required:
+    - entity_path
+    - change_type
+    title: log_changeArguments
+    type: object
+- name: diff
+  description: 'Get change history for a codebase entity, newest first.
+
+
+    Supports prefix matching — e.g. ''users'' returns all events for the users
+
+    table and any users.* column. Each event carries a derived
+
+    `superseded_by` id ("" when nothing overrode it), so the
+
+    tried → reverted → re-opened trail reads straight off the history.'
+  input_schema:
+    properties:
+      entity_path:
+        description: 'Entity path, or a DOTTED prefix of one: ''users'' also covers
+          ''users.email''. Not a raw string prefix — ''src/'' matches nothing, and
+          ''src/auth.py'' does not cover ''src/auth.py::login''.'
+        title: Entity Path
+        type: string
+      limit:
+        default: 20
+        description: Maximum number of events to return.
+        maximum: 1000
+        minimum: 1
+        title: Limit
+        type: integer
+    required:
+    - entity_path
+    title: diffArguments
+    type: object
+- name: blame
+  description: 'Most recent change to an entity — what changed, when, who, why.
+
+
+    Like `git blame` but for semantic entities (DB columns, functions, env
+
+    vars, dependencies) and AI agents. Also carries the derived decision
+
+    state: `status` (`active` / `reverted` / `reopened`) and
+
+    `superseded_by` (id of a later supersede overriding this change, or
+
+    ""). If no history exists for the entity, returns `{"error": "..."}`
+
+    with protocol-level `isError: false`.'
+  input_schema:
+    properties:
+      entity_path:
+        description: 'Exact entity path (no prefix matching). Examples: ''users.email'',
+          ''src/auth.py::login'', ''env/STRIPE_SECRET_KEY''.'
+        title: Entity Path
+        type: string
+    required:
+    - entity_path
+    title: blameArguments
+    type: object
+- name: history
+  description: 'Filtered change history across all entities, newest first.
+
+
+    Combine `since`, `entity_path`, `project`, and `changeset_id` to scope
+
+    the result. On unparseable `since` input the response is
+
+    `[{"error": "..."}]` so the caller sees the problem.'
+  input_schema:
+    properties:
+      since:
+        default: ''
+        description: 'Time window — ISO 8601 datetime OR relative shorthand: ''15m''
+          (last 15 minutes), ''24h'' (last 24 hours), ''7d'' (last 7 days), ''5mo''
+          (last 5 months), ''1y'' (last year). ''m'' means minutes; ''mo'' or ''mon''
+          means months. Unparseable values produce an error rather than silently returning
+          empty results. Empty = all time.'
+        title: Since
+        type: string
+      entity_path:
+        default: ''
+        description: Filter to an entity, or a DOTTED prefix of one ('users' also
+          covers 'users.email'). Not a raw string prefix.
+        title: Entity Path
+        type: string
+      project:
+        default: ''
+        description: Filter to a specific project/repository.
+        title: Project
+        type: string
+      changeset_id:
+        default: ''
+        description: Filter to a specific changeset (feature/task group).
+        title: Changeset Id
+        type: string
+      limit:
+        default: 50
+        description: Maximum number of results.
+        maximum: 1000
+        minimum: 1
+        title: Limit
+        type: integer
+    title: historyArguments
+    type: object
+- name: changeset
+  description: 'All events that share a `changeset_id`, oldest first.
+
+
+    Use to reconstruct the full scope of a feature or task across multiple
+
+    entities. If the changeset has no events, returns
+
+    `[{"error": "..."}]` so the caller can distinguish "unknown changeset"
+
+    from "empty history."'
+  input_schema:
+    properties:
+      changeset_id:
+        description: 'The changeset identifier (the same slug or UUID passed to `log_change`''s
+          changeset_id parameter). Examples: ''add-stripe-billing'', ''fix-auth-redirect''.'
+        title: Changeset Id
+        type: string
+    required:
+    - changeset_id
+    title: changesetArguments
+    type: object
+- name: search
+  description: 'Full-text search across entity paths, diffs, reasoning, and agents.
+
+
+    Useful for questions like ''what changes were made for the billing
+
+    feature?'', ''which columns were added by cursor?'', or ''show everything
+
+    related to authentication''.'
+  input_schema:
+    properties:
+      query:
+        description: Search string (case-insensitive substring). Searches across entity_path,
+          diff, reasoning, and agent fields. SQL LIKE wildcards (`_` and `%`) are
+          escaped, so 'stripe_customer_id' matches the literal underscore rather than
+          any single char.
+        title: Query
+        type: string
+      limit:
+        default: 20
+        description: Maximum number of results.
+        maximum: 1000
+        minimum: 1
+        title: Limit
+        type: integer
+    required:
+    - query
+    title: searchArguments
+    type: object
+- name: prior_attempts
+  description: Recall attempts before editing an entity. Returns recorded reasons,
+    event IDs, outcomes, supersession links and exact, substring or fuzzy match confidence;
+    exact describes recorded provenance, not correctness. Optional report-v1 includes
+    bounded local chain integrity status, query status and warnings, not proof of
+    authenticity or completeness. No-match is not approval. Default legacy rows do
+    not check integrity.
+  input_schema:
+    properties:
+      entity_path:
+        default: ''
+        description: 'The entity you''re about to change. Exact path with prefix matching
+          — ''users'' also covers ''users.email''. Examples: ''src/auth.py::login'',
+          ''users.email'', ''env/STRIPE_SECRET_KEY''. Provide this OR `description`.'
+        title: Entity Path
+        type: string
+      description:
+        default: ''
+        description: Free-text description of what you're about to do, when you don't
+          have an exact entity_path. Matched as a substring against prior reasoning,
+          diffs, and entity paths. Provide this OR `entity_path` (entity_path takes
+          precedence if both are given).
+        title: Description
+        type: string
+      fuzzy:
+        default: ''
+        description: 'Optional semantic query: also return attempts on entities whose
+          prior reasoning is similar to this text — catches renames (payment_token
+          vs card_token). Rows are labeled match_type=''fuzzy'' with a similarity
+          score; without the selvedge[semantic] extra it falls back to substring matching
+          and says so in a leading note row.'
+        title: Fuzzy
+        type: string
+      min_confidence:
+        default: proximity_high
+        description: 'Confidence floor. ''proximity_high'' (default) returns the high-signal
+          rows: attempts closed by an explicit revert/reject (confidence ''exact''
+          — always clears this floor, including standalone verdicts) plus attempts
+          reverted within the window. Pass ''proximity_low'' to also see the noisy
+          tail (still-active changes and far-apart reverts).'
+        title: Min Confidence
+        type: string
+      window_minutes:
+        default: 10080
+        description: Proximity window in minutes for the add->remove revert heuristic
+          — the tiebreaker for IMPLICIT removal types only. An attempt removed within
+          this many minutes is 'proximity_high'; beyond it, 'proximity_low'. Attempts
+          closed by an explicit revert/reject are 'exact' regardless of the window.
+          Default 10080 (7 days).
+        maximum: 10080
+        minimum: 1
+        title: Window Minutes
+        type: integer
+      limit:
+        default: 20
+        description: Maximum number of results.
+        maximum: 1000
+        minimum: 1
+        title: Limit
+        type: integer
+      output_format:
+        default: rows
+        description: rows (default) or report-v1 for versioned query integrity, warnings
+          and event-only attempts.
+        title: Output Format
+        type: string
+    title: prior_attemptsArguments
+    type: object
+- name: stale_decisions
+  description: Find decisions for review using deterministic local expiry rules, revisit
+    dates combined with active-use signals, or possible invalidation keywords in later
+    change events. Unobservable dependencies require manual review. A linked supersede
+    removes its target from results, not unrelated siblings. Returns review signals,
+    not automatic changes or reversals; no LLM call.
+  input_schema:
+    properties:
+      entity_path:
+        default: ''
+        description: Optional filter to a single entity or path prefix — 'users' also
+          covers 'users.email'. Empty = every entity.
+        title: Entity Path
+        type: string
+      project:
+        default: ''
+        description: Optional filter to a specific project/repository.
+        title: Project
+        type: string
+      agent:
+        default: ''
+        description: Optional filter to the agent that logged the decision.
+        title: Agent
+        type: string
+      limit:
+        default: 20
+        description: Maximum number of results.
+        maximum: 1000
+        minimum: 1
+        title: Limit
+        type: integer
+    title: stale_decisionsArguments
+    type: object
+install:
+  command: uvx
+  args:
+  - --from
+  - selvedge==0.3.21
+  - selvedge-server
+env_vars:
+- name: SELVEDGE_DB
+  description: Optional absolute path to the local SQLite database; when set, overrides
+    default discovery.
+  required: false
+license: MIT
+version: 0.3.21

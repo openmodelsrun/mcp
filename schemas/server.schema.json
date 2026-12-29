@@ -213,7 +213,30 @@
     },
     "install": {
       "type": "object",
-      "description": "Installation configuration for the MCP server."
+      "description": "Optional connection details. Omit an unknown command or endpoint.",
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "pattern": "\\S" },
+        "args": { "type": "array", "items": { "type": "string" } },
+        "npm": { "type": "string", "pattern": "\\S" },
+        "pip": { "type": "string", "pattern": "\\S" },
+        "type": { "type": "string", "pattern": "\\S" },
+        "url": {
+          "type": "string",
+          "format": "uri-template",
+          "pattern": "^https://[^/@?#{}\\s]+(?:[/?#]\\S*)?$",
+          "description": "Published HTTPS endpoint. Paths may contain parameters such as {tenant_id}."
+        }
+      },
+      "dependencies": { "args": ["command"] },
+      "if": {
+        "required": ["command"],
+        "properties": { "command": { "pattern": "^\\s*(npx|uvx)\\s*$" } }
+      },
+      "then": {
+        "required": ["args"],
+        "properties": { "args": { "contains": { "type": "string", "pattern": "\\S" } } }
+      }
     },
     "env_vars": {
       "type": "array",

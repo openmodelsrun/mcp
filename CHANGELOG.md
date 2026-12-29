@@ -5,6 +5,75 @@ All notable changes to the OpenModels MCP Server Registry will be documented in 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.14.0] - 2026-12-08
+
+### Added
+
+- Ten MCP servers with publisher setup links: Amplitude, Axiom, Convex, DeepL, Docker Hub, Klaviyo, Miro, Mux, OpenAI Developer Docs, and Turso Cloud.
+- Explicit remote URLs or local setup configurations. Klaviyo uses its documented read-only tool set; Docker Hub defaults to public lookup without credentials.
+- Includes Shop Nobi and x402 Preflight, accepted since the previous version.
+
+### Changed
+
+- Total MCP servers: 242 (from 230 in 1.13.1).
+
+## [1.13.1] - 2026-10-01
+### Fixed
+- Replaced 15 repository links that returned 404:
+  - Official servers without a public repository now link to the vendor's MCP documentation: `asana`, `hubspot`, `shopify`, `pulumi`, `replicate`, `plaid`, `algolia`, `confident-ai`, and the three Microsoft Agent 365 entries (`microsoft-365-copilot-chat`, `microsoft-onedrive-sharepoint`, `microsoft-sharepoint-lists`).
+  - `dropbox` now points to `dropbox/mcp-server-dash`, `wolfram-alpha` to `WolframResearch/AgentTools`, `zendesk` to `reminia/zendesk-mcp-server`, and `hackernews` to `devrelopers/hackernews-mcp`.
+- Rewrote `dropbox`, `plaid`, `wolfram-alpha`, `algolia`, `confident-ai`, `hackernews`, and `zendesk` so the description, author, transport, install, and tools match the linked source.
+- Corrected the `replicate` install package to `replicate-mcp` and the `shopify` license to ISC, and dropped star counts, versions, and licenses that referred to repositories that do not exist.
+### Removed
+- `anthropic` and `openai`: the described servers, repositories, and npm packages do not exist.
+### Changed
+- Total MCP servers: 230 (from 232).
+
+## [1.13.0] - 2026-10-01
+### Added
+- Fifteen source-backed MCP server entries, weighted toward under-covered categories:
+  - Security: `burp-suite` (PortSwigger), `ghidra` (GhidraMCP), `crowdstrike-falcon`, and `okta`.
+  - Development: `serena` for semantic code retrieval and editing, and `blender` for Blender 3D control.
+  - Filesystem: `desktop-commander` for terminal control, file search, and diff editing.
+  - Browser Automation: `browser-mcp` for automating the user's own browser profile.
+  - Research: `brightdata` and `jina` for web access, reading, and search.
+  - DevOps and Cloud: `argocd` and `gcloud`.
+  - AI: `graphiti` for temporal knowledge-graph agent memory.
+  - Communication and Productivity: `line-bot` and `home-assistant`.
+### Fixed
+- Repository audit: updated 18 entries whose GitHub repository moved or was renamed — `apify`, `apple-mcp`, `aws`, `bigquery`, `chromadb`, `clickhouse`, `couchbase`, `datadog`, `firecrawl`, `grafana-tempo`, `kubernetes`, `openbb`, `posthog`, `resend`, `stripe`, `supabase`, `twilio`, and `xcode`.
+### Changed
+- Total MCP servers: 232 (from 217).
+
+## [1.12.0] - 2026-09-04
+### Added
+- Four source-backed MCP server entries:
+  - `microsoft-365-copilot-chat` for tenant-scoped Microsoft 365 search and Copilot chat workflows.
+  - `microsoft-onedrive-sharepoint` for OneDrive and SharePoint file discovery and workflow access.
+  - `microsoft-sharepoint-lists` for Microsoft Graph-backed SharePoint sites, libraries, and lists.
+  - `wassette` for sandboxed WebAssembly Component tools through Microsoft's MCP runtime.
+### Changed
+- Total MCP servers: 217 (from 213).
+
+## [1.11.0] - 2026-09-01
+### Added
+- Five source-backed AWS Labs MCP servers with safe read-only defaults where supported:
+  - `aws-bedrock-kb-retrieval` for cited Bedrock Knowledge Base discovery and retrieval.
+  - `aws-bedrock-agentcore` for AgentCore runtime, memory, identity, gateway, policy, browser, interpreter, and docs operations.
+  - `aws-serverless` for SAM, Lambda, event-schema, observability, and serverless lifecycle workflows.
+  - `aws-dataprocessing` for Glue, EMR, EMR Serverless, Athena, S3, and supporting IAM discovery.
+  - `aws-s3-tables` for S3 Tables and Iceberg metadata, namespaces, schemas, and read-only SQL.
+### Changed
+- Total MCP servers: 213 (from 208).
+
+## [1.10.0] - 2026-08-27
+### Added
+- `modelscope` — ModelScope's official server for model, dataset, Studio, paper, and MCP discovery plus supported image-generation workflows. The entry uses the published `uvx modelscope-mcp-server` stdio installation and also records the server's self-hosted HTTP/SSE transports.
+### Changed
+- Total MCP servers: 208 (from 207).
+
 ## [1.9.0] - 2026-08-22
 ### Added
 - `jupyter` — notebook discovery, cell editing, code execution, and multimodal output for Jupyter and JupyterHub.
