@@ -260,6 +260,7 @@ python validate.py
 ```
 
 The validator checks the following items.
+- [AdValorem Starknet MCP](https://github.com/ValoremFoundation/advalorem-starknet-civic/tree/main/mcp) - Zero-dependency MIT-licensed Starknet Mainnet MCP server (v2.2.0, 13 tools) for 2.00% STRK & BTC staking/delegation pools, live validator/delegator leaderboard, Hyperliquid perps funding scanner, AVNU Paymaster swaps, AgentNet, and Civic RWA/UBI vaults.
 - YAML syntax
 - Schema conformance (required fields, types, enums, patterns)
 - No duplicate IDs across all server definitions
