@@ -1,0 +1,161 @@
+id: agentnet
+name: AgentNet
+description: Search a snapshot of business services, draft procurement requests and
+  review proposed invoice extraction terms locally. Eight read-only tools use bundled
+  data without uploading documents, sending requests or initiating payments. Run from
+  the cloned repository with Python 3.10 or newer.
+author:
+  name: Valorem Foundation, Inc. (AdValorem)
+  github: ValoremFoundation
+repository: https://github.com/ValoremFoundation/agentnet-mcp
+transport:
+- stdio
+category: Productivity
+tags:
+- procurement
+- invoices
+- business-services
+- python
+tools:
+- name: list_pilots
+  description: List proposed USD service fees and terms. No checkout.
+  input_schema:
+    type: object
+    properties: {}
+    required: []
+    additionalProperties: false
+- name: prepare_request
+  description: Draft a private buyer request locally. Never submits or pays. Use non-sensitive
+    details.
+  input_schema:
+    type: object
+    properties:
+      offer:
+        type: string
+        enum:
+        - rfq-brief
+        - supplier-shortlist
+        - quote-comparison
+      need:
+        type: string
+        minLength: 1
+        maxLength: 500
+      location:
+        type: string
+        minLength: 1
+        maxLength: 120
+      deadline:
+        type: string
+        minLength: 1
+        maxLength: 120
+    required:
+    - offer
+    - need
+    - location
+    - deadline
+    additionalProperties: false
+- name: agentnet.checkout
+  description: Review proposed document extraction checkout in one call. Demo only.
+    Never sends documents or money.
+  input_schema:
+    type: object
+    properties:
+      offer:
+        type: string
+        enum:
+        - document_extract
+    required:
+    - offer
+    additionalProperties: false
+- name: agentnet.discover
+  description: Search the roadmap by ID, family or status. Defaults to the three request
+    pilots. Use * for all pages.
+  input_schema:
+    type: object
+    properties:
+      query:
+        type: string
+        maxLength: 100
+      offset:
+        type: integer
+        minimum: 0
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 20
+    required: []
+    additionalProperties: false
+- name: agentnet.describe
+  description: Read one roadmap entry and any request terms by exact offer ID.
+  input_schema:
+    type: object
+    properties:
+      offer:
+        type: string
+        minLength: 1
+        maxLength: 100
+    required:
+    - offer
+    additionalProperties: false
+- name: agentnet.price
+  description: Read the proposed USD fee if available. No payment authorization.
+  input_schema:
+    type: object
+    properties:
+      offer:
+        type: string
+        minLength: 1
+        maxLength: 100
+    required:
+    - offer
+    additionalProperties: false
+- name: agentnet.provider.register
+  description: Return the manual provider intake link and checklist. Does not create
+    an account.
+  input_schema:
+    type: object
+    properties: {}
+    required: []
+    additionalProperties: false
+- name: agentnet.preview
+  description: Draft a private buyer request locally. Never submits or pays. Use non-sensitive
+    details.
+  input_schema:
+    type: object
+    properties:
+      offer:
+        type: string
+        enum:
+        - rfq-brief
+        - supplier-shortlist
+        - quote-comparison
+      need:
+        type: string
+        minLength: 1
+        maxLength: 500
+      location:
+        type: string
+        minLength: 1
+        maxLength: 120
+      deadline:
+        type: string
+        minLength: 1
+        maxLength: 120
+    required:
+    - offer
+    - need
+    - location
+    - deadline
+    additionalProperties: false
+install:
+  command: python3
+  args:
+  - -B
+  - -X
+  - utf8
+  - -m
+  - agentnet_mcp
+license: MIT
+version: 1.0.0
+created_at: '2026-12-30T20:31:02.000Z'
+updated_at: '2026-12-30T20:31:02.000Z'
