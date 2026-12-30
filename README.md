@@ -1,17 +1,17 @@
 # OpenModels MCP Server Registry
 
-A community-maintained registry of MCP (Model Context Protocol) servers — structured, searchable, and integrated with the [OpenModels](https://openmodels.run) ecosystem.
+The [OpenModels MCP catalog](https://openmodels.run/mcp) uses this community-maintained registry of Model Context Protocol servers. Each YAML file describes a server’s tools, supported transports, and connection settings.
 
 ## Stats
 
 | Metric | Count |
 |--------|-------|
-| Servers | 246 |
-| Tools declared by servers | 587 |
+| Servers | 248 |
+| Tools declared by servers | 606 |
 | Categories | 11 |
 | Transport types | 3 (stdio, sse, http-streaming) |
 
-Counts verified on December 27, 2026. [Browse the live catalog](https://openmodels.run/mcp)
+Counts verified on December 29, 2026. [Live statistics](https://api.openmodels.run/api/v1/mcp/stats) · [Browse the catalog](https://openmodels.run/mcp)
 
 ## What is this?
 
@@ -31,6 +31,7 @@ mcp/
 │   ├── _template.yaml      # Template for contributors
 │   ├── arxiv.yaml
 │   ├── aws-docs.yaml
+│   ├── blockvectra.yaml
 │   ├── brave-search.yaml
 │   ├── cloudflare.yaml
 │   ├── context7.yaml
@@ -52,6 +53,7 @@ mcp/
 │   ├── jupyter.yaml
 │   ├── kubernetes.yaml
 │   ├── linear.yaml
+│   ├── maeve-social.yaml
 │   ├── memory.yaml
 │   ├── mongodb.yaml
 │   ├── neon.yaml
@@ -171,6 +173,7 @@ See the [`servers/`](servers/) directory for the complete registry.
 |--------|----------|--------|-----------|
 | [ArXiv](servers/arxiv.yaml) | Research | Joe Blazick | stdio, http-streaming |
 | [AWS Docs](servers/aws-docs.yaml) | Cloud | AWS | stdio |
+| [BlockVectra](servers/blockvectra.yaml) | Development | BlockVectra | http-streaming |
 | [Brave Search](servers/brave-search.yaml) | Research | Brave | stdio, http-streaming |
 | [Cloudflare](servers/cloudflare.yaml) | Cloud | Cloudflare | stdio |
 | [Context7](servers/context7.yaml) | Development | Upstash | stdio, http-streaming |
@@ -192,6 +195,7 @@ See the [`servers/`](servers/) directory for the complete registry.
 | [Jupyter](servers/jupyter.yaml) | Development | Datalayer | stdio |
 | [Kubernetes](servers/kubernetes.yaml) | DevOps | Marc Nuri | stdio, http-streaming |
 | [Linear](servers/linear.yaml) | Productivity | Linear | stdio |
+| [Maeve Social MCP](servers/maeve-social.yaml) | Productivity | Maeve Social | http-streaming |
 | [Memory](servers/memory.yaml) | AI | Anthropic | stdio |
 | [MongoDB](servers/mongodb.yaml) | Database | MongoDB | stdio, http-streaming |
 | [Neon](servers/neon.yaml) | Database | Neon | stdio |

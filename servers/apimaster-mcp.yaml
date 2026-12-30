@@ -1,28 +1,139 @@
 {
   "id": "apimaster-mcp",
-  "name": "APIMaster MCP",
-  "description": "List available models, generate images and videos and retrieve jobs by task ID. The hosted server uses OAuth. Generation uses APIMaster balance.",
+  "name": "APIMaster MCP (local read-only mode)",
+  "description": "Use the local stdio connector in its default read-only mode to list available models and recover existing image and video results and receipts. Supply a dedicated, limited API key in the local client environment. Existing results may contain private media or billing details. Keep generation disabled. This entry excludes hosted OAuth and the optional paid generation tools. See https://apimaster.ai/mcp/setup for APIMaster documentation and the linked source repository for local installation.",
   "author": {
     "name": "APIMaster",
     "github": "apimaster-ai"
   },
   "repository": "https://github.com/apimaster-ai/apimaster-mcp",
   "transport": [
-    "stdio",
-    "http-streaming"
+    "stdio"
   ],
   "category": "AI",
   "tags": [
-    "image-generation",
-    "video-generation",
-    "media"
+    "model-discovery",
+    "media",
+    "task-status"
   ],
   "created_at": "2026-12-28T15:33:20Z",
-  "updated_at": "2026-12-28T15:33:20Z",
+  "updated_at": "2026-12-30T03:32:00Z",
+  "tools": [
+    {
+      "name": "apimaster_list_models",
+      "description": "List model IDs visible to this key. This lookup does not generate media.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "default": "all",
+            "type": "string",
+            "enum": [
+              "image",
+              "video",
+              "all"
+            ]
+          },
+          "offset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "apimaster_get_image",
+      "description": "Read the original image submission by request key. This lookup starts no generation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "requestKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,128}$"
+          }
+        },
+        "required": [
+          "requestKey"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "apimaster_get_image_receipt",
+      "description": "Read the original image submission status and customer billing receipt. This lookup starts no generation.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "requestKey": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{8,128}$"
+          }
+        },
+        "required": [
+          "requestKey"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "apimaster_get_image_task",
+      "description": "Check an existing async image task by task ID and the model used to submit it.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,255}$"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,159}$"
+          }
+        },
+        "required": [
+          "taskId",
+          "model"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "apimaster_get_video",
+      "description": "Check an existing video job by task ID. A completed job includes its APIMaster content endpoint.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "taskId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,255}$"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ],
   "install": {
-    "type": "http-streaming",
-    "url": "https://apimaster.ai/mcp"
+    "type": "stdio",
+    "command": "apimaster-mcp"
   },
+  "env_vars": [
+    {
+      "name": "APIMASTER_API_KEY",
+      "description": "Dedicated local API key for authorized lookups. Supply through the MCP client secret store.",
+      "required": true
+    },
+    {
+      "name": "APIMASTER_ENABLE_GENERATION",
+      "description": "Leave unset or set to 0. Setting this to 1 enables billable operations outside the scope of this listing.",
+      "required": false
+    }
+  ],
   "license": "MIT",
   "version": "0.1.1"
 }
