@@ -1,0 +1,549 @@
+id: healthvietnam
+name: Health Vietnam
+description: 'Read-only multilingual healthcare reference MCP server for evidence-based medical guides,
+  ICD-10/WHO ATC hubs, deterministic clinical and nutrition calculators (including WHO Asia-Pacific BMI/metabolic
+  cutoffs, CKD-EPI 2021 eGFR, and ADAG HbA1c), verified medical facilities in Vietnam, and healthcare
+  career benchmarks. Connect directly to the hosted Streamable HTTP endpoint at https://healthvietnam.com/mcp
+  with no account or API key. Calculator inputs and queries are sent to a remote service; omit identifying
+  patient information. Informational and educational reference only; not for diagnosis or emergency triage.
+  Data handling notice and companion open CC-BY-4.0 SKILL.md workflows: https://github.com/healthvietnam/healthvietnam.com/blob/main/mcp/README.md'
+author:
+  name: Health Vietnam
+  github: healthvietnam
+repository: https://github.com/healthvietnam/healthvietnam.com
+transport:
+- http-streaming
+category: Research
+tags:
+- healthcare
+- clinical-calculators
+- medical-directory
+- vietnam
+- asia-pacific
+- multilingual
+- read-only
+- remote-mcp
+created_at: '2026-12-19T00:00:00.000Z'
+updated_at: '2026-12-28T00:00:00.000Z'
+tools:
+- name: search_medical_guides
+  description: Search evidence-based medical articles across active site languages using hybrid FTS5,
+    medical synonym, and semantic Vectorize ranking, returning canonical HTML URLs for reference.
+  input_schema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Medical query (condition, symptom, drug, lab test, or nutrition topic).
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 12
+        default: 6
+    required:
+    - query
+- name: get_medical_knowledge_graph
+  description: Retrieve a 2-level read-only medical knowledge graph around an article slug, topic slug,
+    standardized medical hub (`disease:<slug>`, `drug:<slug>`, `vaccine:<slug>`), or clinical tool slug.
+  input_schema:
+    type: object
+    properties:
+      slug:
+        type: string
+        description: Article slug (e.g. tang-huyet-ap-ke-giet-nguoi-tham-lang)
+      topic:
+        type: string
+        description: Topic or specialty slug (e.g. tim-mach)
+      hub:
+        type: string
+        description: Standardized Medical Hub param `<kind>:<slug>` (e.g. disease:sot-xuat-huyet-dengue,
+          drug:paracetamol, vaccine:vac-xin-6-trong-1)
+      tool:
+        type: string
+        description: Clinical calculator slug (e.g. bmi, egfr, blood-pressure)
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+- name: search_medical_hubs
+  description: Look up standardized ICD-10 condition hubs, WHO ATC drug hubs, and vaccine hubs by Vietnamese/English/localized
+    name, medical synonym, or ICD-10/ATC code (e.g. 'I10', 'N02BE01', 'paracetamol', 'sốt xuất huyết').
+    Returns canonical HTML URLs, medical codes, and graph parameters.
+  input_schema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Condition, medication, or vaccine name, synonym, or ICD-10/WHO ATC code. Omit or
+          leave empty to list top hubs.
+      kind:
+        type: string
+        enum:
+        - disease
+        - drug
+        - vaccine
+        - herb
+        - nutrient
+        - procedure
+        description: Optional filter by hub kind.
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 25
+        default: 10
+- name: list_health_topics
+  description: List primary medical specialties, subcategories, article counts, and canonical URLs for
+    a supported language.
+  input_schema:
+    type: object
+    properties:
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+- name: recommend_clinical_tools
+  description: Recommend matching calculators from the available clinical tools based on a natural-language
+    question, symptom description, or extracted lab report keys, returning input schemas and examples
+    compatible with calculate_health_metric.
+  input_schema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: User question, symptoms, or lab summary in Vietnamese or English.
+      lab_keys:
+        type: array
+        items:
+          type: string
+        description: Optional structured analyte keys read from a lab report (e.g. creatinine, ast, alt,
+          ggt, platelets, hba1c, glucose, totalChol, hdl, ldl, triglycerides, sbp, dbp, hemoglobin, wbc,
+          mcv, uacr, tsh, ft4, ft3, hbsag, uricAcid).
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 8
+        default: 5
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+- name: calculate_health_metric
+  description: Run deterministic clinical formulas across validated calculators and screeners (including
+    WHO Asia-Pacific BMI, CKD-EPI 2021 eGFR, KFRE, FIB-4 & Bedogni FLI, AHA PREVENT 2024, blood pressure
+    HBPM, HbA1c ADAG, Sampson-NIH 2020 lipid, HOMA-IR/TyG, CBC/ANC, lab unit conversion, maternal/pediatric
+    dosing, screening navigators, and mental/wellness screeners). Calculator inputs are sent to the remote
+    service; omit identifying patient information. Educational reference only; outputs include a canonicalUrl.
+  input_schema:
+    type: object
+    properties:
+      tool:
+        type: string
+        enum:
+        - bmi
+        - protein
+        - waist-body-fat
+        - macro
+        - hba1c
+        - lipid
+        - blood-pressure
+        - homa-ir
+        - egfr
+        - fib4
+        - sleep
+        - exercise-calories
+        - due-date
+        - child-bmi
+        - diabetes-risk
+        - depression-anxiety-bipolar
+        - alcohol-suite
+        - nicotine-quit
+        - bhyt-calculator
+        - kidney-risk
+        - colorectal-cancer-risk
+        - ibs-screening
+        - hearing-check
+        - menopause-map
+        - child-milestones
+        - calcium-bone
+        - allergy-navigator
+        - seasonal-disease-advisor
+        - diabetes-plate
+        - celiac-risk
+        - palliative-care
+        - psychosis-screening
+        - substance-addiction
+        - teen-self-esteem
+        - noise-exposure
+        - cardio-prevent
+        - symptom-checker
+        - lab-units
+        - cbc
+        - ovulation
+        - doctor-visit-prep
+        - vn-vaccine-schedule
+        - pediatric-fever-dosing
+        - dry-eye-vision-screener
+        - oral-gum-caries-risk
+        - supplement-dosage-ul
+        - vn-sodium-salt-tracker
+        - prostate-ipss-urology
+        - osteoporosis-osta-frax
+        - uv-spf-skin-type
+        - pregnancy-weight-preeclampsia
+        - thyroid-lab-interpreter
+        - afib-stroke-cha2ds2va
+        - hepatitis-b-liver-cancer
+        - cancer-screening-navigator
+        - herb-drug-interaction
+        - migraine-headache-triage
+        - asthma-copd-control
+        - senior-sarcf-frail-steadi
+        - sore-throat-centor
+      inputs:
+        type: object
+        description: Tool-specific numeric/enum parameters (call recommend_clinical_tools or get_clinical_methodology
+          first if unsure).
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+    required:
+    - tool
+    - inputs
+- name: get_clinical_methodology
+  description: Get the clinical methodology dossier for a calculator (formulas, Vietnam WHO-APAC/VNHA/SI
+    adaptations, threshold interpretation, clinical limitations, inputSchema, example, citations, and
+    medical review date), or omit `tool` to list the available calculator catalog.
+  input_schema:
+    type: object
+    properties:
+      tool:
+        type: string
+        description: Optional specific calculator slug; omit to list all tools.
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+- name: get_health_quiz_methodology
+  description: Search, filter, or retrieve the deterministic scoring methodology dossier for Health Vietnam
+    interactive health quizzes (engine formulas, score bands, regional adaptations, hard-caps, safety
+    rules, clinical exclusions, reviewer metadata, and citations). Pass `quiz` for a full dossier, `query`/`cluster`/`audience`
+    to filter, or omit filters to list available quizzes and scoring engines.
+  input_schema:
+    type: object
+    properties:
+      quiz:
+        type: string
+        description: Optional specific quiz slug (e.g. 8-chi-so-vang-tim-mach, danh-gia-che-do-an-viet,
+          an-toan-dung-thuoc-khong-ke-don); omit to search or list all 52 quizzes.
+      query:
+        type: string
+        description: Optional search keyword in Vietnamese or English (e.g. 'trẻ sốt', 'gout', 'kem trộn',
+          'sau sinh', 'kháng sinh', 'sleep') to filter matching quizzes when `quiz` is omitted.
+      cluster:
+        type: string
+        description: Optional cluster ID filter (general-lifestyle, cardio-metabolic-kidney, nutrition-fitness,
+          mental-sleep-neuro, digestive-resp-ortho-onco, infectious-allergy-firstaid, life-stages, digital-health).
+      audience:
+        type: string
+        enum:
+        - adult
+        - pregnancy
+        - pediatric
+        - older_adult
+        description: Optional target audience filter.
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 60
+        description: Optional max quizzes to return when filtering.
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+- name: calculate_vn_salary_benefits
+  description: Stateless deterministic Vietnam 2026 Salary, PIT & BHXH Benefits Calculator (Law 109/2025
+    5-bracket PIT, 15.5M/6.2M relief, Decree 161/2026 2.53M base salary, Decree 253/2026 23M medical tax
+    deduction, Decrees 192 & 350/2026 healthcare staff allowances, Law 113/2025 7-month 2nd-child maternity,
+    sick leave, BHTN, BHXH lump-sum & pension).
+  input_schema:
+    type: object
+    properties:
+      tool:
+        type: string
+        enum:
+        - luong-gross-net
+        - luong-phu-cap-y-te
+        - so-sanh-offer-da-nguon
+        - quyet-toan-thue-y-te
+        - che-do-thai-san
+        - che-do-om-dau
+        - luong-tang-ca-thuong
+        - tro-cap-that-nghiep
+        - bhxh-mot-lan
+        - luong-huu
+        description: Salary/benefits calculator slug (e.g. luong-gross-net, luong-phu-cap-y-te, che-do-thai-san,
+          che-do-om-dau, quyet-toan-thue-y-te).
+      inputs:
+        type: object
+        description: 'Tool-specific parameters. Examples: luong-gross-net { amountVnd, mode: ''gross-to-net''|''net-to-gross'',
+          dependents, region, rulesetId, mealAllowanceVnd, annualMedicalExpenseVnd }; luong-phu-cap-y-te
+          { salaryCoefficient, preferentialRatePct, hospitalTier, isSpecialDepartment, weekdayShifts,
+          weekendShifts, surgeryRole, specialSurgeries..type3Surgeries, supplementalIncomeVnd }; so-sanh-offer-da-nguon
+          { subMode: ''offer''|''multi-source'', ... }; quyet-toan-thue-y-te { subMode: ''settlement''|''couple'',
+          ... }; che-do-thai-san { subMode: ''maternity''|''paternity'', avg6MonthBhxhSalaryVnd, isSecondChild,
+          childCount }; che-do-om-dau { bhxhSalaryVnd, sickDays, contributionYears, isLongTermDisease,
+          recoveryDays }; luong-tang-ca-thuong { subMode: ''overtime''|''bonus'', ... }; tro-cap-that-nghiep
+          { subMode: ''bhtn''|''severance'', ... }; bhxh-mot-lan { periods: [{year, months, monthlySalaryVnd}]
+          | adjustedAvgSalaryVnd, yearsPre2014, yearsFrom2014 }; luong-huu { sex, contributionYears, adjustedAvgSalaryVnd,
+          earlyRetirementYears }.'
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        default: vi
+    required:
+    - tool
+- name: search_medical_directory
+  description: Search verified Vietnam hospitals, polyclinics, specialty clinics, vaccination centers,
+    ISO 15189/CAP labs, pharmacies, and BHYT-participating facilities with official 5-digit codes across
+    Vietnam's provinces, clinical tiers, DoH quality scores, and international accreditations.
+  input_schema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Hospital/clinic name, 5-digit BHYT code (e.g. '79669'), or specialty keyword.
+      province:
+        type: string
+        description: Post-2025 or legacy Vietnam province name/slug (e.g. 'ho-chi-minh', 'ha-noi', 'binh-duong',
+          'vinh-phuc').
+      facility_type:
+        type: string
+        description: Canonical EN type slug (general-hospital, specialized-hospital, general-clinic, dental-clinic,
+          vaccination-center, diagnostic-lab, pharmacy...).
+      specialty:
+        type: string
+        description: Canonical EN specialty slug (cardiology, pediatrics, ob-gyn, oncology, dentistry,
+          ophthalmology...).
+      bhyt_only:
+        type: boolean
+        default: false
+      international_only:
+        type: boolean
+        default: false
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        - zh
+        - lo
+        - km
+        - my
+        - th
+        - id
+        default: vi
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 20
+        default: 10
+- name: search_healthcare_jobs
+  description: Search active Vietnam healthcare job openings, verified employers, standard job descriptions,
+    interview Q&As, and salary benchmarks across clinical sectors, categories, professions, provinces,
+    and employer size tiers.
+  input_schema:
+    type: object
+    properties:
+      query:
+        type: string
+        description: Keyword, clinical specialty, hospital/employer name, or role (e.g. 'bác sĩ tim mạch
+          TP.HCM', 'Bệnh viện Tâm Anh', 'điều dưỡng không trực đêm').
+      track:
+        type: string
+        enum:
+        - doctor
+        - nursing
+        - pharma
+        - healthtech
+        description: Optional coarse clinical career track filter.
+      category:
+        type: string
+        description: Optional canonical category slug (21 categories, e.g. 'bac-si', 'nha-khoa', 'dinh-duong',
+          'tam-ly-suc-khoe-tinh-than').
+      sector:
+        type: string
+        description: 'Optional canonical sector slug (12 sectors: y-te, duoc, nha-khoa, tham-my-lam-dep,
+          dinh-duong, cham-soc-suc-khoe, xet-nghiem, thiet-bi-y-te, healthtech, fitness-wellness, me-be,
+          y-hoc-co-truyen).'
+      profession:
+        type: string
+        description: Optional canonical profession code (32 professions, e.g. 'bac-si-da-khoa', 'dieu-duong',
+          'qa-qc-duoc-ra').
+      city:
+        type: string
+        enum:
+        - hcm
+        - hanoi
+        - danang
+        - cantho
+        - hybrid
+        - other
+        description: Optional Vietnam city hub filter.
+      province:
+        type: string
+        description: Optional Vietnam province slug or name across all 63 provinces (e.g. 'binh-duong',
+          'khanh-hoa').
+      companySize:
+        type: string
+        enum:
+        - micro
+        - small
+        - medium
+        - large
+        - enterprise
+        description: Optional employer headcount tier filter.
+      license:
+        type: string
+        enum:
+        - required
+        - sponsored
+        - not_required
+        description: Optional GPHN/CCHN license filter.
+      includeKnowledge:
+        type: boolean
+        default: false
+        description: Include matching Standard JDs, interview Q&As, dossiers & contract clauses from Career
+          Knowledge FTS5.
+      scope:
+        type: string
+        enum:
+        - all
+        - jobs
+        - employers
+        default: all
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        default: vi
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 20
+        default: 8
+- name: get_career_knowledge_graph
+  description: Traverse Health Vietnam's Career Knowledge Graph connecting healthcare job listings, verified
+    employers, standard job descriptions, sectors, categories, locations, career transitions, research
+    dossiers, salary calculators, and clinical topics.
+  input_schema:
+    type: object
+    properties:
+      kind:
+        type: string
+        enum:
+        - job
+        - employer
+        - jd
+        - sector
+        - cat
+        - prof
+        - loc
+        - dossier
+        - tool
+        - market-report
+        description: Graph root entity kind.
+      slug:
+        type: string
+        description: Entity slug or ID (e.g. 'bac-si-da-khoa' for jd, 'duoc' for sector, 'vinmec' for
+          employer, '2026' for market-report).
+      lang:
+        type: string
+        enum:
+        - vi
+        - en
+        default: vi
+    required:
+    - kind
+    - slug
+install:
+  url: https://healthvietnam.com/mcp
+env_vars: []
+license: CC-BY-4.0
+version: 1.2.0
+stars: 7
