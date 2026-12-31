@@ -6,8 +6,8 @@ The [OpenModels MCP catalog](https://openmodels.run/mcp) uses this community-mai
 
 | Metric | Count |
 |--------|-------|
-| Servers | 251 |
-| Tools declared by servers | 626 |
+| Servers | 252 |
+| Tools declared by servers | 632 |
 | Categories | 11 |
 | Transport types | 3 (stdio, sse, http-streaming) |
 
@@ -35,6 +35,7 @@ mcp/
 │   ├── aws-docs.yaml
 │   ├── blockvectra.yaml
 │   ├── brave-search.yaml
+│   ├── byteclear.yaml
 │   ├── cloudflare.yaml
 │   ├── context7.yaml
 │   ├── docsy.yaml
@@ -117,6 +118,8 @@ Try [Mint Free 3D Models](https://openmodels.run/mcp/mint-free-3d-models) over S
 
 [APIMaster MCP](https://openmodels.run/mcp/apimaster-mcp) runs locally over stdio. Its five read-only tools list models and retrieve existing results, task status, and receipts. The OpenModels configuration sets `APIMASTER_ENABLE_GENERATION` to `"0"` to keep paid generation disabled.
 
+[ByteClear](https://openmodels.run/mcp/byteclear) connects to the public catalog at `https://byteclear.dev/mcp` by default. To inspect agent activity, start ByteClear Ledger on Windows x64 and use `http://127.0.0.1:8765/mcp` in an MCP client on the same machine.
+
 ### Add a new server
 
 1. Fork this repository
@@ -186,6 +189,7 @@ See the [`servers/`](servers/) directory for the complete registry.
 | [AWS Docs](servers/aws-docs.yaml) | Cloud | AWS | stdio |
 | [BlockVectra](servers/blockvectra.yaml) | Development | BlockVectra | http-streaming |
 | [Brave Search](servers/brave-search.yaml) | Research | Brave | stdio, http-streaming |
+| [ByteClear](servers/byteclear.yaml) | Security | ByteClear Labs | http-streaming |
 | [Cloudflare](servers/cloudflare.yaml) | Cloud | Cloudflare | stdio |
 | [Context7](servers/context7.yaml) | Development | Upstash | stdio, http-streaming |
 | [Docsy](servers/docsy.yaml) | Development | getremcp | http-streaming |

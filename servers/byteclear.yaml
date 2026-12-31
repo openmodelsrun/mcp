@@ -1,0 +1,78 @@
+id: byteclear
+name: ByteClear
+description: >-
+  ByteClear records process, file, clipboard and browser activity on Windows so you can
+  compare it with an AI agent’s signed reports. The default configuration connects to
+  the public catalog at https://byteclear.dev/mcp without requiring sign-in. Its six
+  tools cover setup, the Action Event Protocol, downloads, licensing and certification.
+  Only the local connection exposes ledger events. Start ByteClear Ledger on Windows
+  x64 and set the server URL to http://127.0.0.1:8765/mcp in an MCP client on the
+  same computer. Use list_recent_events to inspect activity and get_flags to check
+  for discrepancies. You can also edit the watchlist, check license status and export
+  events as CSV.
+  The MIT license covers the protocol, Python SDK and ledger client. The production
+  reconciliation engine is closed source.
+author:
+  name: ByteClear Labs
+  github: ByteClearLabs
+repository: https://github.com/ByteClearLabs/byteclear-core
+transport:
+  - http-streaming
+category: Security
+tags:
+  - agent-audit
+  - observability
+  - security
+  - monitoring
+  - local-first
+  - windows
+created_at: "2026-12-31T07:57:24.000Z"
+updated_at: "2026-12-31T07:57:24.000Z"
+# Both the hosted server's initialize response and https://byteclear.dev/server.json report this version.
+version: "0.2.7"
+install:
+  url: https://byteclear.dev/mcp
+# Only the public server's tools/list schemas belong to this install URL.
+# The desktop client exposes a separate tool set documented at https://byteclear.dev/llms.txt.
+tools:
+  - name: bc_overview
+    description: Describe what ByteClear observes and link to the protocol, SDK and downloads.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: bc_protocol
+    description: Explain the Action Event Protocol v0.1, its signing rules and a Python SDK example.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: bc_setup_guide
+    description: Show how to connect an MCP client to the public catalog or the local ledger.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: bc_download_info
+    description: Get the latest ByteClear Ledger version, supported platform and download URL.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: bc_license_check
+    description: Check a ByteClear organization license key for extended replay and export windows.
+    input_schema:
+      type: object
+      properties:
+        key:
+          type: string
+          description: License key, e.g. BCORG-XXXX-XXXX-XXXX
+      required:
+        - key
+      additionalProperties: false
+  - name: bc_certification
+    description: Explain ByteClear’s agent certification process, list permissions and show where to apply and submit evidence.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
