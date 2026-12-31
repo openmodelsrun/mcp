@@ -1,0 +1,119 @@
+id: "martllm"
+name: "MartLLM"
+description: "MartLLM is one prepaid account for video, picture, music, speech and text models from many makers, such as Veo, Kling and Seedance. This entry is its keyless server: three read-only tools that list the models on sale with their prices, show one model's options as a JSON Schema, and price a picture, video, music, 3D or text-to-speech request before anything is spent. It needs no account or API key, and it cannot make anything or spend money. To make things from the same agent, connect https://api.martllm.com/mcp/connect instead and sign in (no key to copy); that server adds tools such as start_video, edit_image, start_music, make_speech and get_job, paid from the account's prepaid balance. Requests are served by third-party providers."
+author:
+  name: "MartLLM"
+  github: "al-global-tech"
+repository: "https://github.com/AL-Global-Org/martllm"
+transport:
+  - "http-streaming"
+category: "AI"
+tags:
+  - "video-generation"
+  - "image-generation"
+  - "music-generation"
+  - "text-to-speech"
+  - "ai-models"
+  - "model-pricing"
+  - "no-api-key"
+created_at: "2026-12-31T15:00:00.000Z"
+updated_at: "2026-12-31T15:00:00.000Z"
+install:
+  url: "https://api.martllm.com/mcp/public"
+tools:
+  - name: "get_model"
+    description: "One model: its price, what it makes and, for an image, video, music, speech or 3D model, a JSON Schema of the options a request takes (parameters). An option's also_accepts lists the other names it is read under, so code written for another media API keeps its field names. A chat model's pricing carries both figures side by side: input_usd/output_usd is what a request is billed here now and list_input_usd/list_output_usd is the model maker's own list price, so the two compared show the saving. The same pricing object carries cache_read_usd and cache_write_usd per 1M tokens (the cached-input price a cache hit is billed at, and the price of writing a prompt to the cache), paid_input_usd and paid_output_usd (what buyers paid on average over the last 7 days) and paid_range_input_usd / paid_range_output_usd (the lowest and highest of those buyers' paid rates), so a cache-heavy Claude Code bill can be priced from these fields without guessing."
+    input_schema:
+      type: "object"
+      properties:
+        model:
+          type: "string"
+          description: "The model id, e.g. bytedance/seedance-2-0-fast-image-to-video."
+      required:
+        - "model"
+      additionalProperties: false
+  - name: "list_models"
+    description: "Models you can call right now, with their price. Filter by type (chat, image, video, music, speech, transcription, 3d) and by words in the id or name. Answers 50 models at a time (limit, up to 200) with the total; pass next_offset as offset for the next page. Each model carries page_url, its page on martllm.com."
+    input_schema:
+      type: "object"
+      properties:
+        type:
+          type: "string"
+          description: "Only models of this type: chat, image, video, music, speech, transcription or 3d."
+          enum:
+            - "chat"
+            - "image"
+            - "video"
+            - "music"
+            - "speech"
+            - "transcription"
+            - "3d"
+        search:
+          type: "string"
+          description: "Only models whose id or name contains these words, e.g. seedance or kling."
+        query:
+          type: "string"
+          description: "The same as search: agents often send it under this name."
+        limit:
+          type: "integer"
+          description: "How many models to return, 1 to 200. Default 50."
+        offset:
+          type: "integer"
+          description: "Skip this many models: the next_offset of the previous answer."
+      additionalProperties: false
+  - name: "quote"
+    description: "Check an image, video, music, 3D or text-to-speech request against the model and price it, without making anything or spending. Returns its price at the offer it goes to now (cost_usd) and what is held while it runs (max_cost_usd). MartLLM is a marketplace: if that offer cannot make it, the next offer makes it and it is billed that offer's price. To cap a request, pass max_cost_usd as its max_cost: it is never billed above the max_cost it was sent with (cost_usd is too low for some models and is refused). Before the first real call, send it here (free): you get the corrected request and the price."
+    input_schema:
+      type: "object"
+      properties:
+        model:
+          type: "string"
+          description: "The model id."
+        prompt:
+          type: "string"
+          description: "What to make."
+        image_url:
+          type: "string"
+          description: "A video's first frame or the picture to edit (https:// link or data: URI), as start_video and edit_image take it."
+        end_image_url:
+          type: "string"
+          description: "The last frame, for models that make a transition."
+        duration_seconds:
+          type: "number"
+          description: "Length in seconds, as start_video and start_music take it."
+        resolution:
+          type: "string"
+          description: "e.g. 720p, when the model lists resolutions."
+        aspect_ratio:
+          type: "string"
+          description: "e.g. 16:9, when the model lists aspect ratios."
+        size:
+          type: "string"
+          description: "Width x height, e.g. 1024x1024, when an image model lists sizes."
+        n:
+          type: "integer"
+          description: "How many pictures, 1 to 10."
+        max_cost:
+          type: "number"
+          description: "Optional: the budget the request will be sent with; the answer's within_max_cost says whether it fits."
+        options:
+          type: "object"
+          description: "Any other option from get_model's parameters schema."
+          additionalProperties: true
+        input_images:
+          type:
+            - "null"
+            - "array"
+          items:
+            type: "string"
+          description: "Pictures to work from (https:// links, data: URIs or picture links from generate_image): the pictures to edit, or a video's reference pictures. One first frame can go in image_url instead."
+        images:
+          type:
+            - "null"
+            - "array"
+          items:
+            type: "string"
+          description: "The same as input_images, under the name some other media APIs use."
+      required:
+        - "model"
+      additionalProperties: true
