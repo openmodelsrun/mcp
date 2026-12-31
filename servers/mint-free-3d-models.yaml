@@ -7,6 +7,7 @@ description: >-
   link. No account or key is needed. The search words and model names are sent to Mint. Mint operates the
   proprietary hosted server; the repository holds the public setup files and a skill. Mint's AI 3D model
   generator is a separate server with paid Credits and is not part of this entry.
+  See Mint's Privacy Policy at https://docs.mint.gg/privacy#mint-in-ai-assistants
 author:
   name: Mint
   github: mintdotgg
@@ -66,4 +67,4 @@ tools:
       required:
         - "slug"
 created_at: "2026-12-31T00:00:00.000Z"
-updated_at: "2026-12-31T00:00:00.000Z"
+updated_at: "2026-12-31T07:31:17.000Z"
