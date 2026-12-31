@@ -6,12 +6,12 @@ The [OpenModels MCP catalog](https://openmodels.run/mcp) uses this community-mai
 
 | Metric | Count |
 |--------|-------|
-| Servers | 250 |
-| Tools declared by servers | 624 |
+| Servers | 251 |
+| Tools declared by servers | 626 |
 | Categories | 11 |
 | Transport types | 3 (stdio, sse, http-streaming) |
 
-Counts verified on December 30, 2026. [Live statistics](https://api.openmodels.run/api/v1/mcp/stats) · [Browse the catalog](https://openmodels.run/mcp)
+Counts verified on December 31, 2026. [Live statistics](https://api.openmodels.run/api/v1/mcp/stats) · [Browse the catalog](https://openmodels.run/mcp)
 
 ## What is this?
 
@@ -57,6 +57,7 @@ mcp/
 │   ├── linear.yaml
 │   ├── maeve-social.yaml
 │   ├── memory.yaml
+│   ├── mint-free-3d-models.yaml
 │   ├── mongodb.yaml
 │   ├── neon.yaml
 │   ├── notion.yaml
@@ -109,6 +110,8 @@ Or explore the YAML files directly in the [`servers/`](servers/) directory.
 ### Install a server
 
 Open a server's page and choose your client to see the connection instructions. For example, [Docsy](https://openmodels.run/mcp/docsy) and [Improvado](https://openmodels.run/mcp/improvado-mcp) use Streamable HTTP and OAuth. For Improvado, use your workspace's sign-in domain and keep the endpoint path.
+
+Try [Mint Free 3D Models](https://openmodels.run/mcp/mint-free-3d-models) over Streamable HTTP without an account or API key. Search for `pine tree` with `search_free_3d_models`, then pass a result’s `slug` to `show_free_3d_model` to open it in the 3D viewer. Mint receives the search terms and model name. [Privacy Policy](https://docs.mint.gg/privacy#mint-in-ai-assistants)
 
 [Altworthy](https://openmodels.run/mcp/altworthy) offers 10 public lookups over Streamable HTTP. You can compare apps and check who owns them without an account or API key. Three more tools require OAuth to submit a product, check its status, or suggest a correction.
 
@@ -205,6 +208,7 @@ See the [`servers/`](servers/) directory for the complete registry.
 | [Linear](servers/linear.yaml) | Productivity | Linear | stdio |
 | [Maeve Social MCP](servers/maeve-social.yaml) | Productivity | Maeve Social | http-streaming |
 | [Memory](servers/memory.yaml) | AI | Anthropic | stdio |
+| [Mint Free 3D Models](servers/mint-free-3d-models.yaml) | Development | Mint | http-streaming |
 | [MongoDB](servers/mongodb.yaml) | Database | MongoDB | stdio, http-streaming |
 | [Neon](servers/neon.yaml) | Database | Neon | stdio |
 | [Notion](servers/notion.yaml) | Productivity | Notion | stdio |
