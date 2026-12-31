@@ -1,0 +1,69 @@
+id: mint-free-3d-models
+name: Mint Free 3D Models
+description: >-
+  Hosted read-only MCP server that finds free CC0 3D models (GLB) by name. It covers more than 700 models
+  that people made or scanned, by Poly Haven, Kenney, Quaternius and the Smithsonian Institution. Each result
+  gives the maker, style, size in meters, triangle count, license, a preview picture and a direct download
+  link. No account or key is needed. The search words and model names are sent to Mint. Mint operates the
+  proprietary hosted server; the repository holds the public setup files and a skill. Mint's AI 3D model
+  generator is a separate server with paid Credits and is not part of this entry.
+author:
+  name: Mint
+  github: mintdotgg
+repository: https://github.com/mintdotgg/threejs-game-kit
+install:
+  url: https://mcp.mint.gg/mcp/library
+transport:
+  - http-streaming
+category: Development
+tags:
+  - 3d
+  - 3d-models
+  - glb
+  - cc0
+  - threejs
+  - game-development
+  - remote-mcp
+tools:
+  - name: search_free_3d_models
+    description: "Search more than 700 free CC0 3D models that people made or scanned, none of them AI-generated, by one or two plain words for one object, such as pine tree or street lamp. Returns the closest models with who made them, style, triangle count, size, license, preview picture, page and a direct link to the GLB file. Needs no account."
+    input_schema:
+      type: "object"
+      properties:
+        query:
+          type: "string"
+          minLength: 1
+          maxLength: 80
+          description: "One or two plain words for the object, such as pine tree."
+        style:
+          description: "Only models of this style."
+          type: "string"
+          enum:
+            - "realistic"
+            - "low-poly"
+        max_triangles:
+          description: "Only models with at most this many triangles."
+          type: "integer"
+          exclusiveMinimum: 0
+          maximum: 999999999
+        limit:
+          description: "How many models to return. 6 when left out."
+          type: "integer"
+          minimum: 1
+          maximum: 12
+      required:
+        - "query"
+  - name: show_free_3d_model
+    description: "Open one model of the free library in an interactive 3D viewer in the conversation, and return its size, origin, source page and file link. Takes a slug that search_free_3d_models returns. Needs no account."
+    input_schema:
+      type: "object"
+      properties:
+        slug:
+          type: "string"
+          minLength: 1
+          maxLength: 240
+          description: "The model's slug from search_free_3d_models, such as fantasy-treasure-chest."
+      required:
+        - "slug"
+created_at: "2026-12-31T00:00:00.000Z"
+updated_at: "2026-12-31T00:00:00.000Z"
