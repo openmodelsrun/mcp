@@ -1,0 +1,573 @@
+id: mpdata
+name: 'MPData: Ozon and Wildberries'
+description: 'Connect Claude or another AI agent to the MPData MCP server to get prices, stock, and reviews from
+  the Russian marketplaces Ozon and Wildberries. Hosted, read-only. Sign in from the browser with OAuth or send
+  an API key in the Authorization header. Documentation: https://mpdata.dev/en/docs/start/mcp/?utm_source=openmodels&utm_medium=referral&utm_campaign=mcp'
+author:
+  name: MPData
+  github: mpdata-dev
+repository: https://github.com/mpdata-dev/ozon-prices-mcp
+transport:
+- http-streaming
+category: Research
+tags:
+- ozon
+- wildberries
+- marketplace
+- e-commerce
+- prices
+- reviews
+- competitor-analysis
+- russia
+created_at: '2027-01-01T00:03:24.000Z'
+updated_at: '2027-01-01T00:03:24.000Z'
+version: 1.0.4
+install:
+  url: https://api.mpdata.dev/mcp
+tools:
+- name: search_products
+  description: 'Search products by words, or list a category, a brand or a seller. Returns one page in the marketplace''s
+    order, about 8 rows on Ozon and 20 on Wildberries: enough to see what there is. Ask for more with `limit` only
+    when the question needs them: on Ozon about every 8 rows cost 1 credit. The cheapest of one page is not the
+    cheapest of all: for that pass `sort` `price_asc`. With `price_min` or `price_max` see `price_strict`. On Wildberries
+    `include` `variants` adds the sizes of each product with their prices. At most 10 rows with `include` `variants`
+    or `image_urls`. Several different searches: pass `queries`; what each finds is in `searches`, one page of its
+    own, 40 rows in all. More of one of them: its words in `query` and its `cursor`.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      query:
+        description: Words, in Russian; not together with `category_id`.
+        maxLength: 200
+        minLength: 1
+        type: string
+      category_id:
+        description: 'From browse_categories; not together with `query`. `invalid` for a section of Wildberries
+          without a list of its own: take one of its `children`.'
+        pattern: ^[1-9][0-9]{0,18}$
+        type: string
+      brand_ids:
+        description: Up to 20, from get_filters or find_brands_or_sellers.
+        items:
+          pattern: ^(0|[1-9][0-9]{0,18})$
+          type: string
+        maxItems: 20
+        type: array
+      seller_ids:
+        description: Up to 20.
+        items:
+          pattern: ^(0|[1-9][0-9]{0,18})$
+          type: string
+        maxItems: 20
+        type: array
+      attribute_ids:
+        description: Up to 20 values of filters, from get_filters.
+        items:
+          pattern: ^[A-Za-z0-9_]{1,40}:[A-Za-z0-9_.-]{1,60}$
+          type: string
+        maxItems: 20
+        type: array
+      price_min:
+        description: Whole rubles; which price is compared, `price_basis` says. Some products that fit may be missing;
+          products outside the range come too, see `price_strict`.
+        maximum: 2147483647
+        minimum: 0
+        type: integer
+      price_max:
+        description: Whole rubles.
+        maximum: 2147483647
+        minimum: 0
+        type: integer
+      sort:
+        description: 'Order of the whole list, not of one page. By price: `special_price` on Ozon, `price` where
+          there is none; `price` on Wildberries.'
+        type: string
+        enum:
+        - popular
+        - price_asc
+        - price_desc
+        - newest
+        - rating_desc
+      price_strict:
+        default: false
+        description: 'false: as the marketplace gives them, products outside the price range too. true: only products
+          inside, 1 credit for each page read, up to 20 a call for each search, a few more with `limit`.'
+        type: boolean
+      limit:
+        description: How many rows are needed, at most 40; without it, one page.
+        maximum: 40
+        minimum: 1
+        type: integer
+      cursor:
+        description: '`next_cursor` of the previous answer, with the same other parameters.'
+        maxLength: 8192
+        minLength: 1
+        type: string
+      include:
+        description: 'Fields to add to the answer. Only Ozon: price_below_last_month. Only Wildberries: variants,
+          fulfillment, match_id.'
+        items:
+          enum:
+          - variants
+          - image_urls
+          - video_urls
+          - labels
+          - fulfillment
+          - match_id
+          - price_below_last_month
+          type: string
+        type: array
+      queries:
+        description: 1-5 different searches at once, instead of `query`; the other parameters apply to each.
+        items:
+          maxLength: 200
+          minLength: 1
+          type: string
+        maxItems: 5
+        minItems: 1
+        type: array
+    required:
+    - marketplace
+    additionalProperties: false
+- name: get_products
+  description: 'The whole card of a product by id: price for everyone and with a condition, stock, delivery, seller,
+    rating, brand, category, characteristics, return policy, and a short list of the variants; `include` adds the
+    description, all photos and more. It costs 2 credits a product on Ozon, so for `price`, `special_price` or stock
+    alone use get_prices. For prices of the variants use get_variants. `offered_instead`: this id cannot be bought,
+    Ozon offers this from another seller, maybe a different product.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      product_ids:
+        description: 1-5 product ids, from an answer or a link.
+        items:
+          type: string
+        maxItems: 5
+        minItems: 1
+        type: array
+      include:
+        description: 'Fields to add to the answer. Only Ozon: description_image_urls, question_count, price_below_last_month,
+          brand_verified. Only Wildberries: size_table, warehouses, fulfillment, vendor_code, package_weight_kg,
+          created_at, match_id.'
+        items:
+          enum:
+          - description
+          - description_image_urls
+          - image_urls
+          - video_urls
+          - size_table
+          - labels
+          - promotions
+          - warehouses
+          - fulfillment
+          - vendor_code
+          - package_weight_kg
+          - created_at
+          - match_id
+          - question_count
+          - price_below_last_month
+          - documents_checked
+          - brand_verified
+          type: string
+        type: array
+    required:
+    - marketplace
+    - product_ids
+    additionalProperties: false
+- name: get_variants
+  description: 'Every variant of a product (color, size, memory, weight, taste, any axis) with its own id, price
+    and stock. Use it for one color or size and for the cheapest variant: get_products has only a short list. `variants`
+    lists the things to buy, the product itself among them: count, add up and compare only these rows. `options`
+    are the parts of `label`: look by `value`; the storefront''s words are in `shown_as`, the seller''s in `seller_value`.
+    Rows with equal labels are different things: compare id, title, condition. `variant_id` is one thing in the
+    basket, `id` is what the tools take. Those without `price` on Ozon: get_prices with their ids. A row repeated
+    on a later page replaces it. At most 10 rows with `image_urls`. It costs 3 credits a call on Ozon.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      product_id:
+        description: Product id from an answer or a link.
+        pattern: ^[1-9][0-9]{0,18}$
+        type: string
+      limit:
+        default: 40
+        description: How many rows are needed, at most 80, 40 by default.
+        maximum: 80
+        minimum: 1
+        type: integer
+      cursor:
+        description: '`next_cursor` of the previous answer, with the same other parameters.'
+        maxLength: 8192
+        minLength: 1
+        type: string
+      include:
+        description: Fields to add to the answer.
+        items:
+          type: string
+          enum:
+          - image_urls
+        type: array
+    required:
+    - marketplace
+    - product_id
+    additionalProperties: false
+- name: get_prices
+  description: 'Price and stock of products by id, to compare or check several at once: `price` for everyone, which
+    lists and variants of Ozon mostly lack, and `special_price` with `special_price_for`. On Wildberries with `delivery`.
+    `variants` has the price of each size sold under that id. `include` `seller` adds who sells it. `image_urls`
+    is only the main photo here. It costs 1 credit a product; one of Ozon with `special_price` whose `price` is
+    `failed` is free.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      product_ids:
+        description: 1-12 product ids.
+        items:
+          type: string
+        maxItems: 12
+        minItems: 1
+        type: array
+      include:
+        description: 'Fields to add to the answer. Only Ozon: price_below_last_month. Only Wildberries: fulfillment,
+          match_id.'
+        items:
+          enum:
+          - image_urls
+          - labels
+          - promotions
+          - fulfillment
+          - match_id
+          - price_below_last_month
+          - seller
+          type: string
+        type: array
+    required:
+    - marketplace
+    - product_ids
+    additionalProperties: false
+- name: get_other_sellers
+  description: 'Who else sells this product on the same marketplace, and for how much; `total` counts them. Wildberries
+    matches products itself and can be wrong: compare the titles. `image_urls` is only the main photo here, and
+    only on Wildberries.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      product_id:
+        description: Product id from an answer or a link.
+        pattern: ^[1-9][0-9]{0,18}$
+        type: string
+      limit:
+        description: How many rows are needed, at most 40; without it, one page.
+        maximum: 40
+        minimum: 1
+        type: integer
+      cursor:
+        description: '`next_cursor` of the previous answer, with the same other parameters.'
+        maxLength: 8192
+        minLength: 1
+        type: string
+      include:
+        description: Fields to add to the answer.
+        items:
+          enum:
+          - image_urls
+          - labels
+          type: string
+        type: array
+    required:
+    - marketplace
+    - product_id
+    additionalProperties: false
+- name: get_reviews
+  description: 'What buyers wrote. Many reviews are stars alone: for complaints pass `max_rating` and `with_text`.
+    Reviews of all variants come together unless `variant_only`, `family_review_count` counts them: `product_id`
+    and `label` say which variant was bought. `summary` counts all reviews; of `matching_count` that fit `max_rating`
+    only `readable_count` can be read. On Ozon it costs 1 credit for each 20 reviews or fewer, 3 with `seller_reply`
+    or `comments`.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      product_id:
+        description: Product id from an answer or a link.
+        pattern: ^[1-9][0-9]{0,18}$
+        type: string
+      sort:
+        description: Order; `newest` only on Wildberries.
+        type: string
+        enum:
+        - rating_asc
+        - rating_desc
+        - newest
+      max_rating:
+        description: Only reviews with this many stars or fewer.
+        maximum: 5
+        minimum: 1
+        type: integer
+      with_text:
+        default: false
+        description: Only reviews with words, not stars alone. On Ozon those left out are charged too, even if nothing
+          is left.
+        type: boolean
+      variant_only:
+        default: false
+        description: Only reviews of this `product_id`, not of other variants. On Ozon usually up to 99 for each
+          variant in one `sort`.
+        type: boolean
+      limit:
+        default: 15
+        description: How many rows are needed, at most 30, 15 by default.
+        maximum: 30
+        minimum: 1
+        type: integer
+      cursor:
+        description: '`next_cursor` of the previous answer, with the same other parameters.'
+        maxLength: 8192
+        minLength: 1
+        type: string
+      include:
+        description: 'Fields to add to the answer. Only Ozon: comments.'
+        items:
+          enum:
+          - image_urls
+          - video_urls
+          - seller_reply
+          - comments
+          type: string
+        type: array
+    required:
+    - marketplace
+    - product_id
+    additionalProperties: false
+- name: get_questions
+  description: Questions of buyers and the answers. `total` counts them on Wildberries; on Ozon get_products with
+    `include` `question_count` does.
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      product_id:
+        description: Product id from an answer or a link.
+        pattern: ^[1-9][0-9]{0,18}$
+        type: string
+      limit:
+        default: 15
+        description: How many rows are needed, at most 20, 15 by default.
+        maximum: 20
+        minimum: 1
+        type: integer
+      cursor:
+        description: '`next_cursor` of the previous answer, with the same other parameters.'
+        maxLength: 8192
+        minLength: 1
+        type: string
+    required:
+    - marketplace
+    - product_id
+    additionalProperties: false
+- name: get_documents
+  description: 'Certificates and goods codes shown for products. Empty `documents`: none are shown, not that none
+    exist; with `documents_complete` false some could not be read.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      product_ids:
+        description: 1-20 product ids, from an answer or a link.
+        items:
+          type: string
+        maxItems: 20
+        minItems: 1
+        type: array
+    required:
+    - marketplace
+    - product_ids
+    additionalProperties: false
+- name: get_sellers
+  description: 'Sellers by id: rating, orders or items sold, legal name, OGRN, address. The seller''s id of a product:
+    get_prices with `include` `seller`.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      seller_ids:
+        description: 1-20 seller ids, from an answer.
+        items:
+          type: string
+        maxItems: 20
+        minItems: 1
+        type: array
+    required:
+    - marketplace
+    - seller_ids
+    additionalProperties: false
+- name: get_filters
+  description: 'What a search can be narrowed by, with the ids search_products takes. `chosen` repeats what you
+    passed. `brands` and `sellers` are only the frequent ones: find others with find_brands_or_sellers.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      query:
+        description: Words, in Russian; not together with `category_id`.
+        maxLength: 200
+        minLength: 1
+        type: string
+      category_id:
+        description: 'From browse_categories; not together with `query`. `invalid` for a section of Wildberries
+          without a list of its own: take one of its `children`.'
+        pattern: ^[1-9][0-9]{0,18}$
+        type: string
+      brand_ids:
+        description: Up to 20, from get_filters or find_brands_or_sellers.
+        items:
+          pattern: ^(0|[1-9][0-9]{0,18})$
+          type: string
+        maxItems: 20
+        type: array
+      seller_ids:
+        description: Up to 20.
+        items:
+          pattern: ^(0|[1-9][0-9]{0,18})$
+          type: string
+        maxItems: 20
+        type: array
+      attribute_ids:
+        description: Up to 20 values of filters, from get_filters.
+        items:
+          pattern: ^[A-Za-z0-9_]{1,40}:[A-Za-z0-9_.-]{1,60}$
+          type: string
+        maxItems: 20
+        type: array
+      price_min:
+        description: 'Whole rubles; which price is compared, `price_basis` says. Some products that fit may be missing:
+          the marketplace''s search can have another price than the answer.'
+        maximum: 2147483647
+        minimum: 0
+        type: integer
+      price_max:
+        description: Whole rubles.
+        maximum: 2147483647
+        minimum: 0
+        type: integer
+    required:
+    - marketplace
+    additionalProperties: false
+- name: find_brands_or_sellers
+  description: 'Brands or sellers of a search or a category with their ids: find one by name, or list who sells
+    a brand with `kind` `sellers` and `brand_ids`. Never guess an id. At most 500 names; of a longer list `name_contains`
+    finds the others. Ozon itself names at most 500 sellers: spelling out letters finds no more.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      kind:
+        description: What to find.
+        enum:
+        - brands
+        - sellers
+        type: string
+      query:
+        description: Words of the search they sell in; or `category_id`, not both.
+        maxLength: 200
+        minLength: 1
+        type: string
+      category_id:
+        description: 'From browse_categories; not together with `query`. `invalid` for a section of Wildberries
+          without a list of its own: take one of its `children`.'
+        pattern: ^[1-9][0-9]{0,18}$
+        type: string
+      brand_ids:
+        description: Only sellers of these brands, up to 20.
+        items:
+          pattern: ^(0|[1-9][0-9]{0,18})$
+          type: string
+        maxItems: 20
+        type: array
+      name_contains:
+        description: Part of the name.
+        maxLength: 100
+        minLength: 1
+        type: string
+    required:
+    - marketplace
+    - kind
+    additionalProperties: false
+- name: browse_categories
+  description: 'One level of the category tree: the category, `path` to it, `children`.'
+  input_schema:
+    type: object
+    properties:
+      marketplace:
+        description: Where to look, or where the id is from.
+        enum:
+        - ozon
+        - wb
+        type: string
+      category_id:
+        description: Without it, the top level.
+        pattern: ^[1-9][0-9]{0,18}$
+        type: string
+    required:
+    - marketplace
+    additionalProperties: false
