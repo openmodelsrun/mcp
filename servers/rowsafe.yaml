@@ -1,0 +1,1104 @@
+id: rowsafe
+name: RowSafe MCP Server
+description: >
+  MCP server included in the Rowsafe CLI (rowsafe mcp, stdio) for databases
+  protected by Rowsafe: PostgreSQL first, with other engines where supported.
+  It reads fleet and database health, backups, restore-test results, alerts,
+  metrics, logs and settings, previews migrations on a copy restored from
+  backups, and makes masked test copies. Tested with CLI 0.10.32.
+
+
+  Default mode (plain rowsafe mcp, the configuration below): 47 tools and 2
+  prompts, listed here. No tool in this mode changes a production database,
+  but the mode is not strictly read-only: create_safe_copy, extend_safe_copy
+  and delete_safe_copy create, keep longer and delete masked test copies on
+  the database server (delete_safe_copy is destructive for the copy only);
+  preview_migration restores a temporary copy on the database server; and
+  find_moment starts a search task over the backed-up change log. These calls
+  run with the rights of the saved login or API key: a read-only API key gets
+  the read tools and find_moment, while previews and safe copies need a
+  read-write key. AI assistants only get masked copies. Actions are recorded
+  in the organization's audit log.
+
+
+  Opt-in capabilities, not part of this configuration:
+  --allow-restore-points adds only create_restore_point (a named restore
+  point). --allow-writes adds tools that queue tasks (backups, restore tests,
+  restore points), change schedules and make production changes with the
+  signed-in person's rights; enable it only deliberately. The
+  fix_what_pulse_found prompt can only apply fixes in that mode.
+
+
+  Install the CLI (https://rowsafe.sh/docs/reference/cli) and run rowsafe
+  login, or set ROWSAFE_URL and ROWSAFE_API_KEY. Setup and tool reference:
+  https://rowsafe.sh/docs/reference/mcp. The agent, CLI and MCP server are
+  Apache-2.0; the hosted Rowsafe service is separate.
+author:
+  name: RowSafe
+  github: rowsafe
+repository: https://github.com/rowsafe/rowsafe
+transport:
+  - stdio
+category: Database
+tags:
+  - postgresql
+  - database
+  - backups
+  - restore-points
+  - monitoring
+  - go
+created_at: "2026-10-15T00:00:00.000Z"
+updated_at: "2026-12-19T00:00:00.000Z"
+install:
+  command: rowsafe
+  args:
+    - mcp
+env_vars:
+  - name: ROWSAFE_URL
+    description: RowSafe service URL, as an alternative to the saved login configuration. Omit when using rowsafe login.
+    required: false
+  - name: ROWSAFE_API_KEY
+    description: RowSafe API key, as an alternative to the saved login configuration. Omit when using rowsafe login.
+    required: false
+license: Apache-2.0
+version: "0.10.32"
+tools:
+  - name: audit_log
+    description: 'The organization''s audit log, newest first: who (a person in the dashboard, an API
+      key, an app or Rowsafe itself) did what to which database or setting, and when. Filters: target
+      (a database name...), action prefix, actor and since_hours. Use it for "who changed this?" or "what
+      happened last night?". Read-only.'
+    input_schema:
+      type: object
+      properties:
+        target:
+          type: string
+          description: 'only events about this: a database name, host, key... (part of the target)'
+        action:
+          type: string
+          description: only actions starting with this, e.g. database. or alert.
+        actor:
+          type: string
+          description: only events by this person, key or app (part of the actor)
+        since_hours:
+          type: integer
+          description: only the last N hours
+          minimum: 0
+        limit:
+          type: integer
+          description: how many events, newest first (default 30)
+          minimum: 1
+          maximum: 200
+      additionalProperties: false
+  - name: backup_storage
+    description: Shows how much space a database's backups take in each storage bucket, the estimated
+      monthly cost, how it grew in 30 days, and whether a second copy (a second bucket at another provider)
+      exists and is up to date. Read-only.
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: cloud_catalog
+    description: 'Shows what a new Rowsafe Cloud server can be: each cloud with its regions and sizes
+      (CPUs, memory, disk), the price of an hour and the most a month costs (or the monthly price), the
+      traffic included, where a size is sold out right now, whether servers there can have a standby,
+      whether the organization''s pay as you go is active, how many servers it may have, and the databases
+      a new server can get (PostgreSQL, MySQL, MariaDB, Valkey, ClickHouse, Qdrant, Meilisearch or OpenSearch,
+      where offered) with their versions and ports. Use it before create_cloud_server or clone_to_new_server
+      (request_change) to pick the database, the region and the cheapest size that fits. Read-only.'
+    input_schema:
+      type: object
+      additionalProperties: false
+  - name: create_safe_copy
+    description: 'Makes a safe copy: a masked copy of the database (emails, names, phones, addresses,
+      secrets... replaced with realistic fakes on the database server, before it opens) that accepts connections
+      with a connection string, for testing queries and migrations against real-shaped data. It runs on
+      the database server and never changes production; it is deleted by itself after 24 hours (hours
+      sets up to 168). It accepts connections once its status is ready (restoring takes minutes for large
+      databases). With a local rowsafe mcp the result has the connection string with a password made on
+      this machine, shown once; Rowsafe never sees it. On the remote endpoint the copy starts without
+      a password and a person sets one in the dashboard (password_url). For SQLite the copy is a new file
+      on the database server instead (no connection string, port or password; only the Rowsafe agent''s
+      user and root can read it), and schema_only makes one with the structure only, no rows.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: Rowsafe database name or ID
+        allow_from:
+          type:
+            - 'null'
+            - array
+          items:
+            type: string
+          description: 'IP addresses or CIDR ranges that may connect (e.g. the machine the client runs
+            on); default: the caller''s address as Rowsafe sees it'
+        listen:
+          type: string
+          description: 'where the copy listens on the database server: private (default), public, or one
+            of its IPs'
+        hours:
+          type: integer
+          description: how long to keep it (default 24, at most 168)
+          minimum: 0
+          maximum: 168
+        db:
+          type: string
+          description: 'database for the connection string (default: the main one)'
+        structure:
+          type: boolean
+          description: 'a structure-only copy instead of a masked one: for SQLite the tables, indexes,
+            views and triggers without any row; for Redis and Valkey every key with its type and time
+            to live, every value a placeholder'
+      required:
+        - database
+      additionalProperties: false
+  - name: database_health
+    description: 'Health score (0-100) of a database, with findings in plain language, worst first: each
+      has a title, an explanation and what to do. Many findings list fixes Rowsafe can apply itself (clean
+      up tables, rebuild or remove an index, end a stuck session, remove an inactive replication slot,
+      back up now, ...); a person applies them with Apply fix in the Rowsafe dashboard (Pulse, Health),
+      after a confirmation when they are disruptive, or you apply one once they agree (apply_fix, with
+      the finding_id and fix_id). Read-only: this tool applies nothing.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID; when omitted, every database's score
+      additionalProperties: false
+  - name: database_insights
+    description: 'Table and index insights of a database, collected every 30 minutes: largest tables and
+      indexes, estimated table and index bloat (estimates from planner statistics), unused indexes (never
+      scanned since statistics were reset; primary keys and unique indexes excluded), duplicate and redundant
+      indexes, large tables read by sequential scans (may be missing an index), dead rows with last vacuum
+      and analyze times, and tables with the oldest transaction IDs. Read-only. Unused and duplicate indexes
+      and bloat that Rowsafe can deal with also appear as Pulse findings with an Apply fix button in the
+      dashboard (Pulse, Health).'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        limit:
+          type: integer
+          description: entries per list in the text summary
+          default: 10
+          minimum: 1
+          maximum: 20
+      required:
+        - database
+      additionalProperties: false
+  - name: database_metrics
+    description: 'Monitoring numbers over time for a database (connections, transactions per second, cache
+      hits, the longest query, blocked sessions, replication lag, size, disk) and its server (CPU, memory,
+      load, disk): each metric summed up as min, average, max and the latest value over the range (default
+      the last 6 hours); points adds the data points. With host instead of database, only the server''s
+      metrics. Use it to see whether something is unusual and since when. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID (its server's CPU, memory and disk come along)
+        host:
+          type: string
+          description: 'a server (hostname or ID from list_hosts) instead of a database: only server metrics'
+        metrics:
+          type:
+            - 'null'
+            - array
+          items:
+            type: string
+          description: 'metric names (connections_total, cpu_pct, ...) or shorthands: cpu, memory, load,
+            swap, disk, connections, tps, rows, cache, locks, lag, size, slow. Default: a useful set.
+            An unknown name gets the list of valid ones'
+        since_hours:
+          type: number
+          description: time range ending now, in hours (default 6, at most 720)
+          default: 6
+          minimum: 0.1
+          maximum: 720
+        points:
+          type: boolean
+          description: 'also return the data points (at most 120 per metric); the default is a summary
+            per metric: min, average, max and the latest value'
+      additionalProperties: false
+  - name: database_settings
+    description: 'The database server''s settings that matter (memory, connections, change log and checkpoints,
+      maintenance, planner, timeouts, logging, query statistics), each with a plain explanation, its value
+      and default, where it is set and whether changing it needs a restart; the server''s memory, CPUs
+      and disk type; settings waiting for a restart; Rowsafe''s recommendations for the server (for PostgreSQL
+      PGTune-style: shared_buffers about 25% of memory, work_mem from memory and connections, SSD costs,
+      ...) with the reason for each; and the latest changes made through Rowsafe. When an engine''s settings
+      aren''t available yet, it says so. Read-only. The settings continuous backup needs (PostgreSQL''s
+      archive_mode, archive_command, archive_timeout; MySQL''s binary log) are managed by Rowsafe.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        workload:
+          type: string
+          description: 'what the database serves, for the recommendations: web, analytics or mixed (default:
+            the one saved for the database)'
+          enum:
+            - web
+            - analytics
+            - mixed
+      required:
+        - database
+      additionalProperties: false
+  - name: delete_safe_copy
+    description: Deletes a safe copy (frees disk on the database server). Production is not affected.
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: Rowsafe database name or ID
+        id:
+          type: string
+          description: the safe copy ID
+      required:
+        - database
+        - id
+      additionalProperties: false
+  - name: describe_change
+    description: 'Describes the changes to production request_change makes: with action, its title, what
+      it does, its risk, the API call Rowsafe makes as the person who connected you, what would make Rowsafe
+      refuse it here, and the JSON schema of its params; without action, every action by group. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        action:
+          type: string
+          description: an action name; omit to list every action
+          enum:
+            - apply_fix
+            - change_settings
+            - revert_settings
+            - index_check_settings
+            - restart
+            - turn_on_backups
+            - restore_copy
+            - compare_copy
+            - extend_copy
+            - delete_copy
+            - bring_back_rows
+            - rewind_in_place
+            - undo_rewind
+            - finish_rewind
+            - update_database
+            - upgrade_database
+            - undo_upgrade
+            - finish_upgrade
+            - security_updates
+            - reboot_server
+            - auto_updates
+            - create_standby
+            - promote_standby
+            - rebuild_standby
+            - remove_standby
+            - unfence
+            - forget_fence
+            - failover_settings
+            - move_database
+            - move_schedule
+            - move_switch
+            - move_cancel
+            - move_switch_back
+            - move_finish
+            - fork_database
+            - restore_elsewhere
+            - retire_database
+            - pooling_on
+            - pooling_off
+            - security_settings
+            - security_action
+            - create_app_database
+            - manage_databases_users
+            - masking_rules
+            - delete_database
+            - restore_files
+            - undo_files_restore
+            - restore_server_files
+            - undo_server_files_restore
+            - create_cloud_server
+            - cloud_firewall
+            - resize_cloud_server
+            - clone_to_new_server
+            - delete_cloud_server
+            - alert_rule
+      additionalProperties: false
+  - name: disk_forecast
+    description: 'When the disk holding a database fills up, in plain words: free and total space, growth
+      per day and per week, the estimated date it is full, and how fast the databases themselves grow
+      (a robust trend over the last 14 days of hourly measurements). Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: extend_safe_copy
+    description: 'Keeps a safe copy longer: it is deleted the given number of hours from now (at most
+      168) instead of at its current time. Production is not affected.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: Rowsafe database name or ID
+        id:
+          type: string
+          description: the safe copy ID
+        hours:
+          type: integer
+          description: keep it this many hours from now (1-168)
+          minimum: 1
+          maximum: 168
+      required:
+        - database
+        - id
+        - hours
+      additionalProperties: false
+  - name: files_status
+    description: 'Shows the folders Rowsafe backs up with a database (uploads, media), or with server,
+      the ones backed up with a server itself (app files, configs, Docker volumes): each folder''s status,
+      last snapshot, size, and how far back files can be restored. With at, which snapshot of each folder
+      a restore to that time would use. Read-only: it restores nothing (a person restores files in the
+      dashboard or with `rowsafe files restore`).'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        server:
+          type: string
+          description: 'instead of database: a server''s hostname or ID (list_hosts), for the folders
+            backed up with the server itself'
+        at:
+          type:
+            - 'null'
+            - string
+          description: 'a point in time (RFC 3339): which snapshot of each folder a restore to it would
+            use'
+      additionalProperties: false
+  - name: find_moment
+    description: 'Finds when rows were deleted or changed, or a table emptied (TRUNCATE) or dropped: the
+      Rowsafe agent reads the database''s change log (PostgreSQL''s WAL; for other engines where supported,
+      their binary log, oplog, Redis''s replication stream or, for SQLite, the WAL pages replayed on a
+      private copy) in the user''s own storage, on their server, and lists the biggest changes per transaction
+      with the exact commit time, transaction ID, table, row count and the point in time just before it
+      (the moment to rewind to). It never changes the database and never reads row contents; each call
+      starts a search task on the user''s server (listed by list_searches). Redis and Valkey: pass key
+      names or patterns in tables; results count the keys each change touched under the pattern searched
+      (key names never leave the server). Default range: the last 24 hours.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: the database's name or ID
+        tables:
+          type:
+            - 'null'
+            - array
+          items:
+            type: string
+          description: 'only these tables: schema.table or just table (e.g. applications); Redis and Valkey:
+            key names or patterns (user:42, session:*)'
+        db:
+          type: string
+          description: 'only this database inside the server, when it has several (Redis and Valkey: a
+            logical database, db0, db1...)'
+        since_hours:
+          type: number
+          description: how many hours back to search (default 24, at most 168); ignored when from is set
+          minimum: 0
+          maximum: 168
+        from:
+          type:
+            - 'null'
+            - string
+          description: search from this time (RFC 3339)
+        to:
+          type:
+            - 'null'
+            - string
+          description: search up to this time (RFC 3339, default now)
+        kinds:
+          type:
+            - 'null'
+            - array
+          items:
+            type: string
+            enum:
+              - delete
+              - update
+              - truncate
+              - drop
+          description: 'only these kinds of change: delete, update, truncate, drop (default all)'
+        min_rows:
+          type: integer
+          description: leave out transactions that deleted or changed fewer rows
+        task_id:
+          type: string
+          description: 'the task_id of an earlier search: returns that search''s result instead of starting
+            a new one'
+        wait_seconds:
+          type:
+            - 'null'
+            - integer
+          description: how long to wait for the result (default 55); searches of long ranges can take
+            minutes, and the result then has status running and a task_id
+          minimum: 0
+          maximum: 60
+        list_searches:
+          type: boolean
+          description: list the recent searches of this database (and how far back a search can go) instead
+            of starting one
+      required:
+        - database
+      additionalProperties: false
+  - name: fleet_health
+    description: 'Checks the whole fleet at once and lists every problem, worst first, each with the exact
+      next action, the rowsafe CLI command, and the MCP tool that does it when there is one. Covers: offline
+      agents, stale or missing backups (none in 26h, no full in 8 days), failing continuous backup (WAL,
+      binary log or oplog), a database the agent can''t reach, failed or overdue restore tests, databases
+      not yet adopted or awaiting a restart, failed verification, recently failed or lost tasks, tasks
+      never picked up, rolled-back or failed agent updates, and plan limits. Read-only.'
+    input_schema:
+      type: object
+      additionalProperties: false
+  - name: get_agent_action
+    description: 'Shows a change an AI agent made (request_change, create_cloud_server, cloud_firewall,
+      apply_fix, create_app_database): done (with the tasks it queued: follow them with get_task) or failed
+      (with why). Read-only.'
+    input_schema:
+      type: object
+      properties:
+        id:
+          type: string
+          description: the change's ID (apr_...)
+      required:
+        - id
+      additionalProperties: false
+  - name: get_cloud_server
+    description: 'Shows one server Rowsafe created: status and progress step (or what went wrong), region,
+      size and price, how apps connect (host name like x7kq2mfa3pzd.cloud.rowsafe.sh, read-only host,
+      port, sslmode), the connection string to fill in (postgresql://, mysql:// or rediss://), who can
+      connect, its database once ready, and what to do next. With wait_seconds it waits while the server
+      is being set up. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        server:
+          type: string
+          description: 'the server''s name or ID (cs_...): list_cloud_servers shows them, the result of
+            create_cloud_server shows the ID of one it created'
+        wait_seconds:
+          type: integer
+          description: while it is being created, installed or resized, wait up to this many seconds for
+            it to be ready (0 returns at once); call again to keep waiting
+          minimum: 0
+          maximum: 60
+      required:
+        - server
+      additionalProperties: false
+  - name: get_database
+    description: 'Shows one database in depth: engine and version, status, host, socket and port, retention
+      and cron schedules (UTC), for PostgreSQL the settings relevant to archiving (wal_level, archive_mode,
+      pending restart), continuous backup stats (WAL, binary log or oplog), recent backups, recent restore
+      tests (drills), recent tasks, and its problems with next actions. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: get_logs
+    description: 'Reads a database server''s own log (for engines whose logs Rowsafe reads; otherwise
+      it says so): errors, slow queries (for PostgreSQL over log_min_duration_statement), lock waits,
+      deadlocks, failed logins, checkpoints and autovacuum, newest first, or grouped by message with counts.
+      Statements are normalized ($1, $2 for values) and quoted values in messages hidden on the database
+      server, unless the database sends full query text. Shows error spikes, the statement behind an error,
+      and who is failing to log in. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        kind:
+          type: string
+          description: 'errors, locks, maintenance, or one kind: error, slow_query, lock_wait, deadlock,
+            auth_failure, too_many_connections, checkpoint, autovacuum, temp_file, connection, statement,
+            server, other'
+        search:
+          type: string
+          description: case-insensitive text in the message, detail, statement, user or client address
+        grouped:
+          type: boolean
+          description: repeated messages of the last 24 hours with their counts, instead of lines
+        limit:
+          type: integer
+          description: number of lines or groups
+          minimum: 1
+          maximum: 200
+      required:
+        - database
+      additionalProperties: false
+  - name: get_org
+    description: 'Shows the Rowsafe organization this connection acts for: its plan, plan limits (max
+      hosts and databases), current usage, and how changes you make with request_change run: as whom (the
+      person who connected you), with what rights, and within what budget. Read-only.'
+    input_schema:
+      type: object
+      additionalProperties: false
+  - name: get_preview
+    description: 'The result of a migration preview, by preview ID: status, verdict (safe, careful, dangerous
+      or failed), summary, findings, the statements worth attention and suggestions. Without an id, a
+      database''s recent previews (from the dashboard, the CLI, the GitHub Action or assistants) with
+      their verdicts. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        id:
+          type: string
+          description: the preview ID (pv_...)
+        database:
+          type: string
+          description: 'without id: list this database''s recent previews'
+      additionalProperties: false
+  - name: get_private_connection
+    description: 'Shows a Rowsafe Cloud server''s private connection from the customer''s AWS network
+      (AWS PrivateLink): whether it''s offered and its price, whether it''s on, the endpoint service name
+      to paste in the AWS console, the region and zone IDs, the AWS accounts allowed to connect, the endpoints
+      connected and their state, and how apps connect (host, port, sslmode=require). Read-only: turning
+      it on or off, changing the accounts and creating endpoints are done by an owner or admin in the
+      dashboard.'
+    input_schema:
+      type: object
+      properties:
+        server:
+          type: string
+          description: the server's name (as list_hosts shows it) or its Rowsafe Cloud server ID (cs_...)
+      required:
+        - server
+      additionalProperties: false
+  - name: get_task
+    description: 'Shows one task: status, timing, error, its typed result (an adopt plan or what was applied,
+      a backup, a restore test report, a restart, or a verification), the end of its log, and the suggested
+      next step. done is false while the task is queued or running; backups and restore tests of large
+      databases can run for hours. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        task_id:
+          type: string
+          description: task ID (task_...)
+        log_tail_bytes:
+          type: integer
+          description: how much of the end of the task log to include; 0 for the default
+          minimum: 0
+          maximum: 16000
+      required:
+        - task_id
+      additionalProperties: false
+  - name: list_agent_actions
+    description: Lists the changes to production AI agents and API keys made in this organization, newest
+      first. Read-only.
+    input_schema:
+      type: object
+      properties:
+        status:
+          type: string
+          description: 'only changes in this state: approved (done) or failed (default: all)'
+          enum:
+            - approved
+            - failed
+        limit:
+          type: integer
+          description: at most this many, newest first (default 20)
+          minimum: 1
+          maximum: 100
+      additionalProperties: false
+  - name: list_alerts
+    description: 'Alerts Rowsafe raised for the organization''s databases and servers (disk filling, backups
+      failing, the database not answering, replication lag, ...): firing by default, or resolved or all,
+      newest first, each with what happened, the value against its threshold and the next step. With alert_id,
+      one alert. include_rules also returns the alert rules (thresholds, how long a condition must last,
+      severity) and where notifications go (channel names and kinds, never their addresses). Read-only.'
+    input_schema:
+      type: object
+      properties:
+        state:
+          type: string
+          description: 'firing (default: alerts happening now), resolved or all'
+          enum:
+            - firing
+            - resolved
+            - all
+        alert_id:
+          type: string
+          description: one alert by ID instead of the list
+        database:
+          type: string
+          description: only this database's alerts (name or ID)
+        limit:
+          type: integer
+          description: how many alerts, newest first (default 20)
+          minimum: 1
+          maximum: 100
+        include_rules:
+          type: boolean
+          description: also return the alert rules (what raises an alert, thresholds) and where notifications
+            go (channel names and kinds)
+      additionalProperties: false
+  - name: list_backups
+    description: 'Lists a database''s finished backups, newest first: label, type (full, diff or incr),
+      start and finish time, age, database size and bytes stored in the bucket. Only backups still in
+      the repository''s history are listed; retention expires older ones.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        limit:
+          type: integer
+          description: how many to return, newest first
+          default: 20
+          minimum: 1
+          maximum: 100
+      required:
+        - database
+      additionalProperties: false
+  - name: list_cloud_servers
+    description: 'Lists the servers Rowsafe created for the organization (Rowsafe Cloud, and servers in
+      its own cloud accounts): status and progress, region, size and price, the name apps connect to,
+      who can connect and the database once ready. Read-only.'
+    input_schema:
+      type: object
+      additionalProperties: false
+  - name: list_databases
+    description: 'Lists every database server Rowsafe protects or is adopting (PostgreSQL, MySQL, MariaDB,
+      MongoDB or ClickHouse), with a health summary for each: engine, status, version and size, the last
+      backup and last full backup (with age), the last restore test (Proof, drill) and whether it passed,
+      continuous backup (PostgreSQL''s WAL, MySQL''s binary log or MongoDB''s oplog: last copied, failure
+      counts, whether it is failing), and one-line problems. Read-only.'
+    input_schema:
+      type: object
+      additionalProperties: false
+  - name: list_databases_on_server
+    description: 'Lists the databases (datnames), users (roles) and installed extensions inside one database
+      server that Rowsafe protects, as its agent last read them: names, owners, sizes and settings, never
+      data or passwords. Read-only: it creates and removes nothing. To create a database for an existing
+      owner, remove a database or user, or turn an extension on or off, use request_change manage_databases_users
+      once the user agrees; anything that makes a password is done by the user in the dashboard (Databases
+      & users), and create_app_database makes a new database and login for the app you are building.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: list_drills
+    description: Lists a database's restore tests (Proof; task type drill), newest first. A restore test
+      restores the latest backup plus the change log copied since (WAL, binary log or oplog) into a scratch
+      server on the host and compares databases and table (or collection) counts with production. Shows
+      pass/fail, the backup used, the point in time recovered to, duration, and any failures or warnings.
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        limit:
+          type: integer
+          description: how many to return, newest first
+          default: 10
+          minimum: 1
+          maximum: 50
+      required:
+        - database
+      additionalProperties: false
+  - name: list_forks
+    description: A database's forks (independent new databases made from it as it was at a point in time,
+      on this or another server) with their progress, the window a new fork can start from, the database
+      it was forked from, and move-ins (copying a database in from a managed provider such as RDS, Supabase,
+      Atlas, Turso or Cloudflare D1) with their phase. With fork_id, one fork's progress. Read-only.
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: 'database name or ID: its forks and move-ins'
+        fork_id:
+          type: string
+          description: one fork's progress instead
+      additionalProperties: false
+  - name: list_hosts
+    description: 'Lists the database hosts enrolled in the organization with their agent: online (heartbeat
+      within 5 minutes) or not, agent version, platform, update channel, version pin, and the outcome
+      of the agent''s last self-update. Read-only.'
+    input_schema:
+      type: object
+      additionalProperties: false
+  - name: list_restore_points
+    description: List a database's named restore points, newest first, with their status (archived = confirmed
+      in the backup repository), position (LSN, binary log position or oplog time), and who created them.
+      The database can be restored to any archived restore point.
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: list_safe_copies
+    description: 'A database''s safe copies (masked copies to test against): status, where to connect,
+      and when each is deleted. Passwords are only shown when a copy is made. masking adds which columns
+      the copies mask and how (fake emails, names, phones, ...).'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: Rowsafe database name or ID
+        masking:
+          type: boolean
+          description: also show which columns safe copies mask and how (the masking rules)
+      required:
+        - database
+      additionalProperties: false
+  - name: list_tasks
+    description: Lists tasks (inspect, adopt, check, backup, drill (the restore test), restore_point,
+      restart, maintenance (a health fix a person applied), security_scan and security_fix (a security
+      check, and a security change a person made), and the rewind_* tasks a person started from Rewind),
+      newest first, for the whole organization or one database, optionally filtered by status and type.
+      Shows who queued them (scheduler or a person), status, timing and the first line of any error. Read-only.
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: only this database (name or ID); when omitted, the whole organization
+        status:
+          type: string
+          description: only tasks in this status
+          enum:
+            - queued
+            - running
+            - succeeded
+            - failed
+            - lost
+            - cancelled
+        type:
+          type: string
+          description: only tasks of this type
+          enum:
+            - inspect
+            - adopt
+            - check
+            - backup
+            - drill
+            - restore_point
+            - restart
+            - maintenance
+            - rewind_copy
+            - rewind_drop
+            - rewind_compare
+            - rewind_rows
+            - rewind_in_place
+            - rewind_undo
+            - rewind_cleanup
+            - security_scan
+            - security_fix
+        limit:
+          type: integer
+          description: how many to return, newest first
+          default: 20
+          minimum: 1
+          maximum: 100
+      additionalProperties: false
+  - name: live_activity
+    description: 'What a database is running right now, from the agent''s newest snapshot (about every
+      minute): the longest-running queries and open transactions first, with user, application, state
+      and what they wait for, and lock chains: which session blocks which (the root holds the lock everyone
+      waits for). Use it for "the app is hanging", "what is slow right now" or a migration stuck waiting
+      for a lock. Read-only: it ends nothing.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        limit:
+          type: integer
+          description: how many queries to list
+          default: 15
+          minimum: 1
+          maximum: 50
+      required:
+        - database
+      additionalProperties: false
+  - name: pooling_status
+    description: 'A database''s connection pooling (PgBouncer for PostgreSQL, ProxySQL for MySQL and MariaDB,
+      chproxy for ClickHouse): on or off, whether Rowsafe may run it on the server, its settings, the
+      connection strings straight and through the pooler (no passwords), and live pool numbers (clients
+      waiting, server connections). Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: preview_migration
+    description: 'Runs a migration on a fresh copy of the database, restored from its backups on its own
+      server, and reports what it would do to production: each statement''s time, locks (and what they
+      block), tables rewritten or dropped, indexes built, rows changed, with a verdict (safe, careful,
+      dangerous, or failed) and concrete suggestions. For PostgreSQL it also flags row-level security
+      regressions (catalog only): a new table your API can reach without row-level security, row-level
+      security turned off, policies dropped, policies that let every row through. For MySQL and MariaDB
+      a failed migration also shows the schema changes that would stay applied (their DDL isn''t transactional);
+      for ClickHouse, mutations still running or failing; for SQLite, how long the app''s writes wait
+      on the file''s single write lock, tables rebuilt and rows left without a parent. Works for every
+      engine whose features include migration previews (list_databases shows the engine). Production is
+      never touched.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: Rowsafe database name or ID
+        sql:
+          type: string
+          description: 'the migration: SQL for PostgreSQL, MySQL, MariaDB and ClickHouse (a migration
+            file, or what the framework generates: prisma migrate diff --script, rails db:migrate with
+            SQL schema dumps, django sqlmigrate, alembic upgrade --sql, drizzle-kit generate, flyway/liquibase
+            SQL); for MongoDB, plain mongosh calls with literal arguments (db.orders.updateMany({...},
+            {...}), db.users.createIndex({email: 1}), db.logs.drop()), no variables, loops or functions'
+        db:
+          type: string
+          description: the database inside the server the migration runs in, if the server has several
+        label:
+          type: string
+          description: a name for the preview, e.g. the migration file name
+        wait_seconds:
+          type:
+            - 'null'
+            - integer
+          description: 'how long to wait for the result (default and maximum: the server''s limit, about
+            45-120 s); if it isn''t done by then, the result has the preview ID and status queued or running'
+          minimum: 0
+          maximum: 120
+      required:
+        - database
+        - sql
+      additionalProperties: false
+  - name: query_trends
+    description: 'The statements (from pg_stat_statements) that took the most time in a time range, with
+      calls, total and mean time, rows, their share of all statement time, and a comparison with the range
+      before: regression is true when the mean time more than doubled. With query_id, one statement''s
+      time series. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        since_hours:
+          type: integer
+          description: 'time range ending now, in hours (default 24, at most 336: statement history is
+            kept 14 days)'
+          default: 24
+          minimum: 1
+          maximum: 336
+        sort:
+          type: string
+          description: 'order: total_time (where the database spends its time; default), calls, mean_time
+            (slowest per call) or rows'
+          enum:
+            - total_time
+            - calls
+            - mean_time
+            - rows
+        limit:
+          type: integer
+          description: number of statements
+          default: 10
+          minimum: 1
+          maximum: 50
+        query_id:
+          type: string
+          description: one statement's time series and comparison instead of the list (a query_id from
+            the list)
+      required:
+        - database
+      additionalProperties: false
+  - name: recommendations
+    description: 'Recommendations to make a database better, highest impact first, each with what to change,
+      why, and what it costs: schema (foreign keys without an index, integer ids running out of numbers
+      with the date they would, sequences behind their column that make inserts fail, invalid indexes
+      from failed builds, tables without a primary key, duplicate constraints, timestamp without time
+      zone, large time-series tables to partition), queries (N+1 patterns, queries reading far more than
+      they return, results without LIMIT, sorts spilling to disk), capacity (data no longer fitting in
+      memory, CPU saturation, connections near the limit, disk filling up, autovacuum settings for large
+      busy tables) and indexes (unused and duplicate ones, and new indexes Rowsafe tested on a copy of
+      the database: each with how much faster it made each query there, its size and its cost to writes).'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID; when omitted, every database's top recommendation
+        group:
+          type: string
+          description: 'only this group: schema, queries, capacity or indexes'
+          enum:
+            - schema
+            - queries
+            - capacity
+            - indexes
+        limit:
+          type: integer
+          description: number of recommendations in the text summary
+          default: 15
+          minimum: 1
+          maximum: 50
+      additionalProperties: false
+  - name: rewind_window
+    description: 'Shows how far back a database can be rewound: the recovery window (earliest and latest
+      restorable second), the newest Marks (restore points), a restored copy if one exists, and data kept
+      aside by a rewind of the whole database. Read-only: it restores nothing. Restoring a copy, bringing
+      rows back and rewinding a database are the user''s call (Rewind in the dashboard, `rowsafe rewind`,
+      or your request_change once they agree).'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: safety_check
+    description: 'Reports whether a database can be recovered right now, for example before a migration,
+      a schema change, DROP or TRUNCATE, a bulk DELETE or UPDATE, or restoring a dump over it. protected=true
+      means: active, continuous backup works (PostgreSQL''s WAL, MySQL''s binary log, MongoDB''s oplog;
+      ClickHouse has backups only), a backup finished in the last 26h and the latest restore test (Proof)
+      passed; otherwise reasons lists each condition that does not hold. Also returns the last backup
+      and full backup, when the change log was last copied, the start of the recovery window, the last
+      restore test, and open failed tasks. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: security_status
+    description: 'A database''s security grade (A to F) and score, from the agent''s reading of its network
+      settings, access rules, TLS, passwords and users every 15 minutes, plus checks of its port from
+      the internet: findings worst first in plain language (open to the internet, no TLS, weak password
+      storage, users without a password, ...), a checklist, and which findings Rowsafe can fix. Read-only;
+      never shows passwords or keys.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: standby_status
+    description: 'Shows a database''s standby server (a second server that stays in sync, is readable
+      for reports, and can take over): whether it is in sync, streaming or following through the bucket,
+      how far behind, fenced old primaries, whether automatic failover is on, and connection strings that
+      follow the primary. candidates also lists the servers that could hold a standby. Read-only: it changes
+      nothing on either server.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+        candidates:
+          type: boolean
+          description: also list the servers that could hold a standby, and why others can't
+      required:
+        - database
+      additionalProperties: false
+  - name: updates_status
+    description: 'A database''s versions and updates: the running version, a newer minor version to install,
+      newer major versions, the server''s pending security updates and whether it needs a reboot, automatic
+      minor updates, and the newest upgrade check and rehearsal (an upgrade tried on a copy) with whether
+      the rehearsal still allows the upgrade. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: uptime
+    description: 'How often a database answered over the last 24 hours, 7 days and 30 days (the agent
+      checks every minute), and the incidents when it didn''t: when, how long, and the error. Read-only.'
+    input_schema:
+      type: object
+      properties:
+        database:
+          type: string
+          description: database name or ID
+      required:
+        - database
+      additionalProperties: false
+  - name: weekly_pulse
+    description: '"Your weekly Pulse", the Monday summary of the organization''s databases for the last
+      7 days (backups, restore tests, health, alerts, what changed), as the email would say it, whether
+      or not it is turned on. Read-only: it sends nothing.'
+    input_schema:
+      type: object
+      additionalProperties: false
+prompts:
+  - name: fix_what_pulse_found
+    description: List a database's findings Rowsafe can fix, let the user pick, and apply the ones they
+      choose (needs request_change).
+    arguments:
+      - name: database
+        description: the database's name
+  - name: incident_triage
+    description: Check the whole fleet, read the evidence for each problem, and propose next steps without
+      changing anything.
+    arguments: []
