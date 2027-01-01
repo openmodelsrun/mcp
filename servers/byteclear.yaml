@@ -10,6 +10,12 @@ description: >-
   same computer. Use list_recent_events to inspect activity and get_flags to check
   for discrepancies. You can also edit the watchlist, check license status and export
   events as CSV.
+  For certification, developers submit signed evidence. ByteClear compares the
+  developer’s declared permissions, the agent’s signed reports and activity observed
+  in the operating system and browser. ByteClear assigns CERTIFIED when the observed
+  activity stays within the declared permissions and REVIEW when it exceeds them.
+  The result covers the observation period and can be revoked. Browse the public
+  directory of certified agents at https://byteclear.dev/certified.
   The MIT license covers the protocol, Python SDK and ledger client. The production
   reconciliation engine is closed source.
 author:
@@ -27,7 +33,7 @@ tags:
   - local-first
   - windows
 created_at: "2026-12-31T07:57:24.000Z"
-updated_at: "2026-12-31T07:57:24.000Z"
+updated_at: "2027-01-01T08:48:01.000Z"
 # Both the hosted server's initialize response and https://byteclear.dev/server.json report this version.
 version: "0.2.7"
 install:
