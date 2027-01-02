@@ -1,11 +1,9 @@
 id: mongodb
 name: MongoDB MCP Server
 description: >
-  Official MCP server for interacting with MongoDB databases and MongoDB Atlas. Enables
-  AI agents to query collections, run aggregations, manage indexes, inspect schemas,
-  and perform CRUD operations. Also supports Atlas cloud management including cluster
-  provisioning, database user management, performance advisor, and stream processing.
-  Supports read-only mode for safe exploration.
+  MongoDB’s MCP server lists databases and collections, inspects indexes and runs read-only queries and aggregations.
+  The local command enables --readOnly. The hosted service and Atlas credentials can provide a different set of
+  tools.
 author:
   name: MongoDB
   github: mongodb-js
@@ -22,120 +20,535 @@ tags:
   - aggregation
   - document-db
   - cloud
-created_at: "2025-01-10T00:00:00.000Z"
-updated_at: "2026-12-26T10:56:19.000Z"
-tools:
-  - name: find
-    description: Run a find query against a MongoDB collection with optional filter, projection, sort, and limit.
-    input_schema:
-      type: object
-      properties:
-        database:
-          type: string
-          description: Database name
-        collection:
-          type: string
-          description: Collection name
-        filter:
-          type: object
-          description: MongoDB query filter document
-        projection:
-          type: object
-          description: Fields to include or exclude
-        limit:
-          type: integer
-          description: Maximum number of documents to return
-        sort:
-          type: object
-          description: Sort specification
-      required:
-        - database
-        - collection
-  - name: aggregate
-    description: Run an aggregation pipeline against a MongoDB collection.
-    input_schema:
-      type: object
-      properties:
-        database:
-          type: string
-          description: Database name
-        collection:
-          type: string
-          description: Collection name
-        pipeline:
-          type: array
-          description: Array of aggregation pipeline stages
-      required:
-        - database
-        - collection
-        - pipeline
-  - name: list-databases
-    description: List all databases on the connected MongoDB instance.
-    input_schema:
-      type: object
-      properties: {}
-  - name: list-collections
-    description: List all collections in a given database.
-    input_schema:
-      type: object
-      properties:
-        database:
-          type: string
-          description: Database name
-      required:
-        - database
-  - name: collection-schema
-    description: Infer and describe the schema for a MongoDB collection by sampling documents.
-    input_schema:
-      type: object
-      properties:
-        database:
-          type: string
-          description: Database name
-        collection:
-          type: string
-          description: Collection name
-      required:
-        - database
-        - collection
-  - name: insert-many
-    description: Insert an array of documents into a MongoDB collection.
-    input_schema:
-      type: object
-      properties:
-        database:
-          type: string
-          description: Database name
-        collection:
-          type: string
-          description: Collection name
-        documents:
-          type: array
-          description: Array of documents to insert
-      required:
-        - database
-        - collection
-        - documents
+created_at: '2025-01-10T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  # Atlas Managed MCP only. The local --readOnly flag does not apply.
-  # https://www.mongodb.com/docs/mcp-server/overview/
-  url: https://mcp.mongodb.com
-  npm: "mongodb-mcp-server"
   command: npx
   args:
-    - "-y"
-    - "mongodb-mcp-server"
-    - "--readOnly"
+    - -y
+    - mongodb-mcp-server@3.6.0
+    - --readOnly
+  npm: mongodb-mcp-server
+  url: https://mcp.mongodb.com
 env_vars:
   - name: MDB_MCP_CONNECTION_STRING
-    description: MongoDB connection string (e.g., mongodb://localhost:27017 or Atlas URI)
-    required: false
-  - name: MDB_MCP_API_CLIENT_ID
-    description: Atlas API service account client ID (for Atlas management tools)
-    required: false
-  - name: MDB_MCP_API_CLIENT_SECRET
-    description: Atlas API service account client secret
-    required: false
+    description: MongoDB connection string for a database user with read access
+    required: true
 license: Apache-2.0
-version: "1.11.0"
+version: 3.6.0
 stars: 1000
+tools:
+  - name: aggregate-db
+    description: Run an aggregation against a MongoDB database.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        pipeline:
+          minItems: 1
+          type: array
+          items:
+            type: object
+            properties: {}
+            additionalProperties: true
+        responseBytesLimit: {default: 1048576, type: number}
+      required: [connectionId, database, pipeline]
+      additionalProperties: false
+  - name: aggregate
+    description: Run an aggregation against a MongoDB collection.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        collection: {type: string}
+        pipeline:
+          type: array
+          items:
+            anyOf:
+              - type: object
+                properties:
+                  $vectorSearch:
+                    anyOf:
+                      - type: object
+                        properties:
+                          exact: {default: false, type: boolean}
+                          index: {type: string}
+                          path: {type: string}
+                          numCandidates: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                          limit:
+                            default: 10
+                            type: integer
+                            exclusiveMinimum: 0
+                            maximum: 9007199254740991
+                          filter:
+                            type: object
+                            properties: {}
+                            additionalProperties: true
+                          queryVector:
+                            type: array
+                            items: {type: number}
+                        required: [index, path, queryVector]
+                      - type: object
+                        properties:
+                          exact: {default: false, type: boolean}
+                          index: {type: string}
+                          path: {type: string}
+                          numCandidates: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                          limit:
+                            default: 10
+                            type: integer
+                            exclusiveMinimum: 0
+                            maximum: 9007199254740991
+                          filter:
+                            type: object
+                            properties: {}
+                            additionalProperties: true
+                          query:
+                            type: object
+                            properties:
+                              text: {type: string}
+                            required: [text]
+                          model:
+                            type: string
+                            enum: [voyage-4, voyage-4-large, voyage-4-lite, voyage-code-3]
+                        required: [index, path, query]
+                required: [$vectorSearch]
+              - type: object
+                properties: {}
+                additionalProperties: true
+        responseBytesLimit: {default: 1048576, type: number}
+      required: [connectionId, database, collection, pipeline]
+      additionalProperties: false
+  - name: collection-indexes
+    description: Describe the indexes for a collection.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        collection: {type: string}
+      required: [connectionId, database, collection]
+      additionalProperties: false
+  - name: collection-schema
+    description: Describe the schema for a collection.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        collection: {type: string}
+        schemaSource:
+          default: auto
+          type: string
+          enum: [auto, validator, sample]
+        sampleSize: {default: 50, type: number}
+        responseBytesLimit: {default: 1048576, type: number}
+      required: [connectionId, database, collection]
+      additionalProperties: false
+  - name: collection-storage-size
+    description: Gets the size of the collection.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        collection: {type: string}
+      required: [connectionId, database, collection]
+      additionalProperties: false
+  - name: connect
+    description: Connect to a MongoDB instance and get back a connectionId to pass to the other MongoDB tools.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionString: {type: string}
+        connectionName: {type: string}
+      required: [connectionString]
+      additionalProperties: false
+  - name: count
+    description: Gets the number of documents in a MongoDB collection using db.collection.count() and query as an
+      optional filter parameter.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        collection: {type: string}
+        query:
+          type: object
+          properties: {}
+          additionalProperties: true
+      required: [connectionId, database, collection]
+      additionalProperties: false
+  - name: db-stats
+    description: Returns statistics that reflect the use state of a single database.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+      required: [connectionId, database]
+      additionalProperties: false
+  - name: disconnect
+    description: Close a MongoDB connection and revoke its connectionId.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+      required: [connectionId]
+      additionalProperties: false
+  - name: explain
+    description: Returns statistics describing the execution of the winning plan chosen by the query optimizer for
+      the evaluated method.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        collection: {type: string}
+        method:
+          minItems: 1
+          maxItems: 1
+          type: array
+          items:
+            oneOf:
+              - type: object
+                properties:
+                  name: {type: string, const: aggregate}
+                  arguments:
+                    type: object
+                    properties:
+                      pipeline:
+                        type: array
+                        items:
+                          anyOf:
+                            - type: object
+                              properties:
+                                $vectorSearch:
+                                  anyOf:
+                                    - type: object
+                                      properties:
+                                        exact: {default: false, type: boolean}
+                                        index: {type: string}
+                                        path: {type: string}
+                                        numCandidates: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                                        limit:
+                                          default: 10
+                                          type: integer
+                                          exclusiveMinimum: 0
+                                          maximum: 9007199254740991
+                                        filter:
+                                          type: object
+                                          properties: {}
+                                          additionalProperties: true
+                                        queryVector:
+                                          type: array
+                                          items: {type: number}
+                                      required: [index, path, queryVector]
+                                    - type: object
+                                      properties:
+                                        exact: {default: false, type: boolean}
+                                        index: {type: string}
+                                        path: {type: string}
+                                        numCandidates: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                                        limit:
+                                          default: 10
+                                          type: integer
+                                          exclusiveMinimum: 0
+                                          maximum: 9007199254740991
+                                        filter:
+                                          type: object
+                                          properties: {}
+                                          additionalProperties: true
+                                        query:
+                                          type: object
+                                          properties:
+                                            text: {type: string}
+                                          required: [text]
+                                        model:
+                                          type: string
+                                          enum: [voyage-4, voyage-4-large, voyage-4-lite, voyage-code-3]
+                                      required: [index, path, query]
+                              required: [$vectorSearch]
+                            - type: object
+                              properties: {}
+                              additionalProperties: true
+                    required: [pipeline]
+                required: [name, arguments]
+              - type: object
+                properties:
+                  name: {type: string, const: find}
+                  arguments:
+                    type: object
+                    properties:
+                      filter:
+                        type: object
+                        properties: {}
+                        additionalProperties: true
+                      projection:
+                        type: object
+                        properties: {}
+                        additionalProperties: true
+                      limit: {default: 10, type: number}
+                      sort:
+                        type: object
+                        propertyNames: {type: string}
+                        additionalProperties:
+                          anyOf:
+                            - {type: number, const: 1}
+                            - {type: number, const: -1}
+                            - {type: string, const: asc}
+                            - {type: string, const: desc}
+                            - {type: string, const: ascending}
+                            - {type: string, const: descending}
+                            - type: object
+                              properties:
+                                $meta: {type: string}
+                              required: [$meta]
+                required: [name, arguments]
+              - type: object
+                properties:
+                  name: {type: string, const: count}
+                  arguments:
+                    type: object
+                    properties:
+                      query:
+                        type: object
+                        properties: {}
+                        additionalProperties: true
+                required: [name, arguments]
+        verbosity:
+          default: queryPlanner
+          type: string
+          enum: [queryPlanner, queryPlannerExtended, executionStats, allPlansExecution]
+      required: [connectionId, database, collection, method]
+      additionalProperties: false
+  - name: export
+    description: Export a query or aggregation results in the specified EJSON format.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        collection: {type: string}
+        exportTitle: {type: string}
+        exportTarget:
+          minItems: 1
+          maxItems: 1
+          type: array
+          items:
+            oneOf:
+              - type: object
+                properties:
+                  name: {type: string, const: find}
+                  arguments:
+                    type: object
+                    properties:
+                      filter:
+                        type: object
+                        properties: {}
+                        additionalProperties: true
+                      projection:
+                        type: object
+                        properties: {}
+                        additionalProperties: true
+                      limit: {type: number}
+                      sort:
+                        type: object
+                        propertyNames: {type: string}
+                        additionalProperties:
+                          anyOf:
+                            - {type: number, const: 1}
+                            - {type: number, const: -1}
+                            - {type: string, const: asc}
+                            - {type: string, const: desc}
+                            - {type: string, const: ascending}
+                            - {type: string, const: descending}
+                            - type: object
+                              properties:
+                                $meta: {type: string}
+                              required: [$meta]
+                required: [name, arguments]
+              - type: object
+                properties:
+                  name: {type: string, const: aggregate}
+                  arguments:
+                    type: object
+                    properties:
+                      pipeline:
+                        type: array
+                        items:
+                          anyOf:
+                            - type: object
+                              properties:
+                                $vectorSearch:
+                                  anyOf:
+                                    - type: object
+                                      properties:
+                                        exact: {default: false, type: boolean}
+                                        index: {type: string}
+                                        path: {type: string}
+                                        numCandidates: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                                        limit:
+                                          default: 10
+                                          type: integer
+                                          exclusiveMinimum: 0
+                                          maximum: 9007199254740991
+                                        filter:
+                                          type: object
+                                          properties: {}
+                                          additionalProperties: true
+                                        queryVector:
+                                          type: array
+                                          items: {type: number}
+                                      required: [index, path, queryVector]
+                                    - type: object
+                                      properties:
+                                        exact: {default: false, type: boolean}
+                                        index: {type: string}
+                                        path: {type: string}
+                                        numCandidates: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                                        limit:
+                                          default: 10
+                                          type: integer
+                                          exclusiveMinimum: 0
+                                          maximum: 9007199254740991
+                                        filter:
+                                          type: object
+                                          properties: {}
+                                          additionalProperties: true
+                                        query:
+                                          type: object
+                                          properties:
+                                            text: {type: string}
+                                          required: [text]
+                                        model:
+                                          type: string
+                                          enum: [voyage-4, voyage-4-large, voyage-4-lite, voyage-code-3]
+                                      required: [index, path, query]
+                              required: [$vectorSearch]
+                            - type: object
+                              properties: {}
+                              additionalProperties: true
+                    required: [pipeline]
+                required: [name, arguments]
+        jsonExportFormat:
+          default: relaxed
+          type: string
+          enum: [relaxed, canonical]
+      required: [connectionId, database, collection, exportTitle, exportTarget]
+      additionalProperties: false
+  - name: find
+    description: Run a find query against a MongoDB collection.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+        collection: {type: string}
+        filter:
+          type: object
+          properties: {}
+          additionalProperties: true
+        projection:
+          type: object
+          properties: {}
+          additionalProperties: true
+        limit: {default: 10, type: number}
+        sort:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties:
+            anyOf:
+              - {type: number, const: 1}
+              - {type: number, const: -1}
+              - {type: string, const: asc}
+              - {type: string, const: desc}
+              - {type: string, const: ascending}
+              - {type: string, const: descending}
+              - type: object
+                properties:
+                  $meta: {type: string}
+                required: [$meta]
+        responseBytesLimit: {default: 1048576, type: number}
+      required: [connectionId, database, collection]
+      additionalProperties: false
+  - name: list-collections
+    description: List all collections for a given database.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        database: {type: string}
+      required: [connectionId, database]
+      additionalProperties: false
+  - name: list-connections
+    description: List the active MongoDB connections and their connectionIds.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+      additionalProperties: false
+  - name: list-databases
+    description: List all databases for a MongoDB connection.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+      required: [connectionId]
+      additionalProperties: false
+  - name: mongodb-logs
+    description: Returns the most recent in-memory log entries (up to ~1024) of the mongod this connection is talking
+      to, using getLog.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        connectionId: {type: string}
+        type:
+          default: global
+          type: string
+          enum: [global, startupWarnings]
+        limit: {default: 50, type: integer, minimum: 1, maximum: 1024}
+      required: [connectionId]
+      additionalProperties: false
+  - name: search-knowledge
+    description: Search for information in the MongoDB Assistant knowledge base.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        query: {type: string}
+        limit: {default: 5, type: number, minimum: 1, maximum: 100}
+        dataSources:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              versionLabel: {type: string}
+            required: [name]
+      required: [query]
+      additionalProperties: false
+  - name: list-knowledge-sources
+    description: List available data sources in the MongoDB Assistant knowledge base.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+      additionalProperties: false

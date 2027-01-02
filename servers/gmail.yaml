@@ -1,9 +1,10 @@
 id: gmail
 name: Gmail MCP Server
 description: >
-  MCP server for Gmail that lets AI agents read, search, draft, and send email, manage labels,
-  and organize the inbox via the Gmail API with OAuth. Handy for triaging mail, drafting
-  replies, and automating routine inbox workflows from an AI client.
+  MCP server for Gmail that lets AI agents read, search, draft, and send email, manage labels, and organize the
+  inbox via the Gmail API with OAuth. Handy for triaging mail, drafting replies, and automating routine inbox workflows
+  from an AI client. Set both file paths and run npx -y @gongrzhe/server-gmail-autoauth-mcp@1.1.11 auth once to
+  authorize the account before starting the server.
 author:
   name: GongRzhe
   github: GongRzhe
@@ -18,72 +19,321 @@ tags:
   - inbox
   - communication
   - automation
-created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-06-24T00:00:00.000Z"
-tools:
-  - name: search_emails
-    description: Search the mailbox using Gmail search syntax.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Gmail search query (e.g., "from:boss is:unread")
-        max_results:
-          type: integer
-          description: Maximum number of messages to return
-      required:
-        - query
-  - name: send_email
-    description: Send an email message.
-    input_schema:
-      type: object
-      properties:
-        to:
-          type: array
-          items:
-            type: string
-          description: Recipient email addresses
-        subject:
-          type: string
-          description: Email subject
-        body:
-          type: string
-          description: Email body
-      required:
-        - to
-        - subject
-        - body
-  - name: create_draft
-    description: Create a draft email without sending it.
-    input_schema:
-      type: object
-      properties:
-        to:
-          type: array
-          items:
-            type: string
-          description: Recipient email addresses
-        subject:
-          type: string
-          description: Email subject
-        body:
-          type: string
-          description: Email body
-      required:
-        - to
-        - subject
-        - body
+created_at: '2026-06-24T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@gongrzhe/server-gmail-autoauth-mcp"
   command: npx
   args:
-    - "-y"
-    - "@gongrzhe/server-gmail-autoauth-mcp"
+    - -y
+    - '@gongrzhe/server-gmail-autoauth-mcp@1.1.11'
+  npm: '@gongrzhe/server-gmail-autoauth-mcp'
 env_vars:
-  - name: GMAIL_OAUTH_CREDENTIALS
-    description: Path to the Google OAuth client credentials JSON file
+  - name: GMAIL_OAUTH_PATH
+    description: Absolute path to the downloaded Google OAuth desktop client JSON
+    required: true
+  - name: GMAIL_CREDENTIALS_PATH
+    description: Absolute path for the local OAuth token file created during authorization
     required: true
 license: MIT
-version: "1.1.0"
+version: 1.1.11
 stars: 1900
+tools:
+  - name: send_email
+    description: Sends a new email.
+    input_schema:
+      type: object
+      properties:
+        to:
+          type: array
+          items: {type: string}
+        subject: {type: string}
+        body: {type: string}
+        htmlBody: {type: string}
+        mimeType:
+          type: string
+          enum: [text/plain, text/html, multipart/alternative]
+          default: text/plain
+        cc:
+          type: array
+          items: {type: string}
+        bcc:
+          type: array
+          items: {type: string}
+        threadId: {type: string}
+        inReplyTo: {type: string}
+        attachments:
+          type: array
+          items: {type: string}
+      required: [to, subject, body]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: draft_email
+    description: Draft a new email.
+    input_schema:
+      type: object
+      properties:
+        to:
+          type: array
+          items: {type: string}
+        subject: {type: string}
+        body: {type: string}
+        htmlBody: {type: string}
+        mimeType:
+          type: string
+          enum: [text/plain, text/html, multipart/alternative]
+          default: text/plain
+        cc:
+          type: array
+          items: {type: string}
+        bcc:
+          type: array
+          items: {type: string}
+        threadId: {type: string}
+        inReplyTo: {type: string}
+        attachments:
+          type: array
+          items: {type: string}
+      required: [to, subject, body]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: read_email
+    description: Retrieves the content of a specific email.
+    input_schema:
+      type: object
+      properties:
+        messageId: {type: string}
+      required: [messageId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: search_emails
+    description: Searches for emails using Gmail search syntax.
+    input_schema:
+      type: object
+      properties:
+        query: {type: string}
+        maxResults: {type: number}
+      required: [query]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: modify_email
+    description: Modifies email labels (move to different folders).
+    input_schema:
+      type: object
+      properties:
+        messageId: {type: string}
+        labelIds:
+          type: array
+          items: {type: string}
+        addLabelIds:
+          type: array
+          items: {type: string}
+        removeLabelIds:
+          type: array
+          items: {type: string}
+      required: [messageId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_email
+    description: Permanently deletes an email.
+    input_schema:
+      type: object
+      properties:
+        messageId: {type: string}
+      required: [messageId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_email_labels
+    description: Retrieves all available Gmail labels.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: batch_modify_emails
+    description: Modifies labels for multiple emails in batches.
+    input_schema:
+      type: object
+      properties:
+        messageIds:
+          type: array
+          items: {type: string}
+        addLabelIds:
+          type: array
+          items: {type: string}
+        removeLabelIds:
+          type: array
+          items: {type: string}
+        batchSize: {type: number, default: 50}
+      required: [messageIds]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: batch_delete_emails
+    description: Permanently deletes multiple emails in batches.
+    input_schema:
+      type: object
+      properties:
+        messageIds:
+          type: array
+          items: {type: string}
+        batchSize: {type: number, default: 50}
+      required: [messageIds]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_label
+    description: Creates a new Gmail label.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        messageListVisibility:
+          type: string
+          enum: [show, hide]
+        labelListVisibility:
+          type: string
+          enum: [labelShow, labelShowIfUnread, labelHide]
+      required: [name]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_label
+    description: Updates an existing Gmail label.
+    input_schema:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string}
+        messageListVisibility:
+          type: string
+          enum: [show, hide]
+        labelListVisibility:
+          type: string
+          enum: [labelShow, labelShowIfUnread, labelHide]
+      required: [id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_label
+    description: Deletes a Gmail label.
+    input_schema:
+      type: object
+      properties:
+        id: {type: string}
+      required: [id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_or_create_label
+    description: Gets an existing label by name or creates it if it doesn't exist.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        messageListVisibility:
+          type: string
+          enum: [show, hide]
+        labelListVisibility:
+          type: string
+          enum: [labelShow, labelShowIfUnread, labelHide]
+      required: [name]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_filter
+    description: Creates a new Gmail filter with custom criteria and actions.
+    input_schema:
+      type: object
+      properties:
+        criteria:
+          type: object
+          properties:
+            from: {type: string}
+            to: {type: string}
+            subject: {type: string}
+            query: {type: string}
+            negatedQuery: {type: string}
+            hasAttachment: {type: boolean}
+            excludeChats: {type: boolean}
+            size: {type: number}
+            sizeComparison:
+              type: string
+              enum: [unspecified, smaller, larger]
+          additionalProperties: false
+        action:
+          type: object
+          properties:
+            addLabelIds:
+              type: array
+              items: {type: string}
+            removeLabelIds:
+              type: array
+              items: {type: string}
+            forward: {type: string}
+          additionalProperties: false
+      required: [criteria, action]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_filters
+    description: Retrieves all Gmail filters.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_filter
+    description: Gets details of a specific Gmail filter.
+    input_schema:
+      type: object
+      properties:
+        filterId: {type: string}
+      required: [filterId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_filter
+    description: Deletes a Gmail filter.
+    input_schema:
+      type: object
+      properties:
+        filterId: {type: string}
+      required: [filterId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_filter_from_template
+    description: Creates a filter using a pre-defined template for common scenarios.
+    input_schema:
+      type: object
+      properties:
+        template:
+          type: string
+          enum:
+            - fromSender
+            - withSubject
+            - withAttachments
+            - largeEmails
+            - containingText
+            - mailingList
+        parameters:
+          type: object
+          properties:
+            senderEmail: {type: string}
+            subjectText: {type: string}
+            searchText: {type: string}
+            listIdentifier: {type: string}
+            sizeInBytes: {type: number}
+            labelIds:
+              type: array
+              items: {type: string}
+            archive: {type: boolean}
+            markAsRead: {type: boolean}
+            markImportant: {type: boolean}
+          additionalProperties: false
+      required: [template, parameters]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: download_attachment
+    description: Downloads an email attachment to a specified location.
+    input_schema:
+      type: object
+      properties:
+        messageId: {type: string}
+        attachmentId: {type: string}
+        filename: {type: string}
+        savePath: {type: string}
+      required: [messageId, attachmentId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#

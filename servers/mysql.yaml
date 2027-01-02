@@ -1,9 +1,8 @@
 id: mysql
 name: MySQL MCP Server
 description: >
-  MCP server for MySQL and MariaDB that lets AI agents inspect schemas, list tables, and run
-  parameterized SQL queries. Supports read-only or read-write modes so agents can explore data,
-  debug, and prototype against a MySQL database with controlled access.
+  Query a MySQL or MariaDB database through the mysql_query tool. Use a read-only database account for exploration.
+  SQL can also inspect database tables and schemas.
 author:
   name: Benborla
   github: benborla
@@ -18,43 +17,14 @@ tags:
   - database
   - relational
   - query
-created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-06-24T00:00:00.000Z"
-tools:
-  - name: run_query
-    description: Execute a SQL query against the configured MySQL database.
-    input_schema:
-      type: object
-      properties:
-        sql:
-          type: string
-          description: SQL statement to execute
-      required:
-        - sql
-  - name: list_tables
-    description: List tables in the current database.
-    input_schema:
-      type: object
-      properties:
-        database:
-          type: string
-          description: Optional database name to scope results
-  - name: describe_table
-    description: Return the column definitions for a table.
-    input_schema:
-      type: object
-      properties:
-        table:
-          type: string
-          description: Table name
-      required:
-        - table
+created_at: '2026-06-24T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@benborla29/mcp-server-mysql"
   command: npx
   args:
-    - "-y"
-    - "@benborla29/mcp-server-mysql"
+    - -y
+    - '@benborla29/mcp-server-mysql@2.0.9'
+  npm: '@benborla29/mcp-server-mysql'
 env_vars:
   - name: MYSQL_HOST
     description: MySQL server host
@@ -69,5 +39,13 @@ env_vars:
     description: Default database name
     required: true
 license: MIT
-version: "2.0.0"
+version: 2.0.9
 stars: 980
+tools:
+  - name: mysql_query
+    description: Run a SQL statement on the configured MySQL connection.
+    input_schema:
+      type: object
+      properties:
+        sql: {type: string}
+      required: [sql]

@@ -1,16 +1,16 @@
 id: datadog
 name: Datadog MCP Server
 description: >
-  Connects AI agents to Datadog for monitoring, observability, and incident management.
-  Enables querying metrics, viewing traces, searching logs, and managing monitors
-  programmatically. Supports dashboard creation, alert configuration, and SLO
-  tracking through the Model Context Protocol.
+  Datadog’s hosted MCP server provides access to observability data. This endpoint serves US1. Choose the endpoint
+  for your Datadog site before completing OAuth. Organization permissions and enabled toolsets determine which tools
+  are visible. The listed tools are documented examples. Check the connected server for available tools and their
+  input schemas.
 author:
   name: Datadog
   github: DataDog
-repository: https://github.com/datadog-labs/mcp-server
+repository: https://docs.datadoghq.com/mcp_server/
 transport:
-  - stdio
+  - http-streaming
 category: DevOps
 tags:
   - datadog
@@ -20,99 +20,11 @@ tags:
   - logs
   - traces
   - apm
-created_at: "2026-03-10T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
-tools:
-  - name: query_metrics
-    description: Query Datadog metrics using the metrics query language. Returns time series data for visualization or analysis.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Datadog metrics query (e.g., avg:system.cpu.user{env:production})
-        from:
-          type: integer
-          description: Start time as UNIX timestamp
-        to:
-          type: integer
-          description: End time as UNIX timestamp
-      required:
-        - query
-        - from
-        - to
-  - name: search_logs
-    description: Search and retrieve log entries from Datadog Log Management.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Log search query
-        from:
-          type: string
-          description: Start time (ISO 8601)
-        to:
-          type: string
-          description: End time (ISO 8601)
-        limit:
-          type: integer
-          description: Maximum number of logs to return
-      required:
-        - query
-  - name: list_monitors
-    description: List all active monitors and their current status.
-    input_schema:
-      type: object
-      properties:
-        name:
-          type: string
-          description: Filter monitors by name
-        tags:
-          type: array
-          items:
-            type: string
-          description: Filter by tags
-  - name: create_monitor
-    description: Create a new Datadog monitor with alerting thresholds and notification targets.
-    input_schema:
-      type: object
-      properties:
-        name:
-          type: string
-          description: Monitor name
-        type:
-          type: string
-          description: Monitor type (metric, query, service, etc.)
-        query:
-          type: string
-          description: Monitor query
-        message:
-          type: string
-          description: Notification message with @mentions
-        thresholds:
-          type: object
-          description: Alert thresholds (critical, warning, ok)
-      required:
-        - name
-        - type
-        - query
-        - message
+created_at: '2026-03-10T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  command: npx
-  args:
-    - "-y"
-    - "@datadog/mcp-server"
-env_vars:
-  - name: DD_API_KEY
-    description: Datadog API key
-    required: true
-  - name: DD_APP_KEY
-    description: Datadog application key
-    required: true
-  - name: DD_SITE
-    description: Datadog site (e.g., datadoghq.com, datadoghq.eu)
-    required: false
-license: Apache-2.0
-version: "0.8.1"
-stars: 2840
+  url: https://mcp.datadoghq.com/v1/mcp
+tools:
+  - name: search_datadog_logs
+    description: Find log entries matching a Datadog query.
+    input_schema: {type: object}

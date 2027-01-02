@@ -1,9 +1,10 @@
 id: google-calendar
 name: Google Calendar MCP Server
 description: >
-  MCP server for Google Calendar that lets AI agents view, create, update, and delete events,
-  check availability across calendars, and schedule meetings via the Calendar API with OAuth.
-  Useful for natural-language scheduling and calendar management.
+  MCP server for Google Calendar that lets AI agents view, create, update, and delete events, check availability
+  across calendars, and schedule meetings via the Calendar API with OAuth. Useful for natural-language scheduling
+  and calendar management. Enable the Google Calendar API and point GOOGLE_OAUTH_CREDENTIALS to your desktop OAuth
+  client JSON file. Complete the browser sign-in before using calendar tools.
 author:
   name: nspady
   github: nspady
@@ -18,78 +19,666 @@ tags:
   - events
   - productivity
   - meetings
-created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-06-24T00:00:00.000Z"
-tools:
-  - name: list_events
-    description: List events within a time range for a calendar.
-    input_schema:
-      type: object
-      properties:
-        calendar_id:
-          type: string
-          description: Calendar ID (defaults to primary)
-        time_min:
-          type: string
-          description: Start of range in ISO 8601 format
-        time_max:
-          type: string
-          description: End of range in ISO 8601 format
-      required:
-        - time_min
-        - time_max
-  - name: create_event
-    description: Create a calendar event.
-    input_schema:
-      type: object
-      properties:
-        summary:
-          type: string
-          description: Event title
-        start:
-          type: string
-          description: Start time in ISO 8601 format
-        end:
-          type: string
-          description: End time in ISO 8601 format
-        attendees:
-          type: array
-          items:
-            type: string
-          description: Attendee email addresses
-      required:
-        - summary
-        - start
-        - end
-  - name: check_availability
-    description: Find free/busy windows across one or more calendars.
-    input_schema:
-      type: object
-      properties:
-        calendar_ids:
-          type: array
-          items:
-            type: string
-          description: Calendars to check
-        time_min:
-          type: string
-          description: Start of range in ISO 8601 format
-        time_max:
-          type: string
-          description: End of range in ISO 8601 format
-      required:
-        - time_min
-        - time_max
+created_at: '2026-06-24T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@cocal/google-calendar-mcp"
   command: npx
   args:
-    - "-y"
-    - "@cocal/google-calendar-mcp"
+    - -y
+    - '@cocal/google-calendar-mcp@2.8.1'
+  npm: '@cocal/google-calendar-mcp'
 env_vars:
   - name: GOOGLE_OAUTH_CREDENTIALS
     description: Path to the Google OAuth client credentials JSON file
     required: true
 license: MIT
-version: "1.4.0"
+version: 2.8.1
 stars: 1300
+tools:
+  - name: list-calendars
+    description: List all available calendars.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account:
+          anyOf:
+            - {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+            - minItems: 1
+              maxItems: 10
+              type: array
+              items: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+  - name: list-events
+    description: List events from one or more calendars.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account:
+          anyOf:
+            - {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+            - minItems: 1
+              maxItems: 10
+              type: array
+              items: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendarId:
+          anyOf:
+            - {type: string}
+            - minItems: 1
+              maxItems: 50
+              type: array
+              items: {type: string, minLength: 1}
+        timeMin: {type: string}
+        timeMax: {type: string}
+        timeZone: {type: string}
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - summary
+              - description
+              - start
+              - end
+              - location
+              - attendees
+              - colorId
+              - eventLabelId
+              - transparency
+              - extendedProperties
+              - reminders
+              - conferenceData
+              - attachments
+              - status
+              - htmlLink
+              - created
+              - updated
+              - creator
+              - organizer
+              - recurrence
+              - recurringEventId
+              - originalStartTime
+              - visibility
+              - iCalUID
+              - sequence
+              - hangoutLink
+              - anyoneCanAddSelf
+              - guestsCanInviteOthers
+              - guestsCanModify
+              - guestsCanSeeOtherGuests
+              - privateCopy
+              - locked
+              - source
+              - eventType
+        privateExtendedProperty:
+          type: array
+          items: {type: string, pattern: '^[^=]+=[^=]+$'}
+        sharedExtendedProperty:
+          type: array
+          items: {type: string, pattern: '^[^=]+=[^=]+$'}
+      required: [calendarId]
+  - name: search-events
+    description: Search for events in a calendar by text query.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account:
+          anyOf:
+            - {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+            - minItems: 1
+              maxItems: 10
+              type: array
+              items: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendarId:
+          anyOf:
+            - {type: string}
+            - type: array
+              items: {type: string}
+        query: {type: string}
+        timeMin: {type: string}
+        timeMax: {type: string}
+        timeZone: {type: string}
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - summary
+              - description
+              - start
+              - end
+              - location
+              - attendees
+              - colorId
+              - eventLabelId
+              - transparency
+              - extendedProperties
+              - reminders
+              - conferenceData
+              - attachments
+              - status
+              - htmlLink
+              - created
+              - updated
+              - creator
+              - organizer
+              - recurrence
+              - recurringEventId
+              - originalStartTime
+              - visibility
+              - iCalUID
+              - sequence
+              - hangoutLink
+              - anyoneCanAddSelf
+              - guestsCanInviteOthers
+              - guestsCanModify
+              - guestsCanSeeOtherGuests
+              - privateCopy
+              - locked
+              - source
+              - eventType
+        privateExtendedProperty:
+          type: array
+          items: {type: string, pattern: '^[^=]+=[^=]+$'}
+        sharedExtendedProperty:
+          type: array
+          items: {type: string, pattern: '^[^=]+=[^=]+$'}
+      required: [calendarId, query, timeMin, timeMax]
+  - name: get-event
+    description: Get details of a specific event by ID.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendarId: {type: string}
+        eventId: {type: string}
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - summary
+              - description
+              - start
+              - end
+              - location
+              - attendees
+              - colorId
+              - eventLabelId
+              - transparency
+              - extendedProperties
+              - reminders
+              - conferenceData
+              - attachments
+              - status
+              - htmlLink
+              - created
+              - updated
+              - creator
+              - organizer
+              - recurrence
+              - recurringEventId
+              - originalStartTime
+              - visibility
+              - iCalUID
+              - sequence
+              - hangoutLink
+              - anyoneCanAddSelf
+              - guestsCanInviteOthers
+              - guestsCanModify
+              - guestsCanSeeOtherGuests
+              - privateCopy
+              - locked
+              - source
+              - eventType
+      required: [calendarId, eventId]
+  - name: list-colors
+    description: List available legacy color IDs for calendar events.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendarId: {type: string}
+  - name: create-event
+    description: Create a new calendar event.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendarId: {type: string}
+        eventId: {type: string}
+        summary: {type: string}
+        description: {type: string}
+        start: {type: string}
+        end: {type: string}
+        timeZone: {type: string}
+        location: {type: string}
+        attendees:
+          type: array
+          items:
+            type: object
+            properties:
+              email: {type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'}
+              displayName: {type: string}
+              optional: {type: boolean}
+              responseStatus:
+                type: string
+                enum: [needsAction, declined, tentative, accepted]
+              comment: {type: string}
+              additionalGuests: {type: integer, minimum: 0, maximum: 9007199254740991}
+            required: [email]
+        colorId: {type: string}
+        eventLabelId: {type: string, minLength: 1}
+        reminders:
+          type: object
+          properties:
+            useDefault: {type: boolean}
+            overrides:
+              type: array
+              items:
+                type: object
+                properties:
+                  method:
+                    default: popup
+                    type: string
+                    enum: [email, popup]
+                  minutes: {type: number}
+                required: [minutes]
+          required: [useDefault]
+        recurrence:
+          type: array
+          items: {type: string}
+        transparency:
+          type: string
+          enum: [opaque, transparent]
+        visibility:
+          type: string
+          enum: [default, public, private, confidential]
+        guestsCanInviteOthers: {type: boolean}
+        guestsCanModify: {type: boolean}
+        guestsCanSeeOtherGuests: {type: boolean}
+        anyoneCanAddSelf: {type: boolean}
+        sendUpdates:
+          type: string
+          enum: [all, externalOnly, none]
+        conferenceData:
+          type: object
+          properties:
+            createRequest:
+              type: object
+              properties:
+                requestId: {type: string}
+                conferenceSolutionKey:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum: [hangoutsMeet, eventHangout, eventNamedHangout, addOn]
+                  required: [type]
+              required: [requestId, conferenceSolutionKey]
+          required: [createRequest]
+        extendedProperties:
+          type: object
+          properties:
+            private:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties: {type: string}
+            shared:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties: {type: string}
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              fileUrl: {type: string}
+              title: {type: string}
+              mimeType: {type: string}
+              iconLink: {type: string}
+              fileId: {type: string}
+            required: [fileUrl]
+        source:
+          type: object
+          properties:
+            url: {type: string}
+            title: {type: string}
+          required: [url, title]
+        calendarsToCheck:
+          type: array
+          items: {type: string}
+        duplicateSimilarityThreshold: {type: number, minimum: 0, maximum: 1}
+        allowDuplicates: {type: boolean}
+        eventType:
+          type: string
+          enum: [default, focusTime, outOfOffice, workingLocation]
+        focusTimeProperties:
+          type: object
+          properties:
+            autoDeclineMode:
+              type: string
+              enum:
+                - declineNone
+                - declineAllConflictingInvitations
+                - declineOnlyNewConflictingInvitations
+            chatStatus:
+              type: string
+              enum: [available, doNotDisturb]
+            declineMessage: {type: string}
+        outOfOfficeProperties:
+          type: object
+          properties:
+            autoDeclineMode:
+              default: declineAllConflictingInvitations
+              type: string
+              enum:
+                - declineNone
+                - declineAllConflictingInvitations
+                - declineOnlyNewConflictingInvitations
+            declineMessage: {type: string}
+        workingLocationProperties:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [homeOffice, officeLocation, customLocation]
+            homeOffice:
+              type: object
+              properties: {}
+            officeLocation:
+              type: object
+              properties:
+                label: {type: string}
+                buildingId: {type: string}
+                floorId: {type: string}
+                floorSectionId: {type: string}
+                deskId: {type: string}
+            customLocation:
+              type: object
+              properties:
+                label: {type: string}
+          required: [type]
+      required: [calendarId, summary, start, end]
+  - name: create-events
+    description: Create multiple calendar events in bulk.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendarId: {type: string}
+        timeZone: {type: string}
+        sendUpdates:
+          type: string
+          enum: [all, externalOnly, none]
+        events:
+          minItems: 1
+          maxItems: 50
+          type: array
+          items:
+            type: object
+            properties:
+              summary: {type: string}
+              start: {type: string}
+              end: {type: string}
+              calendarId: {type: string}
+              account: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+              timeZone: {type: string}
+              description: {type: string}
+              location: {type: string}
+              attendees:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    email: {type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'}
+                    displayName: {type: string}
+                    optional: {type: boolean}
+                    responseStatus:
+                      type: string
+                      enum: [needsAction, declined, tentative, accepted]
+                  required: [email]
+              colorId: {type: string}
+              reminders:
+                type: object
+                properties:
+                  useDefault: {type: boolean}
+                  overrides:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        method:
+                          default: popup
+                          type: string
+                          enum: [email, popup]
+                        minutes: {type: number}
+                      required: [minutes]
+                required: [useDefault]
+              recurrence:
+                type: array
+                items: {type: string}
+              transparency:
+                type: string
+                enum: [opaque, transparent]
+              visibility:
+                type: string
+                enum: [default, public, private, confidential]
+              guestsCanInviteOthers: {type: boolean}
+              guestsCanModify: {type: boolean}
+              guestsCanSeeOtherGuests: {type: boolean}
+              anyoneCanAddSelf: {type: boolean}
+              sendUpdates:
+                type: string
+                enum: [all, externalOnly, none]
+              conferenceData:
+                type: object
+                properties:
+                  createRequest:
+                    type: object
+                    properties:
+                      requestId: {type: string}
+                      conferenceSolutionKey:
+                        type: object
+                        properties:
+                          type:
+                            type: string
+                            enum: [hangoutsMeet, eventHangout, eventNamedHangout, addOn]
+                        required: [type]
+                    required: [requestId, conferenceSolutionKey]
+                required: [createRequest]
+            required: [summary, start, end]
+      required: [events]
+  - name: update-event
+    description: Update an existing calendar event with recurring event modification scope support.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendarId: {type: string}
+        eventId: {type: string}
+        summary: {type: string}
+        description: {type: string}
+        start: {type: string}
+        end: {type: string}
+        timeZone: {type: string}
+        location: {type: string}
+        attendees:
+          type: array
+          items:
+            type: object
+            properties:
+              email: {type: string, pattern: '^[^\s@]+@[^\s@]+\.[^\s@]+$'}
+            required: [email]
+        colorId: {type: string}
+        eventLabelId: {type: string}
+        reminders:
+          type: object
+          properties:
+            useDefault: {type: boolean}
+            overrides:
+              type: array
+              items:
+                type: object
+                properties:
+                  method:
+                    default: popup
+                    type: string
+                    enum: [email, popup]
+                  minutes: {type: number}
+                required: [minutes]
+          required: [useDefault]
+        recurrence:
+          type: array
+          items: {type: string}
+        sendUpdates:
+          default: all
+          type: string
+          enum: [all, externalOnly, none]
+        modificationScope:
+          type: string
+          enum: [thisAndFollowing, all, thisEventOnly]
+        originalStartTime: {type: string}
+        futureStartDate: {type: string}
+        checkConflicts: {type: boolean}
+        calendarsToCheck:
+          type: array
+          items: {type: string}
+        conferenceData:
+          type: object
+          properties:
+            createRequest:
+              type: object
+              properties:
+                requestId: {type: string}
+                conferenceSolutionKey:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum: [hangoutsMeet, eventHangout, eventNamedHangout, addOn]
+                  required: [type]
+              required: [requestId, conferenceSolutionKey]
+          required: [createRequest]
+        transparency:
+          type: string
+          enum: [opaque, transparent]
+        visibility:
+          type: string
+          enum: [default, public, private, confidential]
+        guestsCanInviteOthers: {type: boolean}
+        guestsCanModify: {type: boolean}
+        guestsCanSeeOtherGuests: {type: boolean}
+        anyoneCanAddSelf: {type: boolean}
+        extendedProperties:
+          type: object
+          properties:
+            private:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties: {type: string}
+            shared:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties: {type: string}
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              fileUrl: {type: string, format: uri}
+              title: {type: string}
+              mimeType: {type: string}
+              iconLink: {type: string}
+              fileId: {type: string}
+            required: [fileUrl, title]
+      required: [calendarId, eventId]
+  - name: delete-event
+    description: Delete a calendar event.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendarId: {type: string}
+        eventId: {type: string}
+        sendUpdates:
+          default: all
+          type: string
+          enum: [all, externalOnly, none]
+      required: [calendarId, eventId]
+  - name: get-freebusy
+    description: Query free/busy information for calendars.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account:
+          anyOf:
+            - {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+            - minItems: 1
+              maxItems: 10
+              type: array
+              items: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        calendars:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string}
+            required: [id]
+        timeMin: {type: string}
+        timeMax: {type: string}
+        timeZone: {type: string}
+        groupExpansionMax: {type: integer, minimum: -9007199254740991, maximum: 100}
+        calendarExpansionMax: {type: integer, minimum: -9007199254740991, maximum: 50}
+      required: [calendars, timeMin, timeMax]
+  - name: get-current-time
+    description: Get the current date and time.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        account: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+        timeZone: {type: string}
+  - name: respond-to-event
+    description: Respond to a calendar event invitation with Accept, Decline, Maybe (Tentative), or No Response.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        calendarId: {type: string}
+        eventId: {type: string}
+        account: {type: string}
+        response:
+          type: string
+          enum: [needsAction, declined, tentative, accepted]
+        comment: {type: string}
+        modificationScope:
+          type: string
+          enum: [thisEventOnly, all]
+        originalStartTime: {type: string}
+        sendUpdates:
+          type: string
+          enum: [all, externalOnly, none]
+      required: [calendarId, eventId, response]
+  - name: manage-accounts
+    description: Manage Google account authentication.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [list, add, remove]
+        account_id: {type: string, pattern: '^[a-z0-9_-]{1,64}$'}
+      required: [action]

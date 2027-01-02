@@ -1,10 +1,9 @@
 id: notion
 name: Notion MCP Server
 description: >
-  Official Notion MCP server for workspace integration. Enables AI agents to search pages,
-  read content, create new pages, update existing pages, and manage databases in Notion.
-  Supports rich text content, database queries with filters, and page property management
-  for seamless knowledge base interaction from AI-powered tools.
+  Official Notion MCP server for workspace integration. Enables AI agents to search pages, read content, create
+  new pages, update existing pages, and manage databases in Notion. Supports rich text content, database queries
+  with filters, and page property management for seamless knowledge base interaction from AI-powered tools.
 author:
   name: Notion
   github: makenotion
@@ -19,83 +18,2840 @@ tags:
   - notes
   - databases
   - documentation
-created_at: "2025-03-15T00:00:00.000Z"
-updated_at: "2026-05-25T00:00:00.000Z"
-tools:
-  - name: search_pages
-    description: Search for pages in the Notion workspace by title or content.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query string
-        filter:
-          type: object
-          properties:
-            property:
-              type: string
-            value:
-              type: string
-          description: Optional filter criteria
-      required:
-        - query
-  - name: read_page
-    description: Read the content of a Notion page by its ID.
-    input_schema:
-      type: object
-      properties:
-        pageId:
-          type: string
-          description: Notion page ID
-      required:
-        - pageId
-  - name: create_page
-    description: Create a new page in a Notion database or as a child of another page.
-    input_schema:
-      type: object
-      properties:
-        parentId:
-          type: string
-          description: Parent page or database ID
-        title:
-          type: string
-          description: Page title
-        content:
-          type: string
-          description: Page content in Markdown
-        properties:
-          type: object
-          description: Database properties to set
-      required:
-        - parentId
-        - title
-  - name: update_page
-    description: Update an existing Notion page's content or properties.
-    input_schema:
-      type: object
-      properties:
-        pageId:
-          type: string
-          description: Page ID to update
-        content:
-          type: string
-          description: New content in Markdown
-        properties:
-          type: object
-          description: Properties to update
-      required:
-        - pageId
+created_at: '2025-03-15T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@notionhq/notion-mcp-server"
   command: npx
   args:
-    - "-y"
-    - "@notionhq/notion-mcp-server"
+    - -y
+    - '@notionhq/notion-mcp-server@2.7.0'
+  npm: '@notionhq/notion-mcp-server'
 env_vars:
-  - name: NOTION_API_KEY
-    description: Notion integration API key
+  - name: NOTION_TOKEN
+    description: Notion integration token for the connected pages
     required: true
 license: MIT
-version: "1.5.0"
+version: 2.7.0
 stars: 4360
+tools:
+  - name: API-get-user
+    description: Retrieve a user.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        user_id: {type: string, format: uuid}
+      required: [user_id]
+  - name: API-get-users
+    description: List all users.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        start_cursor: {type: string}
+        page_size: {type: integer, default: 100}
+      required: []
+  - name: API-get-self
+    description: Identify the bot associated with the current Notion integration.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties: {}
+      required: []
+  - name: API-post-search
+    description: Search by title.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        query: {type: string}
+        sort:
+          anyOf:
+            - type: object
+              properties:
+                direction: {type: string}
+                timestamp: {type: string}
+              additionalProperties: true
+            - {type: string}
+        filter:
+          anyOf:
+            - type: object
+              properties:
+                value:
+                  type: string
+                  enum: [page, data_source]
+                property: {type: string}
+              additionalProperties: true
+            - {type: string}
+        start_cursor: {type: string}
+        page_size: {type: integer, format: int32, default: 100}
+      required: []
+  - name: API-get-block-children
+    description: Retrieve block children.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        block_id: {type: string}
+        start_cursor: {type: string}
+        page_size: {type: integer, format: int32, default: 100}
+      required: [block_id]
+  - name: API-patch-block-children
+    description: Append block children.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        block_id: {type: string}
+        children:
+          type: array
+          items:
+            anyOf:
+              - {$ref: '#/$defs/blockObjectRequest'}
+              - {type: string}
+              - {type: object, additionalProperties: true}
+        after: {type: string}
+      required: [block_id, children]
+  - name: API-retrieve-a-block
+    description: Retrieve a block.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        block_id: {type: string}
+      required: [block_id]
+  - name: API-update-a-block
+    description: Update a block.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        block_id: {type: string}
+        type:
+          anyOf:
+            - type: object
+              properties: {}
+              additionalProperties: true
+            - {type: string}
+        archived: {type: boolean, default: true}
+      required: [block_id]
+  - name: API-delete-a-block
+    description: Delete a block.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        block_id: {type: string}
+      required: [block_id]
+  - name: API-retrieve-a-page
+    description: Retrieve a page.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        page_id: {type: string}
+        filter_properties: {type: string}
+      required: [page_id]
+  - name: API-patch-page
+    description: Update page properties.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        page_id: {type: string}
+        properties:
+          anyOf:
+            - {type: object, additionalProperties: true}
+            - {type: string}
+        in_trash: {type: boolean, default: false}
+        archived: {type: boolean}
+        icon:
+          anyOf:
+            - type: object
+              properties:
+                emoji: {type: string}
+              required: [emoji]
+              additionalProperties: false
+            - {type: string}
+        cover:
+          anyOf:
+            - type: object
+              properties:
+                external:
+                  type: object
+                  properties:
+                    url: {type: string}
+                  required: [url]
+                  additionalProperties: false
+                type:
+                  type: string
+                  enum: [external]
+              required: [external]
+              additionalProperties: false
+            - {type: string}
+      required: [page_id]
+  - name: API-post-page
+    description: Create a page.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        parent:
+          anyOf:
+            - {$ref: '#/$defs/parentRequest'}
+            - {type: string}
+        properties:
+          anyOf:
+            - {type: object, additionalProperties: true}
+            - {type: string}
+        children:
+          type: array
+          items:
+            anyOf:
+              - {type: string}
+              - {type: string}
+              - {type: object, additionalProperties: true}
+        icon: {type: string, format: json}
+        cover: {type: string, format: json}
+      required: [parent, properties]
+  - name: API-retrieve-a-page-property
+    description: Retrieve a page property item.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        page_id: {type: string}
+        property_id: {type: string}
+        page_size: {type: integer, format: int32}
+        start_cursor: {type: string}
+      required: [page_id, property_id]
+  - name: API-retrieve-a-comment
+    description: Retrieve comments.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        block_id: {type: string}
+        start_cursor: {type: string}
+        page_size: {type: integer, format: int32}
+      required: [block_id]
+  - name: API-create-a-comment
+    description: Create comment.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        parent:
+          anyOf:
+            - type: object
+              properties:
+                page_id: {type: string}
+              required: [page_id]
+              additionalProperties: true
+            - {type: string}
+        rich_text:
+          type: array
+          items:
+            anyOf:
+              - type: object
+                properties:
+                  text:
+                    type: object
+                    properties:
+                      content: {type: string}
+                    required: [content]
+                    additionalProperties: true
+                required: [text]
+                additionalProperties: true
+              - {type: string}
+              - {type: object, additionalProperties: true}
+      required: [parent, rich_text]
+  - name: API-query-data-source
+    description: Query a data source.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        data_source_id: {type: string}
+        filter_properties:
+          type: array
+          items:
+            anyOf:
+              - {type: string}
+              - {type: string}
+              - {type: object, additionalProperties: true}
+        filter:
+          anyOf:
+            - {type: object, additionalProperties: true}
+            - {type: string}
+        sorts:
+          type: array
+          items:
+            anyOf:
+              - {$ref: '#/$defs/sortObject'}
+              - {type: string}
+              - {type: object, additionalProperties: true}
+        start_cursor: {type: string}
+        page_size: {type: integer, default: 100}
+        archived: {type: boolean}
+        in_trash: {type: boolean}
+      required: [data_source_id]
+  - name: API-retrieve-a-data-source
+    description: Retrieve a data source.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        data_source_id: {type: string}
+      required: [data_source_id]
+  - name: API-update-a-data-source
+    description: Update a data source.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        data_source_id: {type: string}
+        title:
+          type: array
+          items:
+            anyOf:
+              - {$ref: '#/$defs/richTextRequest'}
+              - {type: string}
+              - {type: object, additionalProperties: true}
+        description:
+          type: array
+          items:
+            anyOf:
+              - {$ref: '#/$defs/richTextRequest'}
+              - {type: string}
+              - {type: object, additionalProperties: true}
+        properties:
+          anyOf:
+            - {type: object, additionalProperties: true}
+            - {type: string}
+      required: [data_source_id]
+  - name: API-create-a-data-source
+    description: Create a data source.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        parent:
+          anyOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {type: string}
+        properties:
+          anyOf:
+            - {type: object, additionalProperties: true}
+            - {type: string}
+        title:
+          type: array
+          items:
+            anyOf:
+              - {$ref: '#/$defs/richTextRequest'}
+              - {type: string}
+              - {type: object, additionalProperties: true}
+      required: [parent, properties]
+  - name: API-list-data-source-templates
+    description: List templates in a data source.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        data_source_id: {type: string}
+        start_cursor: {type: string}
+        page_size: {type: integer, default: 100}
+      required: [data_source_id]
+  - name: API-retrieve-a-database
+    description: Retrieve a database.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        database_id: {type: string}
+      required: [database_id]
+  - name: API-move-page
+    description: Move a page.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        page_id: {type: string, format: uuid}
+        parent:
+          anyOf:
+            - {$ref: '#/$defs/movePageParentRequest'}
+            - {type: string}
+      required: [page_id, parent]
+  - name: API-retrieve-page-markdown
+    description: Retrieve a page as Markdown.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        page_id: {type: string, format: uuid}
+        include_transcript: {type: boolean, default: false}
+      required: [page_id]
+  - name: API-update-page-markdown
+    description: Update a page's content as Markdown.
+    input_schema:
+      $defs:
+        richTextRequest:
+          type: object
+          properties:
+            text:
+              type: object
+              properties:
+                content: {type: string}
+                link:
+                  type: [object, 'null']
+              required: [content]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [text]
+          required: [text]
+          additionalProperties: false
+        pageIdParentRequest:
+          type: object
+          properties:
+            page_id: {type: string, format: uuid}
+          required: [page_id]
+          additionalProperties: true
+        dataSourceIdParentRequest:
+          type: object
+          properties:
+            type: {type: string, const: database_id}
+            database_id: {type: string, format: uuid}
+          required: [database_id]
+          additionalProperties: true
+        parentRequest:
+          oneOf:
+            - {$ref: '#/$defs/pageIdParentRequest'}
+            - {$ref: '#/$defs/dataSourceIdParentRequest'}
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        movePageParentRequest:
+          oneOf:
+            - type: object
+              properties:
+                type: {const: page_id}
+                page_id: {type: string, format: uuid}
+              required: [type, page_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: database_id}
+                database_id: {type: string, format: uuid}
+              required: [type, database_id]
+              additionalProperties: true
+            - type: object
+              properties:
+                type: {const: workspace}
+              required: [type]
+              additionalProperties: true
+        sortObject:
+          type: object
+          properties:
+            property: {type: string}
+            direction:
+              type: string
+              enum: [ascending, descending]
+          required: [property, direction]
+          additionalProperties: true
+        paragraphBlockRequest:
+          type: object
+          properties:
+            paragraph:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [paragraph]
+          additionalProperties: false
+        bulletedListItemBlockRequest:
+          type: object
+          properties:
+            bulleted_list_item:
+              type: object
+              properties:
+                rich_text:
+                  type: array
+                  items: {$ref: '#/$defs/richTextRequest'}
+              required: [rich_text]
+              additionalProperties: false
+            type:
+              type: string
+              enum: [bulleted_list_item]
+          additionalProperties: false
+        blockObjectRequest:
+          anyOf:
+            - {$ref: '#/$defs/paragraphBlockRequest'}
+            - {$ref: '#/$defs/bulletedListItemBlockRequest'}
+      type: object
+      properties:
+        page_id: {type: string, format: uuid}
+        type:
+          type: string
+          enum: [replace_content, update_content, insert_content, replace_content_range]
+        replace_content:
+          anyOf:
+            - type: object
+              properties:
+                new_str: {type: string}
+                allow_deleting_content: {type: boolean}
+              required: [new_str]
+              additionalProperties: true
+            - {type: string}
+        update_content:
+          anyOf:
+            - type: object
+              properties:
+                content_updates:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      old_str: {type: string}
+                      new_str: {type: string}
+                      replace_all_matches: {type: boolean}
+                    required: [old_str, new_str]
+                    additionalProperties: true
+                allow_deleting_content: {type: boolean}
+              required: [content_updates]
+              additionalProperties: true
+            - {type: string}
+        insert_content:
+          anyOf:
+            - type: object
+              properties:
+                content: {type: string}
+                after: {type: string}
+                position:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum: [start, end]
+                  additionalProperties: true
+              required: [content]
+              additionalProperties: true
+            - {type: string}
+        replace_content_range:
+          anyOf:
+            - type: object
+              properties:
+                content: {type: string}
+                content_range: {type: string}
+                allow_deleting_content: {type: boolean}
+              required: [content, content_range]
+              additionalProperties: true
+            - {type: string}
+      required: [page_id, type]

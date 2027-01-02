@@ -1,10 +1,9 @@
 id: dbt
 name: dbt MCP Server
 description: >
-  Official dbt Labs MCP server for analytics engineering workflows. Lets AI agents run dbt commands
-  (build, run, test), inspect models and lineage via the dbt project, and query the Semantic Layer
-  and Discovery API in dbt Cloud. Useful for transforming data, validating models, and answering
-  metric questions grounded in governed definitions.
+  dbt Labs’ MCP server exposes documentation, metadata, Semantic Layer and job tools. The list reflects startup
+  without a local project. Configure DBT_HOST and sign in for platform access. For CLI tools, set both DBT_PROJECT_DIR
+  and DBT_PATH. Available tools vary by enabled features and credentials. Setup guide https://docs.getdbt.com/docs/dbt-ai/setup-local-mcp
 author:
   name: dbt Labs
   github: dbt-labs
@@ -19,48 +18,736 @@ tags:
   - semantic-layer
   - data
   - transformation
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: run_models
-    description: Run dbt models with optional selectors and return execution results.
-    input_schema:
-      type: object
-      properties:
-        select:
-          type: string
-          description: dbt node selection syntax (e.g., a model or tag)
-  - name: query_metrics
-    description: Query the dbt Semantic Layer for governed metrics and dimensions.
-    input_schema:
-      type: object
-      properties:
-        metrics:
-          type: array
-          description: Metric names to query
-          items:
-            type: string
-        group_by:
-          type: array
-          description: Dimensions to group by
-          items:
-            type: string
-      required:
-        - metrics
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   command: uvx
   args:
-    - "dbt-mcp"
+    - dbt-mcp==2.10.4
+  pip: dbt-mcp
 env_vars:
   - name: DBT_HOST
-    description: dbt Cloud host (for Semantic Layer/Discovery API)
+    description: Hostname for dbt platform access
     required: false
   - name: DBT_TOKEN
-    description: dbt Cloud service token
+    description: dbt access token for non-interactive platform authentication
     required: false
   - name: DBT_PROJECT_DIR
-    description: Path to the local dbt project directory
+    description: Absolute path to the local dbt project, paired with DBT_PATH
+    required: false
+  - name: DBT_PATH
+    description: Absolute path to the dbt executable for CLI tools
     required: false
 license: Apache-2.0
-version: "0.5.0"
+version: 2.10.4
 stars: 640
+tools:
+  - name: search_product_docs
+    description: Search the dbt product documentation at docs.getdbt.com for pages matching a query.
+    input_schema:
+      additionalProperties: false
+      properties:
+        query: {type: string}
+      required: [query]
+      type: object
+  - name: get_product_doc_pages
+    description: Retrieve the Markdown content of one or more dbt documentation pages from docs.getdbt.com.
+    input_schema:
+      additionalProperties: false
+      properties:
+        paths:
+          items: {type: string}
+          type: array
+        query:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [paths]
+      type: object
+  - name: list_metrics
+    description: List metrics from the dbt Semantic Layer.
+    input_schema:
+      additionalProperties: false
+      properties:
+        search:
+          anyOf:
+            - {type: string}
+            - items: {type: string}
+              type: array
+            - {type: 'null'}
+          default: null
+        meta_filter:
+          anyOf:
+            - {additionalProperties: true, type: object}
+            - {type: 'null'}
+          default: null
+        page_num: {default: 1, minimum: 1, type: integer}
+        page_size: {default: 50, maximum: 100, minimum: 1, type: integer}
+      type: object
+  - name: list_saved_queries
+    description: List all saved queries from the dbt Semantic Layer.
+    input_schema:
+      additionalProperties: false
+      properties:
+        search:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        page_num: {default: 1, minimum: 1, type: integer}
+        page_size: {default: 50, maximum: 100, minimum: 1, type: integer}
+      type: object
+  - name: get_dimensions
+    description: Get dimensions.
+    input_schema:
+      additionalProperties: false
+      properties:
+        metrics:
+          items: {type: string}
+          type: array
+        search:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        page_num: {default: 1, minimum: 1, type: integer}
+        page_size: {default: 50, maximum: 100, minimum: 1, type: integer}
+      required: [metrics]
+      type: object
+  - name: get_entities
+    description: Get entities.
+    input_schema:
+      additionalProperties: false
+      properties:
+        metrics:
+          items: {type: string}
+          type: array
+        search:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        page_num: {default: 1, minimum: 1, type: integer}
+        page_size: {default: 50, maximum: 100, minimum: 1, type: integer}
+      required: [metrics]
+      type: object
+  - name: get_dimension_values
+    description: Get dimension values.
+    input_schema:
+      additionalProperties: false
+      properties:
+        dimension: {type: string}
+        metrics:
+          anyOf:
+            - items: {type: string}
+              type: array
+            - {type: 'null'}
+          default: null
+        limit: {default: 100, minimum: 1, type: integer}
+      required: [dimension]
+      type: object
+  - name: query_metrics
+    description: Query metrics.
+    input_schema:
+      $defs:
+        GroupByParam:
+          additionalProperties: false
+          properties:
+            name: {type: string}
+            type: {$ref: '#/$defs/GroupByType'}
+            grain:
+              anyOf:
+                - {type: string}
+                - {type: 'null'}
+              default: null
+          required: [name, type]
+          type: object
+        GroupByType:
+          enum: [dimension, time_dimension, entity]
+          type: string
+        OrderByParam:
+          additionalProperties: false
+          properties:
+            name: {type: string}
+            descending: {default: false, type: boolean}
+            grain:
+              anyOf:
+                - {type: string}
+                - {type: 'null'}
+              default: null
+          required: [name]
+          type: object
+      additionalProperties: false
+      properties:
+        metrics:
+          items: {type: string}
+          type: array
+        group_by:
+          anyOf:
+            - items: {$ref: '#/$defs/GroupByParam'}
+              type: array
+            - {type: 'null'}
+          default: null
+        order_by:
+          anyOf:
+            - items: {$ref: '#/$defs/OrderByParam'}
+              type: array
+            - {type: 'null'}
+          default: null
+        where:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        limit:
+          anyOf:
+            - {type: integer}
+            - {type: 'null'}
+          default: null
+      required: [metrics]
+      type: object
+  - name: get_metrics_compiled_sql
+    description: Get metrics compiled SQL.
+    input_schema:
+      $defs:
+        GroupByParam:
+          additionalProperties: false
+          properties:
+            name: {type: string}
+            type: {$ref: '#/$defs/GroupByType'}
+            grain:
+              anyOf:
+                - {type: string}
+                - {type: 'null'}
+              default: null
+          required: [name, type]
+          type: object
+        GroupByType:
+          enum: [dimension, time_dimension, entity]
+          type: string
+        OrderByParam:
+          additionalProperties: false
+          properties:
+            name: {type: string}
+            descending: {default: false, type: boolean}
+            grain:
+              anyOf:
+                - {type: string}
+                - {type: 'null'}
+              default: null
+          required: [name]
+          type: object
+      additionalProperties: false
+      properties:
+        metrics:
+          items: {type: string}
+          type: array
+        group_by:
+          anyOf:
+            - items: {$ref: '#/$defs/GroupByParam'}
+              type: array
+            - {type: 'null'}
+          default: null
+        order_by:
+          anyOf:
+            - items: {$ref: '#/$defs/OrderByParam'}
+              type: array
+            - {type: 'null'}
+          default: null
+        where:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        limit:
+          anyOf:
+            - {type: integer}
+            - {type: 'null'}
+          default: null
+      required: [metrics]
+      type: object
+  - name: get_mart_models
+    description: Get the name and description of all mart models in the environment.
+    input_schema:
+      additionalProperties: false
+      properties:
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        after:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_all_models
+    description: Get a page of dbt model names and descriptions in the environment.
+    input_schema:
+      additionalProperties: false
+      properties:
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        after:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_node_details
+    description: Retrieves full details for a dbt resource by type and name or unique ID.
+    input_schema:
+      $defs:
+        AppliedResourceType:
+          enum:
+            - model
+            - source
+            - exposure
+            - test
+            - seed
+            - snapshot
+            - macro
+            - semantic_model
+          type: string
+      additionalProperties: false
+      properties:
+        resource_type: {$ref: '#/$defs/AppliedResourceType'}
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [resource_type]
+      type: object
+  - name: get_model_details
+    description: Legacy dbt tool for model details. Its replacement is get_node_details.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_model_parents
+    description: Legacy dbt tool for model parents. Its replacement is get_lineage.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_model_children
+    description: Legacy dbt tool for model children. Its replacement is get_lineage.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_model_health
+    description: Get model health.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_model_performance
+    description: Get model performance.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        num_runs: {default: 1, maximum: 100, minimum: 1, type: integer}
+        include_tests: {default: false, type: boolean}
+      type: object
+  - name: get_lineage
+    description: Retrieves the lineage graph for a dbt resource.
+    input_schema:
+      $defs:
+        LineageDirection:
+          enum: [upstream, downstream, both]
+          type: string
+        LineageResourceType:
+          enum:
+            - Model
+            - Source
+            - Seed
+            - Snapshot
+            - Exposure
+            - Metric
+            - SemanticModel
+            - SavedQuery
+            - Test
+          type: string
+      additionalProperties: false
+      properties:
+        unique_id: {type: string}
+        types:
+          anyOf:
+            - items: {$ref: '#/$defs/LineageResourceType'}
+              type: array
+            - {type: 'null'}
+          default: null
+        depth: {default: 1, type: integer}
+        direction: {$ref: '#/$defs/LineageDirection', default: both}
+        limit: {default: 100, maximum: 10000, minimum: 1, type: integer}
+      required: [unique_id]
+      type: object
+  - name: get_exposures
+    description: Get the id, name, description, and url of all exposures in the dbt environment.
+    input_schema:
+      additionalProperties: false
+      properties:
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        after:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_exposure_details
+    description: Legacy dbt tool for exposure details. Its replacement is get_node_details.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_all_sources
+    description: Get the name, description, and metadata of all dbt sources in the environment.
+    input_schema:
+      additionalProperties: false
+      properties:
+        source_names:
+          anyOf:
+            - items: {type: string}
+              type: array
+            - {type: 'null'}
+          default: null
+        unique_ids:
+          anyOf:
+            - items: {type: string}
+              type: array
+            - {type: 'null'}
+          default: null
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        after:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_source_details
+    description: Legacy dbt tool for source details. Its replacement is get_node_details.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_all_macros
+    description: Get the name, description, and package name of all dbt macros in the environment.
+    input_schema:
+      additionalProperties: false
+      properties:
+        package_names:
+          anyOf:
+            - items: {type: string}
+              type: array
+            - {type: 'null'}
+          default: null
+        return_package_names_only: {default: false, type: boolean}
+        include_default_dbt_packages: {default: false, type: boolean}
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        after:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_macro_details
+    description: Legacy dbt tool for macro details. Its replacement is get_node_details.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_seed_details
+    description: Legacy dbt tool for seed details. Its replacement is get_node_details.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_semantic_model_details
+    description: Legacy dbt tool for semantic model details. Its replacement is get_node_details.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_snapshot_details
+    description: Legacy dbt tool for snapshot details. Its replacement is get_node_details.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_test_details
+    description: Legacy dbt tool for test details. Its replacement is get_node_details.
+    input_schema:
+      additionalProperties: false
+      properties:
+        name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        unique_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: list_projects
+    description: List all active projects in the dbt Cloud account.
+    input_schema:
+      additionalProperties: false
+      properties:
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        offset: {default: 0, minimum: 0, type: integer}
+      type: object
+  - name: list_jobs
+    description: List jobs in a project, a configured environment, or across the account.
+    input_schema:
+      additionalProperties: false
+      properties:
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        offset: {default: 0, minimum: 0, type: integer}
+      type: object
+  - name: get_job_details
+    description: Get detailed information for a specific dbt job.
+    input_schema:
+      additionalProperties: false
+      properties:
+        job_id: {type: integer}
+      required: [job_id]
+      type: object
+  - name: trigger_job_run
+    description: Trigger job run.
+    input_schema:
+      additionalProperties: false
+      properties:
+        job_id: {type: integer}
+        cause: {default: Triggered by dbt MCP, type: string}
+        git_branch:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        git_sha:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        schema_override:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        steps_override:
+          anyOf:
+            - items: {type: string}
+              type: array
+            - {type: 'null'}
+          default: null
+        dbt_version_override:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [job_id]
+      type: object
+  - name: list_jobs_runs
+    description: List all job runs in a dbt platform account with optional filtering.
+    input_schema:
+      $defs:
+        JobRunStatus:
+          enum: [queued, starting, running, success, error, cancelled]
+          type: string
+      additionalProperties: false
+      properties:
+        job_id:
+          anyOf:
+            - {exclusiveMinimum: 0, type: integer}
+            - {type: 'null'}
+          default: null
+        status:
+          anyOf:
+            - {$ref: '#/$defs/JobRunStatus'}
+            - {type: 'null'}
+          default: null
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        offset: {default: 0, minimum: 0, type: integer}
+        order_by:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: get_job_run_details
+    description: Get detailed information for a specific dbt job run.
+    input_schema:
+      additionalProperties: false
+      properties:
+        run_id: {type: integer}
+      required: [run_id]
+      type: object
+  - name: cancel_job_run
+    description: Cancel a currently running or queued dbt run.
+    input_schema:
+      additionalProperties: false
+      properties:
+        run_id: {type: integer}
+      required: [run_id]
+      type: object
+  - name: retry_job_run
+    description: Retry a failed dbt job run from the point of failure.
+    input_schema:
+      additionalProperties: false
+      properties:
+        run_id: {type: integer}
+      required: [run_id]
+      type: object
+  - name: list_job_run_artifacts
+    description: List all available artifacts for a completed dbt job run.
+    input_schema:
+      additionalProperties: false
+      properties:
+        run_id: {type: integer}
+      required: [run_id]
+      type: object
+  - name: get_job_run_artifacts
+    description: Get a specific artifact file from a dbt job run.
+    input_schema:
+      additionalProperties: false
+      properties:
+        run_id: {type: integer}
+        artifact_path: {type: string}
+        step:
+          anyOf:
+            - {minimum: 1, type: integer}
+            - {type: 'null'}
+          default: null
+        jq_filter:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [run_id, artifact_path]
+      type: object
+  - name: get_job_run_error
+    description: Get job run error.
+    input_schema:
+      additionalProperties: false
+      properties:
+        run_id: {type: integer}
+        include_warnings: {default: false, type: boolean}
+        warning_only: {default: false, type: boolean}
+      required: [run_id]
+      type: object

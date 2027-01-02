@@ -1,29 +1,21 @@
 id: neverapply
 name: NeverApply
 description: >
-  NeverApply's hosted MCP server lets Claude, Cursor, Cline and other MCP clients
-  search jobs, tailor resumes, answer screening questions, prepare for interviews,
-  and apply to jobs the member approves. Remote Streamable HTTP endpoint at
-  https://neverapply.co/mcp. Start with guest job search: search_jobs and get_job
-  work without signing in (at most 10 results, no match scores). Signed-in access
-  uses OAuth 2.1 (PKCE, with CIMD or dynamic client registration). mcp:read covers
-  matches, profile, applications and the Relay Inbox. mcp:write covers profile
-  edits, resume upload and saved answers. Applying needs the mcp:apply scope,
-  credits, a paid plan, and the member's approval of that specific job. A standing
-  send grant for one connected assistant still requires approval of each job.
-  Without that grant, a selected job stays held until the member separately
-  approves it before it is sent. Resume data and screening answers can be sent to
-  NeverApply and, when an application is submitted, to the employer. Privacy
-  policy: https://neverapply.co/privacy. Docs: https://neverapply.co/features/mcp.
-  Authorization: https://neverapply.co/auth.md. The linked repository holds the
-  public connection config and client plugins, not the hosted server
-  implementation.
+  NeverApply's hosted MCP server lets Claude, Cursor, Cline and other MCP clients search jobs, tailor resumes, answer
+  screening questions, prepare for interviews, and apply to jobs the member approves. Remote Streamable HTTP endpoint
+  at https://neverapply.co/mcp. Start with guest job search: search_jobs and get_job work without signing in (at
+  most 10 results, no match scores). Signed-in access uses OAuth 2.1 (PKCE, with CIMD or dynamic client registration).
+  mcp:read covers matches, profile, applications and the Relay Inbox. mcp:write covers profile edits, resume upload
+  and saved answers. Applying needs the mcp:apply scope, credits, a paid plan, and the member's approval of that
+  specific job. A standing send grant for one connected assistant still requires approval of each job. Without that
+  grant, a selected job stays held until the member separately approves it before it is sent. Resume data and screening
+  answers can be sent to NeverApply and, when an application is submitted, to the employer. Privacy policy: https://neverapply.co/privacy.
+  Docs: https://neverapply.co/features/mcp. Authorization: https://neverapply.co/auth.md. The linked repository
+  holds the public connection config and client plugins, not the hosted server implementation.
 author:
   name: NeverApply
   github: kasovy
 repository: https://github.com/kasovy/neverapply-mcp
-install:
-  url: https://neverapply.co/mcp
 transport:
   - http-streaming
 category: Productivity
@@ -34,6 +26,311 @@ tags:
   - career
   - remote-mcp
   - oauth
-created_at: "2026-11-01T13:15:00.000Z"
-updated_at: "2026-12-26T00:00:00.000Z"
+created_at: '2026-11-01T13:15:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
+install:
+  url: https://neverapply.co/mcp
 license: MIT
+version: 1.0.0
+tools:
+  - name: search_jobs
+    description: Search for open positions.
+    input_schema:
+      properties:
+        query: {maxLength: 200, type: string}
+        countries:
+          maxItems: 20
+          items: {pattern: '^[a-zA-Z]{2}$', type: string}
+          type: array
+        city: {maxLength: 120, type: string}
+        remote_scope:
+          enum: [global, country]
+          type: string
+        work_mode:
+          enum: [remote, hybrid, onsite]
+          type: string
+        seniority:
+          enum: [entry, mid, senior, lead, executive]
+          type: string
+        salary_floor: {minimum: 0, type: integer}
+        posted_within: {minimum: 1, maximum: 365, type: integer}
+        page: {minimum: 1, maximum: 10, type: integer}
+      type: object
+  - name: get_matches
+    description: Retrieve job matches for the signed-in member.
+    input_schema:
+      properties:
+        cursor:
+          maxLength: 200
+          type: [string, 'null']
+      type: object
+  - name: get_job
+    description: Read the details of a job posting.
+    input_schema:
+      properties:
+        listing_id: {minimum: 1, type: integer}
+      type: object
+      required: [listing_id]
+  - name: get_profile
+    description: Retrieve the member’s profile.
+    input_schema:
+      type: object
+      properties: {}
+  - name: list_applications
+    description: List applications tracked by NeverApply.
+    input_schema:
+      properties:
+        status:
+          enum:
+            - saved
+            - applied
+            - interview
+            - offer
+            - rejected
+            - ready_to_send
+            - needs_answer
+            - not_sent
+            - stale
+          type: string
+        limit: {minimum: 1, maximum: 20, type: integer}
+        cursor:
+          maxLength: 200
+          type: [string, 'null']
+        stale_days:
+          minimum: 1
+          maximum: 365
+          type: [integer, 'null']
+      type: object
+  - name: get_application
+    description: Retrieve a specific job application.
+    input_schema:
+      properties:
+        application_id: {minimum: 1, type: integer}
+        run_id: {minimum: 1, type: integer}
+      type: object
+  - name: search_inbox
+    description: Search the member’s Relay Inbox.
+    input_schema:
+      properties:
+        label:
+          enum:
+            - application_confirmation
+            - incomplete_application
+            - interview_invite
+            - interview_follow_up
+            - interview_feedback
+            - assessment_invite
+            - assessment_result
+            - eeo_form
+            - rejection
+            - hired
+            - other
+          type: [string, 'null']
+        search:
+          maxLength: 120
+          type: [string, 'null']
+        unread_only: {type: boolean}
+        needs_you_only: {type: boolean}
+        limit: {minimum: 1, maximum: 25, type: integer}
+      type: object
+  - name: read_inbox_message
+    description: Read a message in the Relay Inbox.
+    input_schema:
+      properties:
+        relay_message_id: {minimum: 1, type: integer}
+      type: object
+      required: [relay_message_id]
+  - name: update_profile
+    description: Update the member’s profile.
+    input_schema:
+      properties:
+        first_name: {minLength: 1, maxLength: 60, type: string}
+        last_name: {minLength: 1, maxLength: 60, type: string}
+        roles:
+          minItems: 1
+          maxItems: 20
+          items: {maxLength: 120, type: string}
+          type: array
+        locations:
+          maxItems: 10
+          items: {maxLength: 150, type: string}
+          type: array
+        location_country_codes: {type: object}
+        remote_only: {type: boolean}
+        work_mode:
+          enum: [remote, hybrid, onsite]
+          type: string
+        include_worldwide_remote: {type: boolean}
+        worldwide: {type: boolean}
+        remote_reach:
+          enum: [home, anywhere]
+          type: string
+        residence_city: {maxLength: 120, type: string}
+        residence_country: {type: string}
+        residence_state:
+          maxLength: 120
+          type: [string, 'null']
+        residence_postal_code:
+          maxLength: 20
+          type: [string, 'null']
+        residence_street_address:
+          maxLength: 200
+          type: [string, 'null']
+        work_statuses: {type: object}
+        citizenships:
+          maxItems: 10
+          items: {type: string}
+          type: array
+        experience_band:
+          enum: [0 to 2 years, 3 to 5 years, 6 to 9 years, 10+ years]
+          type: string
+        urgency:
+          enum: [Right away, In 2 to 4 weeks, In 1 to 3 months, Just looking]
+          type: string
+        salary_floor_amount:
+          minimum: 0
+          maximum: 1000000000
+          type: [number, 'null']
+        salary_floor_period:
+          enum: [hour, day, week, month, year]
+          type: string
+        salary_floor_currency: {type: string}
+        top_skills:
+          maxItems: 12
+          items: {maxLength: 60, type: string}
+          type: array
+        languages:
+          maxItems: 30
+          items:
+            properties:
+              code: {type: string}
+              level:
+                enum: [basic, conversational, professional, fluent, native, null]
+                type: [string, 'null']
+            type: object
+            required: [code, level]
+          type: array
+        sending_mode:
+          enum: [send, ask]
+          type: string
+      type: object
+  - name: upload_resume
+    description: Upload a resume to the member’s account.
+    input_schema:
+      properties:
+        text: {maxLength: 65536, type: string}
+        pdf_url: {maxLength: 2048, type: string}
+        cv_upload_id: {minimum: 1, type: integer}
+      type: object
+  - name: save_answer
+    description: Store a reusable screening answer.
+    input_schema:
+      properties:
+        action:
+          enum: [save, confirm, delete]
+          type: string
+        key:
+          enum:
+            - notice_period
+            - timezone_flexibility
+            - relocation_willingness
+            - open_source_summary
+            - driving_license
+            - security_clearance
+            - earliest_start_date
+            - date_of_birth
+            - gpa
+            - references
+            - licenses_certifications
+            - remote_equipment
+            - work_schedule
+            - whatsapp_number
+            - legal_working_age
+            - restrictive_covenant
+          type: string
+        value: {maxLength: 500, type: string}
+        canonical_params: {type: object}
+        fact_id: {minimum: 1, type: integer}
+      type: object
+      required: [action]
+  - name: prepare_interview
+    description: Prepare for an interview with a prospective employer.
+    input_schema:
+      properties:
+        application_id: {minimum: 1, type: integer}
+        listing_id: {minimum: 1, type: integer}
+      type: object
+  - name: tailor_resume
+    description: Adapt a resume to a job posting.
+    input_schema:
+      properties:
+        listing_id: {minimum: 1, type: integer}
+      type: object
+      required: [listing_id]
+  - name: send_feedback
+    description: Submit feedback to NeverApply.
+    input_schema:
+      properties:
+        category:
+          enum: [bug, bad_listing_data, match_quality, feature_request, support]
+          type: string
+        comment: {maxLength: 2000, type: string}
+        listing_id:
+          type: [integer, 'null']
+        run_id:
+          type: [integer, 'null']
+      type: object
+      required: [category, comment]
+  - name: update_application_stage
+    description: Update the recorded stage of an application.
+    input_schema:
+      properties:
+        application_id: {minimum: 1, type: integer}
+        stage:
+          enum: [applied, interview, offer, rejected]
+          type: string
+      type: object
+      required: [application_id, stage]
+  - name: answer_screening_question
+    description: Provide an answer to an application screening question.
+    input_schema:
+      properties:
+        run_id: {minimum: 1, type: integer}
+        review_version: {maxLength: 100, type: string}
+        choices:
+          minItems: 1
+          maxItems: 100
+          items:
+            properties:
+              question_id: {type: string}
+              choice_id: {type: string}
+            type: object
+            required: [question_id, choice_id]
+          type: array
+      type: object
+      required: [run_id, review_version, choices]
+  - name: apply_to_job
+    description: Start the application process for a selected job.
+    input_schema:
+      properties:
+        listing_id: {minimum: 1, type: integer}
+        job_approved: {type: boolean}
+        idempotency_key: {minLength: 1, maxLength: 200, type: string}
+        resume_variant_id: {minimum: 1, type: integer}
+        resume_source:
+          enum: [uploaded]
+          type: string
+      type: object
+      required: [listing_id, job_approved, idempotency_key]
+  - name: approve_application
+    description: Approve the submission of a specific application.
+    input_schema:
+      properties:
+        run_id: {type: integer}
+        review_version: {type: string}
+        job_approved: {type: boolean}
+        decision:
+          enum: [send, dismiss]
+          type: string
+      type: object
+      required: [run_id, review_version, job_approved, decision]

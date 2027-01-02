@@ -1,10 +1,10 @@
 id: resend
 name: Resend MCP Server
 description: >
-  Integrates Resend email delivery service with AI agents through the Model Context
-  Protocol. Enables sending transactional emails, managing email templates, tracking
-  delivery status, and handling domains. Supports HTML and React Email templates for
-  building beautiful transactional and marketing emails programmatically.
+  Integrates Resend email delivery service with AI agents through the Model Context Protocol. Enables sending transactional
+  emails, managing email templates, tracking delivery status, and handling domains. Supports HTML and React Email
+  templates for building beautiful transactional and marketing emails programmatically. This local server authenticates
+  with RESEND_API_KEY. Restrict the key to the resources needed for your workflow.
 author:
   name: Resend
   github: resend
@@ -19,85 +19,2277 @@ tags:
   - smtp
   - templates
   - communication
-created_at: "2026-04-10T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
-tools:
-  - name: send_email
-    description: Send a transactional email through Resend with HTML content or a template.
-    input_schema:
-      type: object
-      properties:
-        from:
-          type: string
-          description: Sender email address (must be from a verified domain)
-        to:
-          type: array
-          items:
-            type: string
-          description: Recipient email addresses
-        subject:
-          type: string
-          description: Email subject line
-        html:
-          type: string
-          description: HTML content of the email
-        text:
-          type: string
-          description: Plain text fallback content
-        reply_to:
-          type: string
-          description: Reply-to email address
-      required:
-        - from
-        - to
-        - subject
-  - name: get_email
-    description: Retrieve the status and details of a sent email by its ID.
-    input_schema:
-      type: object
-      properties:
-        email_id:
-          type: string
-          description: Resend email ID
-      required:
-        - email_id
-  - name: list_domains
-    description: List all verified domains configured in the Resend account.
-    input_schema:
-      type: object
-      properties: {}
-  - name: create_batch
-    description: Send a batch of up to 100 emails in a single API call.
-    input_schema:
-      type: object
-      properties:
-        emails:
-          type: array
-          items:
-            type: object
-            properties:
-              from:
-                type: string
-              to:
-                type: array
-                items:
-                  type: string
-              subject:
-                type: string
-              html:
-                type: string
-          description: Array of email objects to send
-      required:
-        - emails
+created_at: '2026-04-10T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   command: npx
   args:
-    - "-y"
-    - "@resend/mcp-server"
+    - -y
+    - resend-mcp@2.41.0
+  npm: resend-mcp
 env_vars:
   - name: RESEND_API_KEY
     description: Resend API key for authentication
     required: true
 license: MIT
-version: "0.4.1"
+version: 2.41.0
 stars: 1680
+tools:
+  - name: get-tiptap-json-content
+    description: Retrieve the existing TipTap JSON content of a broadcast or template, optionally bundled with the
+      TipTap schema reference.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        resource_type:
+          type: string
+          enum: [broadcast, template]
+        resource_id: {type: string, minLength: 1}
+        include_schema: {default: true, type: boolean}
+      required: [resource_type, resource_id]
+  - name: connect-to-editor
+    description: Show agent presence in the Resend dashboard editor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        resource_type:
+          type: string
+          enum: [broadcast, template]
+        resource_id: {type: string, minLength: 1}
+        agent_name: {type: string}
+      required: [resource_type, resource_id]
+  - name: disconnect-from-editor
+    description: Remove agent presence from the Resend dashboard editor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: create-api-key
+    description: Create a new API key in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        name: {type: string, minLength: 1}
+        permission:
+          type: string
+          enum: [full_access, sending_access]
+        domainId: {type: string}
+      required: [name]
+  - name: list-api-keys
+    description: List all API keys from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: update-api-key
+    description: Rename an existing API key in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+      required: [id, name]
+  - name: remove-api-key
+    description: Remove an API key by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: create-automation
+    description: Create an automation workflow that triggers on events and executes a sequence of steps.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        name: {type: string, minLength: 1}
+        status:
+          type: string
+          enum: [enabled, disabled]
+        workflow:
+          type: object
+          properties:
+            steps:
+              type: array
+              items:
+                type: object
+                properties:
+                  key: {type: string}
+                  type: {type: string}
+                  config:
+                    type: object
+                    propertyNames: {type: string}
+                    additionalProperties: {}
+                  next:
+                    type: [string, 'null']
+                  branches:
+                    type: object
+                    propertyNames: {type: string}
+                    additionalProperties:
+                      type: [string, 'null']
+                required: [key, type, config]
+          required: [steps]
+      required: [name, workflow]
+  - name: update-automation
+    description: Update an automation's name, status, or workflow.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string}
+        status:
+          type: string
+          enum: [enabled, disabled]
+        workflow:
+          type: object
+          properties:
+            steps:
+              type: array
+              items:
+                type: object
+                properties:
+                  key: {type: string}
+                  type: {type: string}
+                  config:
+                    type: object
+                    propertyNames: {type: string}
+                    additionalProperties: {}
+                  next:
+                    type: [string, 'null']
+                  branches:
+                    type: object
+                    propertyNames: {type: string}
+                    additionalProperties:
+                      type: [string, 'null']
+                required: [key, type, config]
+          required: [steps]
+      required: [id]
+  - name: get-automation
+    description: Get details of a specific automation (with its workflow) or list all automations.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+        status:
+          type: string
+          enum: [enabled, disabled]
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: duplicate-automation
+    description: Duplicate an existing automation by ID or Resend dashboard URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: remove-automation
+    description: Remove an automation by ID or Resend dashboard URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: get-automation-runs
+    description: List runs for an automation, or get details of a specific run.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        automationId: {type: string, minLength: 1}
+        runId: {type: string}
+        status:
+          type: string
+          enum: [running, quota_exceeded, completed, failed, cancelled, skipped]
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+      required: [automationId]
+  - name: stop-automation
+    description: Stop an automation so it starts no new runs.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        drain: {type: boolean}
+      required: [id]
+  - name: cancel-automation-run
+    description: Cancel one automation run that has not finished (status running or quota_exceeded).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        automationId: {type: string, minLength: 1}
+        runId: {type: string, minLength: 1}
+      required: [automationId, runId]
+  - name: retry-automation-run
+    description: Retry one automation run.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        automationId: {type: string, minLength: 1}
+        runId: {type: string, minLength: 1}
+      required: [automationId, runId]
+  - name: create-broadcast
+    description: Create a broadcast campaign (one email sent to an entire segment).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        name: {type: string, minLength: 1}
+        segmentId: {type: string, minLength: 1}
+        subject: {type: string, minLength: 1}
+        text: {type: string}
+        html: {type: string}
+        previewText: {type: string}
+        from: {type: string, minLength: 1}
+        replyTo:
+          type: array
+          items: {type: string}
+      required: [name, segmentId, subject, from]
+  - name: send-broadcast
+    description: Send (or schedule) an existing broadcast by ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+        scheduledAt: {type: string}
+      required: [broadcastId]
+  - name: list-broadcasts
+    description: List all broadcast campaigns (newsletters/bulk emails to audiences) with ID, name, audience, status,
+      timestamps.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: get-broadcast
+    description: Get broadcast.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+      required: [broadcastId]
+  - name: cancel-broadcast
+    description: Cancel a queued or scheduled broadcast by ID or Resend dashboard URL, without removing it.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+      required: [broadcastId]
+  - name: duplicate-broadcast
+    description: Duplicate a broadcast by ID or Resend dashboard URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+      required: [broadcastId]
+  - name: remove-broadcast
+    description: Remove a broadcast by ID or Resend dashboard URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+      required: [broadcastId]
+  - name: compose-broadcast
+    description: Set the TipTap JSON content of a broadcast, enabling it to be edited visually in the Resend dashboard
+      editor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+        content:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {}
+        subject: {type: string}
+        previewText: {type: string}
+        name: {type: string}
+      required: [broadcastId, content]
+  - name: update-broadcast
+    description: Update broadcast metadata by ID or Resend dashboard URL (name, subject, from, html, text, segment,
+      preview text, reply-to).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+        name: {type: string}
+        segmentId: {type: string}
+        from: {type: string}
+        html: {type: string}
+        text: {type: string}
+        subject: {type: string}
+        replyTo:
+          type: array
+          items: {type: string}
+        previewText: {type: string}
+      required: [broadcastId]
+  - name: list-broadcast-clicked-links
+    description: List the links clicked in a broadcast, ranked by total clicks.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+        before: {type: string, minLength: 1}
+      required: [broadcastId]
+  - name: list-broadcast-recipients
+    description: List the individual recipients of a broadcast for a given event type (sent, delivered, opened,
+      clicked, bounced, complained, unsubscribed, suppressed).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        broadcastId: {type: string, minLength: 1}
+        type:
+          type: string
+          enum:
+            - sent
+            - delivered
+            - opened
+            - clicked
+            - bounced
+            - complained
+            - unsubscribed
+            - suppressed
+        email: {type: string}
+        bounceType:
+          type: string
+          enum: [permanent, transient, undetermined]
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+        before: {type: string, minLength: 1}
+      required: [broadcastId, type]
+  - name: create-contact-import
+    description: Bulk-import contacts from a CSV file into Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        filePath: {type: string}
+        content: {type: string}
+        url: {type: string}
+        filename: {type: string}
+        columnMap:
+          type: object
+          properties:
+            email: {type: string}
+            firstName: {type: string}
+            lastName: {type: string}
+            unsubscribed: {type: string}
+            properties:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties:
+                type: object
+                properties:
+                  column: {type: string}
+                  type:
+                    type: string
+                    enum: [string, number, boolean]
+                required: [column]
+        onConflict:
+          type: string
+          enum: [upsert, skip]
+        segmentIds:
+          type: array
+          items: {type: string}
+        topics:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string}
+              subscription:
+                type: string
+                enum: [opt_in, opt_out]
+            required: [id, subscription]
+  - name: get-contact-import
+    description: Get the status and counts of a contact import by ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+      required: [id]
+  - name: list-contact-imports
+    description: List contact imports from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+        status:
+          type: string
+          enum: [queued, in_progress, completed, failed]
+  - name: create-contact-property
+    description: Create a new contact property in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        key: {type: string, minLength: 1}
+        type:
+          type: string
+          enum: [string, number]
+        fallbackValue:
+          type: [string, number]
+      required: [key, type]
+  - name: list-contact-properties
+    description: List all contact properties from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: get-contact-property
+    description: Get a contact property by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        contactPropertyId: {type: string, minLength: 1}
+      required: [contactPropertyId]
+  - name: update-contact-property
+    description: Update an existing contact property in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        contactPropertyId: {type: string, minLength: 1}
+        fallbackValue:
+          type: [string, number, 'null']
+      required: [contactPropertyId, fallbackValue]
+  - name: remove-contact-property
+    description: Remove a contact property by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        contactPropertyId: {type: string, minLength: 1}
+      required: [contactPropertyId]
+  - name: create-contact
+    description: Create a new contact in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        firstName: {type: string}
+        lastName: {type: string}
+        unsubscribed: {type: boolean}
+        properties:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties:
+            type: [string, number, 'null']
+        segmentIds:
+          type: array
+          items: {type: string}
+        topics:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string}
+              subscription:
+                type: string
+                enum: [opt_in, opt_out]
+            required: [id, subscription]
+      required: [email]
+  - name: list-contacts
+    description: List contacts from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        segmentId: {type: string}
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: get-contact
+    description: Get a contact by ID or email from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+  - name: update-contact
+    description: Update a contact in Resend (by ID or email).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        firstName:
+          type: [string, 'null']
+        lastName:
+          type: [string, 'null']
+        unsubscribed: {type: boolean}
+        properties:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties:
+            type: [string, number, 'null']
+  - name: remove-contact
+    description: Remove a contact from Resend (by ID or email).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+  - name: add-contact-to-segment
+    description: Add a contact to a segment in Resend (by contact ID or email).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        contactId: {type: string}
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        segmentId: {type: string, minLength: 1}
+      required: [segmentId]
+  - name: remove-contact-from-segment
+    description: Remove a contact from a segment in Resend (by contact ID or email).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        contactId: {type: string}
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        segmentId: {type: string, minLength: 1}
+      required: [segmentId]
+  - name: list-contact-segments
+    description: List all segments a contact belongs to in Resend (by contact ID or email).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        contactId: {type: string}
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: list-contact-topics
+    description: List all topic subscriptions for a contact in Resend (by contact ID or email).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: update-contact-topics
+    description: Update topic subscriptions for a contact in Resend (by contact ID or email).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        topics:
+          minItems: 1
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string}
+              subscription:
+                type: string
+                enum: [opt_in, opt_out]
+            required: [id, subscription]
+      required: [topics]
+  - name: create-domain
+    description: Create a new domain in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        name: {type: string, minLength: 1}
+        region:
+          type: string
+          enum: [us-east-1, eu-west-1, sa-east-1, ap-northeast-1]
+        customReturnPath: {type: string}
+        openTracking: {type: boolean}
+        clickTracking: {type: boolean}
+        tls:
+          type: string
+          enum: [opportunistic, enforced]
+        trackingSubdomain: {type: string}
+        capabilities:
+          type: object
+          properties:
+            sending:
+              type: string
+              enum: [enabled, disabled]
+            receiving:
+              type: string
+              enum: [enabled, disabled]
+      required: [name]
+  - name: list-domains
+    description: List all domains from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: get-domain
+    description: Get a domain by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: get-domain-connect-link
+    description: Get one-click DNS setup links for a domain.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: update-domain
+    description: Update an existing domain in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        clickTracking: {type: boolean}
+        openTracking: {type: boolean}
+        tls:
+          type: string
+          enum: [opportunistic, enforced]
+        trackingSubdomain: {type: string}
+        capabilities:
+          type: object
+          properties:
+            sending:
+              type: string
+              enum: [enabled, disabled]
+            receiving:
+              type: string
+              enum: [enabled, disabled]
+      required: [id]
+  - name: remove-domain
+    description: Remove a domain by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: verify-domain
+    description: Trigger domain verification in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        scope:
+          type: array
+          items:
+            type: string
+            enum: [forge]
+      required: [id]
+  - name: enable-forge
+    description: Enable Forge for a domain in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        customReturnPath: {type: string}
+      required: [id]
+  - name: create-domain-claim
+    description: Start a claim for a domain another Resend account has already verified.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        name: {type: string, minLength: 1}
+        region:
+          type: string
+          enum: [us-east-1, eu-west-1, sa-east-1, ap-northeast-1]
+        customReturnPath: {type: string}
+        openTracking: {type: boolean}
+        clickTracking: {type: boolean}
+        trackingSubdomain: {type: string}
+      required: [name]
+  - name: get-domain-claim
+    description: Retrieve the latest claim for a domain by its placeholder Domain ID (the domain_id from create-domain-claim).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: verify-domain-claim
+    description: Trigger asynchronous DNS verification and ownership transfer for a domain claim, using the placeholder
+      Domain ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: send-email
+    description: Send a single transactional email to one or more recipients immediately (or schedule it).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        to:
+          minItems: 1
+          maxItems: 50
+          type: array
+          items: {type: string, minLength: 1}
+        subject: {type: string}
+        text: {type: string}
+        html: {type: string}
+        template:
+          type: object
+          properties:
+            id: {type: string, minLength: 1}
+            variables:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties:
+                type: [string, number]
+          required: [id]
+        cc:
+          type: array
+          items: {type: string, minLength: 1}
+        bcc:
+          type: array
+          items: {type: string, minLength: 1}
+        scheduledAt: {type: string}
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              filename: {type: string}
+              filePath: {type: string}
+              url: {type: string}
+              content: {type: string}
+              contentType: {type: string}
+              contentId: {type: string}
+            required: [filename]
+        tags:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              value: {type: string}
+            required: [name, value]
+        topicId: {type: string}
+        headers:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {type: string}
+        idempotencyKey: {type: string, minLength: 1, maxLength: 256}
+        from: {type: string, minLength: 1}
+        replyTo:
+          type: array
+          items: {type: string}
+      required: [to, from]
+  - name: list-emails
+    description: List recently sent emails (transactional emails sent via send-email) with metadata.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: get-email
+    description: Retrieve full details of a specific sent transactional email by ID, including message_id, HTML
+      and plain text content.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+      required: [id]
+  - name: list-received-emails
+    description: List received emails.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: get-received-email
+    description: Retrieve full details of a specific received email by ID, including HTML and plain text content,
+      headers, and raw email download URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+      required: [id]
+  - name: list-received-email-attachments
+    description: List all attachments from a specific received (inbox) email.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        emailId: {type: string}
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+      required: [emailId]
+  - name: get-received-email-attachment
+    description: Retrieve details of a specific attachment from a received email, including a time-limited download
+      URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        emailId: {type: string}
+        id: {type: string}
+      required: [emailId, id]
+  - name: cancel-email
+    description: Cancel a scheduled email that has not yet been sent.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+      required: [id]
+  - name: update-email
+    description: Reschedule a scheduled email by updating its scheduled send time.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+        scheduledAt: {type: string}
+      required: [id, scheduledAt]
+  - name: share-email
+    description: Create a shareable link for a sent or received email, so anyone with the link can view it without
+      Resend dashboard access.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string}
+        expiresIn: {type: string}
+      required: [id]
+  - name: get-email-metrics
+    description: Get email metrics.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        startDate: {type: string}
+        endDate: {type: string}
+        timezone: {type: string}
+        granularity:
+          type: string
+          enum: [hourly, daily, weekly, monthly]
+        metrics:
+          type: array
+          items:
+            type: string
+            enum:
+              - received
+              - delivered
+              - complained
+              - suppressed
+              - bounced
+              - bounced_transient
+              - bounced_permanent
+              - bounced_undetermined
+              - opened
+              - clicked
+              - unsubscribed
+              - delivery_delayed
+              - failed
+              - sent
+              - unique_opened
+              - unique_clicked
+              - delivery_rate
+              - open_rate
+              - click_rate
+              - bounce_rate
+              - complaint_rate
+              - unsubscribe_rate
+        dimensions:
+          type: array
+          items:
+            type: string
+            enum: [period, domain, email, broadcast]
+        domainId:
+          maxItems: 100
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+        emailId:
+          maxItems: 100
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+        broadcastId:
+          maxItems: 100
+          type: array
+          items:
+            type: string
+            format: uuid
+            pattern: ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$
+  - name: list-sent-email-attachments
+    description: List all attachments from a specific sent email (from send-email or list-emails).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        emailId: {type: string}
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+      required: [emailId]
+  - name: get-sent-email-attachment
+    description: Retrieve details of a specific attachment from a sent email, including a time-limited download
+      URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        emailId: {type: string}
+        id: {type: string}
+      required: [emailId, id]
+  - name: send-batch-emails
+    description: Send up to 100 transactional emails in one API call.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        emails:
+          minItems: 1
+          maxItems: 100
+          type: array
+          items:
+            type: object
+            properties:
+              to:
+                minItems: 1
+                maxItems: 50
+                type: array
+                items: {type: string, minLength: 1}
+              subject: {type: string}
+              text: {type: string}
+              html: {type: string}
+              from: {type: string}
+              replyTo:
+                type: array
+                items: {type: string}
+              cc:
+                type: array
+                items: {type: string, minLength: 1}
+              bcc:
+                type: array
+                items: {type: string, minLength: 1}
+              scheduledAt: {type: string}
+              tags:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    name: {type: string}
+                    value: {type: string}
+                  required: [name, value]
+              topicId: {type: string}
+              headers:
+                type: object
+                propertyNames: {type: string}
+                additionalProperties: {type: string}
+            required: [to, subject, text]
+        idempotencyKey: {type: string, minLength: 1, maxLength: 256}
+      required: [emails]
+  - name: send-event
+    description: Fire an event to trigger automations for a specific contact.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        event: {type: string, minLength: 1}
+        contactId: {type: string}
+        email: {type: string}
+        payload:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {}
+        idempotencyKey: {type: string, minLength: 1, maxLength: 256}
+      required: [event]
+  - name: manage-events
+    description: Create, list, get, update, or remove event definitions in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        action:
+          type: string
+          enum: [create, list, get, update, remove]
+        name: {type: string}
+        identifier: {type: string}
+        schema:
+          anyOf:
+            - type: object
+              propertyNames: {type: string}
+              additionalProperties:
+                type: string
+                enum: [string, number, boolean, date]
+            - {type: 'null'}
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+      required: [action]
+  - name: submit-feedback
+    description: Submit feedback about Resend or this MCP server to the Resend team.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        message: {type: string, minLength: 1, maxLength: 10000}
+        metadata:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {}
+      required: [message]
+  - name: create-inbox
+    description: Create an inbox in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        emailAddress:
+          type: string
+          format: email
+          pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        name: {type: string, minLength: 1, maxLength: 64}
+        forwarding: {type: boolean}
+        fromName: {type: string, minLength: 1, maxLength: 78}
+      required: [emailAddress]
+  - name: list-inboxes
+    description: List the Resend inboxes on the account.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+        before: {type: string, minLength: 1}
+  - name: get-inbox
+    description: Get inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+      required: [inboxId]
+  - name: update-inbox
+    description: Update an inbox in Resend by ID or email address.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        name: {type: string, minLength: 1, maxLength: 64}
+        fromName: {type: string, maxLength: 78}
+      required: [inboxId]
+  - name: remove-inbox
+    description: Remove an inbox by ID or email address from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+      required: [inboxId]
+  - name: list-inbox-threads
+    description: List the threads in one Resend inbox, the conversations that arrived at its address.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        folders:
+          anyOf:
+            - type: string
+              enum: [inbox, archive, spam, sent, trash]
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                enum: [inbox, archive, spam, sent, trash]
+        labels:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              maxItems: 50
+              type: array
+              items: {type: string, minLength: 1}
+        read: {type: boolean}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+        before: {type: string, minLength: 1}
+      required: [inboxId]
+  - name: search-inbox-threads
+    description: Search the threads in one Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        folders:
+          anyOf:
+            - type: string
+              enum: [inbox, archive, spam, sent, trash]
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                enum: [inbox, archive, spam, sent, trash]
+        labels:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              maxItems: 50
+              type: array
+              items: {type: string, minLength: 1}
+        read: {type: boolean}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+        before: {type: string, minLength: 1}
+        query: {type: string, minLength: 1, maxLength: 256}
+        from:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              maxItems: 20
+              type: array
+              items: {type: string, minLength: 1}
+        to:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              maxItems: 20
+              type: array
+              items: {type: string, minLength: 1}
+        cc:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              maxItems: 20
+              type: array
+              items: {type: string, minLength: 1}
+        bcc:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              maxItems: 20
+              type: array
+              items: {type: string, minLength: 1}
+        hasAttachment: {type: boolean}
+        startDate: {type: string, minLength: 1}
+        endDate: {type: string, minLength: 1}
+      required: [inboxId]
+  - name: get-inbox-thread
+    description: Get one thread in a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+        before: {type: string, minLength: 1}
+      required: [inboxId, threadId]
+  - name: list-inbox-thread-emails
+    description: List the emails in one Resend inbox thread, oldest first, without their bodies.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+        before: {type: string, minLength: 1}
+      required: [inboxId, threadId]
+  - name: update-inbox-thread
+    description: Update one thread in a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        read: {type: boolean}
+        folder:
+          type: string
+          enum: [inbox, archive, spam, trash]
+      required: [inboxId, threadId]
+  - name: add-inbox-thread-labels
+    description: Tag one thread in a Resend inbox with one or more labels.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        labelIds:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              maxItems: 10
+              type: array
+              items: {type: string, minLength: 1}
+      required: [inboxId, threadId, labelIds]
+  - name: set-inbox-thread-labels
+    description: Replace every label on one thread in a Resend inbox with exactly the labels given, in one atomic
+      change.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        labelIds:
+          maxItems: 100
+          type: array
+          items: {type: string, minLength: 1}
+      required: [inboxId, threadId, labelIds]
+  - name: remove-inbox-thread-label
+    description: Take one label off one thread in a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        labelId: {type: string, minLength: 1}
+      required: [inboxId, threadId, labelId]
+  - name: remove-inbox-thread
+    description: Remove a thread by ID from a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+      required: [inboxId, threadId]
+  - name: get-inbox-thread-email
+    description: Read one message in a Resend inbox thread, body included.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        emailId: {type: string, minLength: 1}
+      required: [inboxId, threadId, emailId]
+  - name: reply-to-inbox-thread-email
+    description: Reply to one message in a Resend inbox thread.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        emailId: {type: string, minLength: 1}
+        html: {type: string, minLength: 1}
+        text: {type: string, minLength: 1}
+        subject: {type: string, minLength: 1, maxLength: 2000}
+        cc:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        bcc:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        replyAll: {type: boolean}
+        attachments:
+          minItems: 1
+          type: array
+          items:
+            type: object
+            properties:
+              filename: {type: string, minLength: 1}
+              content: {type: string, minLength: 1}
+              url: {type: string, format: uri}
+              contentType: {type: string, minLength: 1}
+              contentId: {type: string, minLength: 1}
+            required: [filename]
+        headers:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {type: string}
+        idempotencyKey: {type: string, minLength: 1, maxLength: 256}
+      required: [inboxId, threadId, emailId]
+  - name: forward-inbox-thread-email
+    description: Forward one message from a Resend inbox thread to someone else.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        emailId: {type: string, minLength: 1}
+        to:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        cc:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        bcc:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        html: {type: string, minLength: 1}
+        text: {type: string, minLength: 1}
+        subject: {type: string, minLength: 1, maxLength: 2000}
+        attachments:
+          minItems: 1
+          type: array
+          items:
+            type: object
+            properties:
+              filename: {type: string, minLength: 1}
+              content: {type: string, minLength: 1}
+              url: {type: string, format: uri}
+              contentType: {type: string, minLength: 1}
+              contentId: {type: string, minLength: 1}
+            required: [filename]
+        headers:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {type: string}
+        idempotencyKey: {type: string, minLength: 1, maxLength: 256}
+      required: [inboxId, threadId, emailId, to]
+  - name: list-inbox-labels
+    description: List the labels in one Resend inbox (the tags its threads can carry), each with its ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+      required: [inboxId]
+  - name: create-inbox-label
+    description: Create a label in a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        name: {type: string, minLength: 1, maxLength: 64}
+        color: {type: string, pattern: '^#[0-9A-Fa-f]{6}$'}
+      required: [inboxId, name]
+  - name: update-inbox-label
+    description: Update a label in a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        labelId: {type: string, minLength: 1}
+        name: {type: string, minLength: 1, maxLength: 64}
+        color: {type: string, pattern: '^#[0-9A-Fa-f]{6}$'}
+      required: [inboxId, labelId]
+  - name: remove-inbox-label
+    description: Remove a label by ID from a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        labelId: {type: string, minLength: 1}
+      required: [inboxId, labelId]
+  - name: list-inbox-drafts
+    description: List the drafts in one Resend inbox (the messages composed there but not sent), each with its ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+        before: {type: string, minLength: 1}
+      required: [inboxId]
+  - name: create-inbox-draft
+    description: Create a draft in a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        to:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        cc:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        bcc:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        subject: {type: string, minLength: 1, maxLength: 2000}
+        text: {type: string, minLength: 1}
+        html: {type: string, minLength: 1}
+        threadId: {type: string, minLength: 1}
+        replyToEmailId: {type: string, minLength: 1}
+        attachments:
+          type: array
+          items:
+            type: object
+            properties:
+              filename: {type: string, minLength: 1}
+              content: {type: string, minLength: 1}
+              url: {type: string, format: uri}
+              contentType: {type: string, minLength: 1}
+            required: [filename]
+        idempotencyKey: {type: string, minLength: 1, maxLength: 256}
+      required: [inboxId]
+  - name: get-inbox-draft
+    description: Get a draft by ID from a Resend inbox, body included.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        draftId: {type: string, minLength: 1}
+      required: [inboxId, draftId]
+  - name: update-inbox-draft
+    description: Update a draft in a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        draftId: {type: string, minLength: 1}
+        to:
+          anyOf:
+            - anyOf:
+                - type: string
+                  format: email
+                  pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+                - minItems: 1
+                  type: array
+                  items:
+                    type: string
+                    format: email
+                    pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - {type: 'null'}
+        cc:
+          anyOf:
+            - anyOf:
+                - type: string
+                  format: email
+                  pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+                - minItems: 1
+                  type: array
+                  items:
+                    type: string
+                    format: email
+                    pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - {type: 'null'}
+        bcc:
+          anyOf:
+            - anyOf:
+                - type: string
+                  format: email
+                  pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+                - minItems: 1
+                  type: array
+                  items:
+                    type: string
+                    format: email
+                    pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - {type: 'null'}
+        subject:
+          anyOf:
+            - {type: string, minLength: 1, maxLength: 2000}
+            - {type: 'null'}
+        text:
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        html:
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        attachments:
+          anyOf:
+            - type: array
+              items:
+                type: object
+                properties:
+                  filename: {type: string, minLength: 1}
+                  content: {type: string, minLength: 1}
+                  url: {type: string, format: uri}
+                  contentType: {type: string, minLength: 1}
+                required: [filename]
+            - {type: 'null'}
+      required: [inboxId, draftId]
+  - name: remove-inbox-draft
+    description: Remove a draft by ID from a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        draftId: {type: string, minLength: 1}
+      required: [inboxId, draftId]
+  - name: send-inbox-draft
+    description: Send a draft from a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        draftId: {type: string, minLength: 1}
+        headers:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {type: string}
+        idempotencyKey: {type: string, minLength: 1, maxLength: 256}
+      required: [inboxId, draftId]
+  - name: send-new-inbox-email
+    description: Send a new email from a Resend inbox, starting a new thread in that inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        to:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        cc:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        bcc:
+          anyOf:
+            - type: string
+              format: email
+              pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                format: email
+                pattern: ^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$
+        subject: {type: string, minLength: 1, maxLength: 2000}
+        text: {type: string, minLength: 1}
+        html: {type: string, minLength: 1}
+        headers:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {type: string}
+        idempotencyKey: {type: string, minLength: 1, maxLength: 256}
+      required: [inboxId, to, subject]
+  - name: get-inbox-agent
+    description: Get the AI agent settings of a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+      required: [inboxId]
+  - name: update-inbox-agent
+    description: Update the AI agent settings of a Resend inbox.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        inboxId: {type: string, minLength: 1}
+        instructions:
+          anyOf:
+            - {type: string, minLength: 1, maxLength: 4000}
+            - {type: 'null'}
+        tone:
+          anyOf:
+            - type: string
+              enum:
+                - concise_professional
+                - concise_casual
+                - expanded_professional
+                - expanded_casual
+            - {type: 'null'}
+        actions:
+          type: array
+          items:
+            type: string
+            enum:
+              - draft_reply
+              - forward_thread
+              - add_labels
+              - assign_thread
+              - mark_as_spam
+              - archive
+              - move_to_trash
+      required: [inboxId]
+  - name: list-logs
+    description: List API request logs for the account.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: get-log
+    description: Get detailed information about a specific API request log, including the full request and response
+      bodies.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        logId: {type: string, minLength: 1}
+      required: [logId]
+  - name: list-oauth-grants
+    description: List OAuth grants for the team — the apps authorized to act on the team's behalf.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: revoke-oauth-grant
+    description: Revoke an OAuth grant by ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: list-security-checks
+    description: List the security checks for the team, with the status of each one.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: get-security-check
+    description: Get one security check with its findings.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: recheck-security-checks
+    description: Ask for a new run of all the team's security checks.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: create-segment
+    description: Create a new segment in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        name: {type: string, minLength: 1}
+      required: [name]
+  - name: list-segments
+    description: List all segments in the account.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: get-segment
+    description: Get a segment by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: update-segment
+    description: Rename an existing segment in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string, minLength: 1}
+      required: [id, name]
+  - name: remove-segment
+    description: Remove a segment by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: add-suppression
+    description: Add an email address to the suppression list in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        email:
+          type: string
+          format: email
+          pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+      required: [email]
+  - name: list-suppressions
+    description: List email addresses on the suppression list.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+        origin:
+          type: string
+          enum: [bounce, complaint, manual]
+  - name: get-suppression
+    description: Get a suppression list entry by ID or email address from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        idOrEmail: {type: string, minLength: 1}
+      required: [idOrEmail]
+  - name: remove-suppression
+    description: Remove an entry by ID or email address from the suppression list in Resend, allowing the address
+      to receive emails again.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        idOrEmail: {type: string, minLength: 1}
+      required: [idOrEmail]
+  - name: batch-add-suppressions
+    description: Add multiple email addresses to the suppression list in Resend in a single call.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        emails:
+          minItems: 1
+          type: array
+          items:
+            type: string
+            format: email
+            pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+      required: [emails]
+  - name: batch-remove-suppressions
+    description: Remove multiple entries from the suppression list in Resend in a single call, by email addresses
+      or by suppression IDs (provide exactly one of the two).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        emails:
+          minItems: 1
+          type: array
+          items:
+            type: string
+            format: email
+            pattern: ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+        ids:
+          minItems: 1
+          type: array
+          items: {type: string, minLength: 1}
+  - name: create-template
+    description: Create a new email template in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        name: {type: string, minLength: 1, maxLength: 50}
+        html: {type: string, minLength: 1}
+        subject: {type: string}
+        from: {type: string}
+        replyTo:
+          anyOf:
+            - {type: string}
+            - type: array
+              items: {type: string}
+        text: {type: string}
+        alias: {type: string}
+        variables:
+          type: array
+          items:
+            type: object
+            properties:
+              key: {type: string, minLength: 1}
+              type:
+                type: string
+                enum: [string, number]
+              fallbackValue:
+                type: [string, number, 'null']
+            required: [key, type]
+      required: [name, html]
+  - name: list-templates
+    description: List all email templates from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100}
+        after: {type: string}
+        before: {type: string}
+  - name: get-template
+    description: Get template.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: compose-template
+    description: Set the TipTap JSON content of a template, enabling it to be edited visually in the Resend dashboard
+      editor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        content:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {}
+        subject: {type: string}
+        name: {type: string, maxLength: 50}
+      required: [id, content]
+  - name: update-template
+    description: Update template metadata by ID, alias, or Resend dashboard URL (name, subject, from, html, variables,
+      etc.).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string, maxLength: 50}
+        html: {type: string}
+        subject: {type: string}
+        from: {type: string}
+        replyTo:
+          anyOf:
+            - {type: string}
+            - type: array
+              items: {type: string}
+        text: {type: string}
+        alias: {type: string}
+        variables:
+          type: array
+          items:
+            type: object
+            properties:
+              key: {type: string, minLength: 1}
+              type:
+                type: string
+                enum: [string, number]
+              fallbackValue:
+                type: [string, number, 'null']
+            required: [key, type]
+      required: [id]
+  - name: remove-template
+    description: Remove an email template by ID, alias, or Resend dashboard URL from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: publish-template
+    description: Publish an email template in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: duplicate-template
+    description: Duplicate an existing email template in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: create-topic
+    description: Create a new topic in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        name: {type: string, minLength: 1, maxLength: 50}
+        defaultSubscription:
+          type: string
+          enum: [opt_in, opt_out]
+        description: {type: string, maxLength: 200}
+        visibility:
+          type: string
+          enum: [public, private]
+      required: [name, defaultSubscription]
+  - name: list-topics
+    description: List all topics from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: get-topic
+    description: Get a topic by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: update-topic
+    description: Update an existing topic in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+        name: {type: string, minLength: 1, maxLength: 50}
+        description: {type: string, maxLength: 200}
+        visibility:
+          type: string
+          enum: [public, private]
+      required: [id]
+  - name: remove-topic
+    description: Remove a topic by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        id: {type: string, minLength: 1}
+      required: [id]
+  - name: get-usage
+    description: Retrieve the account's current usage and plan limits.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: create-webhook
+    description: Create a new webhook in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        endpoint: {type: string, format: uri}
+        events:
+          minItems: 1
+          type: array
+          items:
+            type: string
+            enum:
+              - email.sent
+              - email.scheduled
+              - email.delivered
+              - email.delivery_delayed
+              - email.complained
+              - email.bounced
+              - email.opened
+              - email.clicked
+              - email.received
+              - email.failed
+              - email.suppressed
+              - contact.created
+              - contact.updated
+              - contact.deleted
+              - contact.topics.updated
+              - domain.created
+              - domain.updated
+              - domain.deleted
+              - suppression.added
+              - suppression.removed
+              - topic.created
+              - topic.updated
+              - topic.deleted
+              - inbox.created
+              - inbox.updated
+              - inbox.deleted
+              - inbox.thread.created
+              - inbox.email.received
+              - inbox.email.sent
+              - inbox.thread.folder.updated
+              - inbox.thread.assigned
+              - inbox.thread.unassigned
+              - inbox.thread.labels.updated
+              - inbox.draft.created
+              - inbox.draft.updated
+              - inbox.draft.sent
+              - inbox.draft.deleted
+      required: [endpoint, events]
+  - name: list-webhooks
+    description: List all webhooks from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: get-webhook
+    description: Get a webhook by ID from Resend, including its signing secret.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        webhookId: {type: string, minLength: 1}
+      required: [webhookId]
+  - name: update-webhook
+    description: Update an existing webhook in Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        webhookId: {type: string, minLength: 1}
+        endpoint: {type: string, format: uri}
+        events:
+          minItems: 1
+          type: array
+          items:
+            type: string
+            enum:
+              - email.sent
+              - email.scheduled
+              - email.delivered
+              - email.delivery_delayed
+              - email.complained
+              - email.bounced
+              - email.opened
+              - email.clicked
+              - email.received
+              - email.failed
+              - email.suppressed
+              - contact.created
+              - contact.updated
+              - contact.deleted
+              - contact.topics.updated
+              - domain.created
+              - domain.updated
+              - domain.deleted
+              - suppression.added
+              - suppression.removed
+              - topic.created
+              - topic.updated
+              - topic.deleted
+              - inbox.created
+              - inbox.updated
+              - inbox.deleted
+              - inbox.thread.created
+              - inbox.email.received
+              - inbox.email.sent
+              - inbox.thread.folder.updated
+              - inbox.thread.assigned
+              - inbox.thread.unassigned
+              - inbox.thread.labels.updated
+              - inbox.draft.created
+              - inbox.draft.updated
+              - inbox.draft.sent
+              - inbox.draft.deleted
+        status:
+          type: string
+          enum: [enabled, disabled]
+      required: [webhookId]
+  - name: list-webhook-events
+    description: List the events Resend delivered to one webhook, most recent first, with the delivery status of
+      each.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        webhookId: {type: string, minLength: 1}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+      required: [webhookId]
+  - name: get-webhook-event
+    description: Get one event delivered to a webhook, including the exact payload Resend sent to the endpoint.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        webhookId: {type: string, minLength: 1}
+        eventId: {type: string, minLength: 1}
+      required: [webhookId, eventId]
+  - name: replay-webhook-event
+    description: Queue one more delivery of a webhook event to its endpoint — the same action as the dashboard's
+      Replay button.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        webhookId: {type: string, minLength: 1}
+        eventId: {type: string, minLength: 1}
+      required: [webhookId, eventId]
+  - name: rotate-webhook-signing-secret
+    description: Replace a webhook's signing secret with a new one — the same action as the dashboard's Rotate button.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        webhookId: {type: string, minLength: 1}
+      required: [webhookId]
+  - name: list-webhook-event-attempts
+    description: List the delivery attempts Resend made for one webhook event, most recent first, with what the
+      endpoint returned each time.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        webhookId: {type: string, minLength: 1}
+        eventId: {type: string, minLength: 1}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        after: {type: string, minLength: 1}
+      required: [webhookId, eventId]
+  - name: remove-webhook
+    description: Remove a webhook by ID from Resend.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        webhookId: {type: string, minLength: 1}
+      required: [webhookId]

@@ -1,10 +1,9 @@
 id: github
 name: GitHub MCP Server
 description: >
-  GitHub's official MCP Server that connects AI tools directly to GitHub's platform.
-  Enables AI agents to manage repositories, issues, pull requests, branches, files,
-  actions workflows, and code security. Supports both remote (OAuth) and local
-  (Docker/binary) modes with fine-grained toolset configuration.
+  GitHub's official MCP Server that connects AI tools directly to GitHub's platform. Enables AI agents to manage
+  repositories, issues, pull requests, branches, files, actions workflows, and code security. Supports both remote
+  (OAuth) and local (Docker/binary) modes with fine-grained toolset configuration.
 author:
   name: GitHub
   github: github
@@ -20,155 +19,883 @@ tags:
   - code-review
   - issues
   - pull-requests
-created_at: "2024-11-25T00:00:00.000Z"
-updated_at: "2026-12-26T10:56:19.000Z"
-tools:
-  - name: create_issue
-    description: Create a new issue in a GitHub repository with a title, body, labels, and assignees.
-    input_schema:
-      type: object
-      properties:
-        owner:
-          type: string
-          description: Repository owner (user or organization)
-        repo:
-          type: string
-          description: Repository name
-        title:
-          type: string
-          description: Issue title
-        body:
-          type: string
-          description: Issue body in Markdown
-        labels:
-          type: array
-          items:
-            type: string
-          description: Labels to apply to the issue
-        assignees:
-          type: array
-          items:
-            type: string
-          description: GitHub usernames to assign
-      required:
-        - owner
-        - repo
-        - title
-  - name: create_pull_request
-    description: Create a new pull request in a GitHub repository.
-    input_schema:
-      type: object
-      properties:
-        owner:
-          type: string
-          description: Repository owner
-        repo:
-          type: string
-          description: Repository name
-        title:
-          type: string
-          description: Pull request title
-        body:
-          type: string
-          description: Pull request description
-        head:
-          type: string
-          description: Branch containing changes
-        base:
-          type: string
-          description: Branch to merge into
-      required:
-        - owner
-        - repo
-        - title
-        - head
-        - base
-  - name: search_repositories
-    description: Search for GitHub repositories matching a query string.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query using GitHub search syntax
-        page:
-          type: integer
-          description: Page number for pagination
-        per_page:
-          type: integer
-          description: Results per page (max 100)
-      required:
-        - query
-  - name: get_file_contents
-    description: Get the contents of a file or directory from a GitHub repository.
-    input_schema:
-      type: object
-      properties:
-        owner:
-          type: string
-          description: Repository owner
-        repo:
-          type: string
-          description: Repository name
-        path:
-          type: string
-          description: Path to the file or directory
-        branch:
-          type: string
-          description: Branch name (defaults to default branch)
-      required:
-        - owner
-        - repo
-        - path
-  - name: push_files
-    description: Push one or more files to a GitHub repository in a single commit.
-    input_schema:
-      type: object
-      properties:
-        owner:
-          type: string
-          description: Repository owner
-        repo:
-          type: string
-          description: Repository name
-        branch:
-          type: string
-          description: Branch to push to
-        message:
-          type: string
-          description: Commit message
-        files:
-          type: array
-          items:
-            type: object
-            properties:
-              path:
-                type: string
-              content:
-                type: string
-          description: Files to push with path and content
-      required:
-        - owner
-        - repo
-        - branch
-        - message
-        - files
+created_at: '2024-11-25T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  # https://github.com/github/github-mcp-server/blob/main/README.md
-  url: https://api.githubcopilot.com/mcp/
-  npm: "@github/github-mcp-server"
   command: docker
   args:
-    - "run"
-    - "-i"
-    - "--rm"
-    - "-e"
-    - "GITHUB_PERSONAL_ACCESS_TOKEN"
-    - "ghcr.io/github/github-mcp-server"
+    - run
+    - -i
+    - --rm
+    - -e
+    - GITHUB_PERSONAL_ACCESS_TOKEN
+    - ghcr.io/github/github-mcp-server:v2.4.2
+    - stdio
+  url: https://api.githubcopilot.com/mcp/
 env_vars:
   - name: GITHUB_PERSONAL_ACCESS_TOKEN
     description: GitHub personal access token for API authentication
     required: true
 license: MIT
-version: "1.0.5"
+version: 2.4.2
 stars: 30163
+tools:
+  - name: add_comment_to_pending_review
+    description: Add review comment to the requester's latest pending pull request review.
+    input_schema:
+      type: object
+      properties:
+        body: {type: string}
+        line: {type: number}
+        owner: {type: string, x-mcp-header: owner}
+        path: {type: string}
+        pullNumber: {type: number}
+        repo: {type: string, x-mcp-header: repo}
+        side:
+          type: string
+          enum: [LEFT, RIGHT]
+        startLine: {type: number}
+        startSide:
+          type: string
+          enum: [LEFT, RIGHT]
+        subjectType:
+          type: string
+          enum: [FILE, LINE]
+      required: [owner, repo, pullNumber, path, body, subjectType]
+  - name: add_issue_comment
+    description: Add a comment and/or reaction to a specific issue or issue comment in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        body: {type: string, minLength: 1}
+        comment_id: {type: integer, minimum: 1}
+        issue_number: {type: number}
+        owner: {type: string, x-mcp-header: owner}
+        reaction:
+          type: string
+          enum: ['+1', '-1', laugh, confused, heart, hooray, rocket, eyes]
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, issue_number]
+  - name: add_reply_to_pull_request_comment
+    description: Add a reply and/or reaction to an existing pull request comment.
+    input_schema:
+      type: object
+      properties:
+        body: {type: string}
+        commentId: {type: number, minimum: 1}
+        owner: {type: string, x-mcp-header: owner}
+        pullNumber: {type: number}
+        reaction:
+          type: string
+          enum: ['+1', '-1', laugh, confused, heart, hooray, rocket, eyes]
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, commentId]
+  - name: assign_copilot_to_issue
+    description: Assign Copilot to a specific issue in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        base_ref: {type: string}
+        custom_instructions: {type: string}
+        issue_number: {type: number}
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, issue_number]
+  - name: create_branch
+    description: Create a new branch in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        branch: {type: string}
+        from_branch: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, branch]
+  - name: create_or_update_file
+    description: Create or update a single file in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        allow_symlink_write: {type: boolean, default: false}
+        branch: {type: string}
+        content: {type: string}
+        message: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        path: {type: string}
+        repo: {type: string, x-mcp-header: repo}
+        sha: {type: string}
+      required: [owner, repo, path, content, message, branch]
+  - name: create_pull_request
+    description: Create a new pull request in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        base: {type: string}
+        body: {type: string}
+        draft: {type: boolean}
+        head: {type: string}
+        maintainer_can_modify: {type: boolean}
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+        reviewers:
+          type: array
+          items: {type: string}
+        title: {type: string}
+      required: [owner, repo, title, head, base]
+  - name: create_repository
+    description: Create repository.
+    input_schema:
+      type: object
+      properties:
+        autoInit: {type: boolean}
+        description: {type: string}
+        name: {type: string}
+        organization: {type: string}
+        private: {type: boolean, default: true}
+      required: [name]
+  - name: delete_file
+    description: Delete a file from a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        branch: {type: string}
+        message: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        path: {type: string}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, path, message, branch]
+  - name: fork_repository
+    description: Fork repository.
+    input_schema:
+      type: object
+      properties:
+        organization: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo]
+  - name: get_commit
+    description: Get details for a commit from a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        detail:
+          type: string
+          default: stats
+          enum: [none, stats, full_patch]
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+        sha: {type: string}
+      required: [owner, repo, sha]
+  - name: get_file_blame
+    description: Get git blame information for a file, showing the commit that last modified each line.
+    input_schema:
+      type: object
+      properties:
+        after: {type: string}
+        end_line: {type: number, minimum: 1}
+        owner: {type: string, x-mcp-header: owner}
+        path: {type: string}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        ref: {type: string}
+        repo: {type: string, x-mcp-header: repo}
+        start_line: {type: number, minimum: 1}
+      required: [owner, repo, path]
+  - name: get_file_contents
+    description: Get the contents of a file or directory from a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - type
+              - name
+              - path
+              - size
+              - sha
+              - url
+              - git_url
+              - html_url
+              - download_url
+        owner: {type: string, x-mcp-header: owner}
+        path: {type: string, default: /}
+        ref: {type: string}
+        repo: {type: string, x-mcp-header: repo}
+        sha: {type: string}
+      required: [owner, repo]
+  - name: get_label
+    description: Get a specific label from a repository.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, name]
+  - name: get_latest_release
+    description: Get the latest release in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo]
+  - name: get_me
+    description: Get details of the authenticated GitHub user.
+    input_schema:
+      type: object
+      properties: {}
+  - name: get_release_by_tag
+    description: Get a specific release by its tag name in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+        tag: {type: string}
+      required: [owner, repo, tag]
+  - name: get_tag
+    description: Get details about a specific git tag in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+        tag: {type: string}
+      required: [owner, repo, tag]
+  - name: get_team_members
+    description: Get member usernames of a specific team in an organization.
+    input_schema:
+      type: object
+      properties:
+        org: {type: string}
+        team_slug: {type: string}
+      required: [org, team_slug]
+  - name: get_teams
+    description: Get details of the teams the user is a member of.
+    input_schema:
+      type: object
+      properties:
+        user: {type: string}
+  - name: issue_read
+    description: Get information about a specific issue in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        issue_number: {type: number}
+        method:
+          type: string
+          enum: [get, get_comments, get_sub_issues, get_parent, get_labels]
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+      required: [method, owner, repo, issue_number]
+  - name: issue_write
+    description: Create a new or update an existing issue in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        assignees:
+          type: array
+          items: {type: string}
+        body: {type: string}
+        duplicate_of: {type: number}
+        issue_fields:
+          type: array
+          items:
+            type: object
+            properties:
+              delete: {type: boolean}
+              field_name: {type: string}
+              field_option_name: {type: string}
+              value:
+                type: [string, number, boolean]
+            required: [field_name]
+            additionalProperties: false
+        issue_number: {type: number}
+        labels:
+          type: array
+          items: {type: string}
+        method:
+          type: string
+          enum: [create, update]
+        milestone: {type: number}
+        owner: {type: string, x-mcp-header: owner}
+        parent_issue_number: {type: number, minimum: 1}
+        parent_owner: {type: string}
+        parent_repo: {type: string}
+        repo: {type: string, x-mcp-header: repo}
+        state:
+          type: string
+          enum: [open, closed]
+        state_reason:
+          type: string
+          enum: [completed, not_planned, duplicate]
+        status:
+          type: string
+          enum: [Draft, Backlog, Todo, In progress, In review]
+        title: {type: string}
+        type:
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+      required: [method, owner, repo]
+  - name: list_branches
+    description: List branches in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo]
+  - name: list_commits
+    description: Get list of commits of a branch in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        author: {type: string}
+        fields:
+          type: array
+          items:
+            type: string
+            enum: [sha, html_url, commit, author, committer]
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        path: {type: string}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+        sha: {type: string}
+        since: {type: string}
+        until: {type: string}
+      required: [owner, repo]
+  - name: list_issue_fields
+    description: List issue fields for a repository or organization.
+    input_schema:
+      type: object
+      properties:
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner]
+  - name: list_issue_types
+    description: List supported issue types for a repository or its owner organization.
+    input_schema:
+      type: object
+      properties:
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner]
+  - name: list_issues
+    description: List issues in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        after: {type: string}
+        direction:
+          type: string
+          enum: [ASC, DESC]
+        field_filters:
+          type: array
+          items:
+            type: object
+            properties:
+              field_name: {type: string}
+              value: {type: string}
+            required: [field_name, value]
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - number
+              - title
+              - body
+              - state
+              - user
+              - labels
+              - assignees
+              - comments
+              - created_at
+              - updated_at
+              - field_values
+        labels:
+          type: array
+          items: {type: string}
+        orderBy:
+          type: string
+          enum: [CREATED_AT, UPDATED_AT, COMMENTS]
+        owner: {type: string, x-mcp-header: owner}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+        since: {type: string}
+        state:
+          type: string
+          enum: [OPEN, CLOSED]
+      required: [owner, repo]
+  - name: list_pull_requests
+    description: List pull requests in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        base: {type: string}
+        direction:
+          type: string
+          enum: [asc, desc]
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - number
+              - title
+              - body
+              - state
+              - draft
+              - merged
+              - mergeable_state
+              - html_url
+              - user
+              - labels
+              - assignees
+              - requested_reviewers
+              - merged_by
+              - head
+              - base
+              - additions
+              - deletions
+              - changed_files
+              - commits
+              - comments
+              - created_at
+              - updated_at
+              - closed_at
+              - merged_at
+              - milestone
+        head: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+        sort:
+          type: string
+          enum: [created, updated, popularity, long-running]
+        state:
+          type: string
+          enum: [open, closed, all]
+      required: [owner, repo]
+  - name: list_releases
+    description: List releases in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - id
+              - tag_name
+              - name
+              - body
+              - html_url
+              - published_at
+              - prerelease
+              - draft
+              - author
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo]
+  - name: list_repository_collaborators
+    description: List collaborators of a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        affiliation:
+          type: string
+          enum: [outside, direct, all]
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo]
+  - name: list_tags
+    description: List git tags in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo]
+  - name: merge_pull_request
+    description: Merge a pull request in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        commit_message: {type: string}
+        commit_title: {type: string}
+        expectedHeadSha: {type: string}
+        merge_method:
+          type: string
+          enum: [merge, squash, rebase]
+        owner: {type: string, x-mcp-header: owner}
+        pullNumber: {type: number}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, pullNumber]
+  - name: pull_request_read
+    description: Get information on a specific pull request in GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        after: {type: string}
+        method:
+          type: string
+          enum:
+            - get
+            - get_diff
+            - get_status
+            - get_files
+            - get_commits
+            - get_review_comments
+            - get_reviews
+            - get_comments
+            - get_check_runs
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        pullNumber: {type: number}
+        repo: {type: string, x-mcp-header: repo}
+      required: [method, owner, repo, pullNumber]
+  - name: pull_request_review_write
+    description: Create and/or submit, delete review of a pull request.
+    input_schema:
+      type: object
+      properties:
+        body: {type: string}
+        commitID: {type: string}
+        event:
+          type: string
+          enum: [APPROVE, REQUEST_CHANGES, COMMENT]
+        method:
+          type: string
+          enum:
+            - create
+            - submit_pending
+            - delete_pending
+            - resolve_thread
+            - unresolve_thread
+        owner: {type: string, x-mcp-header: owner}
+        pullNumber: {type: number}
+        repo: {type: string, x-mcp-header: repo}
+        resolutionReason:
+          type: string
+          enum: [addressed, wont-fix, invalid]
+        threadId: {type: string}
+      required: [method, owner, repo, pullNumber]
+  - name: push_files
+    description: Push multiple files to a GitHub repository in a single commit.
+    input_schema:
+      type: object
+      properties:
+        branch: {type: string}
+        files:
+          type: array
+          items:
+            type: object
+            properties:
+              content: {type: string}
+              path: {type: string}
+            required: [path, content]
+            additionalProperties: false
+        message: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, branch, files, message]
+  - name: request_copilot_review
+    description: Request a GitHub Copilot code review for a pull request.
+    input_schema:
+      type: object
+      properties:
+        owner: {type: string, x-mcp-header: owner}
+        pullNumber: {type: number}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, pullNumber]
+  - name: search_code
+    description: Fast and precise code search across ALL GitHub repositories using GitHub's native search engine.
+    input_schema:
+      type: object
+      properties:
+        fields:
+          type: array
+          items:
+            type: string
+            enum: [name, path, sha, repository, text_matches]
+        order:
+          type: string
+          enum: [asc, desc]
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        query: {type: string}
+        sort: {type: string}
+      required: [query]
+  - name: search_commits
+    description: Search for commits across GitHub repositories using GitHub's commit search syntax.
+    input_schema:
+      type: object
+      properties:
+        order:
+          type: string
+          enum: [asc, desc]
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        query: {type: string}
+        sort:
+          type: string
+          enum: [author-date, committer-date]
+      required: [query]
+  - name: search_issues
+    description: Search issues using natural-language semantic matching.
+    input_schema:
+      type: object
+      properties:
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - number
+              - title
+              - body
+              - state
+              - state_reason
+              - draft
+              - locked
+              - html_url
+              - user
+              - author_association
+              - labels
+              - assignee
+              - assignees
+              - milestone
+              - comments
+              - reactions
+              - created_at
+              - updated_at
+              - closed_at
+              - closed_by
+              - type
+              - repository_url
+              - pull_request
+              - field_values
+        order:
+          type: string
+          enum: [asc, desc]
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        query: {type: string}
+        repo: {type: string, x-mcp-header: repo}
+        sort:
+          type: string
+          enum:
+            - comments
+            - reactions
+            - reactions-+1
+            - reactions--1
+            - reactions-smile
+            - reactions-thinking_face
+            - reactions-heart
+            - reactions-tada
+            - interactions
+            - created
+            - updated
+      required: [query]
+  - name: search_pull_requests
+    description: Search for pull requests in GitHub repositories using issues search syntax already scoped to is:pr.
+    input_schema:
+      type: object
+      properties:
+        fields:
+          type: array
+          items:
+            type: string
+            enum:
+              - number
+              - title
+              - body
+              - state
+              - state_reason
+              - draft
+              - locked
+              - html_url
+              - user
+              - author_association
+              - labels
+              - assignee
+              - assignees
+              - milestone
+              - comments
+              - reactions
+              - created_at
+              - updated_at
+              - closed_at
+              - closed_by
+              - pull_request
+              - repository_url
+        order:
+          type: string
+          enum: [asc, desc]
+        owner: {type: string, x-mcp-header: owner}
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        query: {type: string}
+        repo: {type: string, x-mcp-header: repo}
+        sort:
+          type: string
+          enum:
+            - comments
+            - reactions
+            - reactions-+1
+            - reactions--1
+            - reactions-smile
+            - reactions-thinking_face
+            - reactions-heart
+            - reactions-tada
+            - interactions
+            - created
+            - updated
+      required: [query]
+  - name: search_repositories
+    description: Find GitHub repositories by name, description, readme, topics, or other metadata.
+    input_schema:
+      type: object
+      properties:
+        minimal_output: {type: boolean, default: true}
+        order:
+          type: string
+          enum: [asc, desc]
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        query: {type: string}
+        sort:
+          type: string
+          enum: [stars, forks, help-wanted-issues, updated]
+      required: [query]
+  - name: search_users
+    description: Find GitHub users by username, real name, or other profile information.
+    input_schema:
+      type: object
+      properties:
+        order:
+          type: string
+          enum: [asc, desc]
+        page: {type: number, minimum: 1}
+        perPage: {type: number, minimum: 1, maximum: 100}
+        query: {type: string}
+        sort:
+          type: string
+          enum: [followers, repositories, joined]
+      required: [query]
+  - name: sub_issue_write
+    description: Add a sub-issue to a parent issue in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        after_id: {type: number}
+        before_id: {type: number}
+        issue_number: {type: number}
+        method: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        replace_parent: {type: boolean}
+        repo: {type: string, x-mcp-header: repo}
+        sub_issue_id: {type: number}
+      required: [method, owner, repo, issue_number, sub_issue_id]
+  - name: ui_get
+    description: Fetch UI data for MCP Apps (labels, assignees, milestones, issue types, branches, issue fields,
+      reviewers).
+    input_schema:
+      type: object
+      properties:
+        method:
+          type: string
+          enum:
+            - labels
+            - assignees
+            - milestones
+            - issue_types
+            - branches
+            - issue_fields
+            - reviewers
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [method, owner]
+  - name: update_issue_comment
+    description: Update the body of an existing issue or pull request conversation comment.
+    input_schema:
+      type: object
+      properties:
+        body: {type: string, minLength: 1}
+        comment_id: {type: integer, minimum: 1}
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, comment_id, body]
+  - name: update_issue_status
+    description: Set an issue's planning status (not a GitHub Projects Status field).
+    input_schema:
+      type: object
+      properties:
+        duplicate_of: {type: number, minimum: 1}
+        issue_number: {type: number, minimum: 1}
+        owner: {type: string, x-mcp-header: owner}
+        repo: {type: string, x-mcp-header: repo}
+        status:
+          type: string
+          enum:
+            - Draft
+            - Backlog
+            - Todo
+            - In progress
+            - In review
+            - Done
+            - Not planned
+            - Duplicate
+      required: [owner, repo, issue_number, status]
+  - name: update_pull_request
+    description: Update an existing pull request in a GitHub repository.
+    input_schema:
+      type: object
+      properties:
+        base: {type: string}
+        body: {type: string}
+        draft: {type: boolean}
+        maintainer_can_modify: {type: boolean}
+        owner: {type: string, x-mcp-header: owner}
+        pullNumber: {type: number}
+        repo: {type: string, x-mcp-header: repo}
+        reviewers:
+          type: array
+          items: {type: string}
+        state:
+          type: string
+          enum: [open, closed]
+        title: {type: string}
+      required: [owner, repo, pullNumber]
+  - name: update_pull_request_branch
+    description: Update the branch of a pull request with the latest changes from the base branch.
+    input_schema:
+      type: object
+      properties:
+        expectedHeadSha: {type: string}
+        owner: {type: string, x-mcp-header: owner}
+        pullNumber: {type: number}
+        repo: {type: string, x-mcp-header: repo}
+      required: [owner, repo, pullNumber]

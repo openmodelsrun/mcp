@@ -1,10 +1,9 @@
 id: sentry
 name: Sentry MCP Server
 description: >
-  MCP server for Sentry error tracking integration. Enables AI agents to retrieve and
-  analyze issues, view error stack traces, search events by query, and access project
-  performance data. Helps developers debug production errors by providing contextual
-  error information directly in AI-powered development workflows.
+  MCP server for Sentry error tracking integration. Enables AI agents to retrieve and analyze issues, view error
+  stack traces, search events by query, and access project performance data. Helps developers debug production errors
+  by providing contextual error information directly in AI-powered development workflows.
 author:
   name: Sentry
   github: getsentry
@@ -18,64 +17,3083 @@ tags:
   - debugging
   - monitoring
   - observability
-created_at: "2025-02-01T00:00:00.000Z"
-updated_at: "2026-05-25T00:00:00.000Z"
-tools:
-  - name: list_issues
-    description: List recent issues from a Sentry project with status and frequency.
-    input_schema:
-      type: object
-      properties:
-        project:
-          type: string
-          description: Sentry project slug
-        query:
-          type: string
-          description: Search query to filter issues
-        status:
-          type: string
-          description: Filter by status (unresolved, resolved, ignored)
-      required:
-        - project
-  - name: get_issue_details
-    description: Get detailed information about a specific Sentry issue including stack trace.
-    input_schema:
-      type: object
-      properties:
-        issueId:
-          type: string
-          description: Sentry issue ID
-      required:
-        - issueId
-  - name: search_events
-    description: Search for error events matching a query across projects.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Sentry search query (e.g. error message, tag filters)
-        project:
-          type: string
-          description: Project slug to search within
-        timeRange:
-          type: string
-          description: Time range (e.g. 24h, 7d, 30d)
-      required:
-        - query
+created_at: '2025-02-01T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@sentry/mcp-server"
   command: npx
   args:
-    - "-y"
-    - "@sentry/mcp-server"
+    - -y
+    - '@sentry/mcp-server@4.9.0'
+  npm: '@sentry/mcp-server'
 env_vars:
   - name: SENTRY_AUTH_TOKEN
-    description: Sentry authentication token
-    required: true
-  - name: SENTRY_ORG
-    description: Sentry organization slug
+    description: Sentry authentication token scoped to the intended organizations
     required: true
 license: MIT
-version: "0.4.0"
+version: 4.9.0
 stars: 704
+tools:
+  - name: whoami
+    description: Identify the authenticated Sentry user.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        fresh: {type: boolean}
+  - name: find_organizations
+    description: List or search the Sentry organizations the user can access.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        query:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        cursor:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+  - name: find_teams
+    description: List or search teams in a Sentry organization.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        query:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        cursor:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+  - name: find_project_members
+    description: List the users and teams that can be assigned issues in a Sentry project, such as to look up a
+      person's user ID by email.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        query:
+          default: null
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        fresh: {type: boolean}
+      required: [projectSlug]
+  - name: find_projects
+    description: List or search projects in a Sentry organization.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        query:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        cursor:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+  - name: find_releases
+    description: List or search releases (deployed versions) in a Sentry organization or project.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        query:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+  - name: get_release_details
+    description: Get one Sentry release by exact version.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        releaseVersion: {type: string, minLength: 1}
+        projectSlugOrId:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        includeHealth: {default: false, type: boolean}
+        includeDeploys: {default: true, type: boolean}
+        includeCommits: {default: true, type: boolean}
+        limit: {default: 10, type: integer, exclusiveMinimum: 0, maximum: 50}
+        fresh: {type: boolean}
+      required: [releaseVersion]
+  - name: find_dashboards
+    description: List or search Sentry dashboards in an organization by title, returning dashboard IDs and titles.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        titleQuery:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        sort:
+          default: title
+          type: string
+          enum: [title, -title, dateCreated, -dateCreated]
+        cursor:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: integer, exclusiveMinimum: 0, maximum: 100}
+        fresh: {type: boolean}
+  - name: get_dashboard_details
+    description: Get one Sentry dashboard by numeric ID or exact title.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        dashboardIdOrTitle: {type: string, minLength: 1}
+        fresh: {type: boolean}
+      required: [dashboardIdOrTitle]
+  - name: create_dashboard
+    description: Create a Sentry dashboard with chart, table, big number, and text widgets over errors, spans, logs,
+      metrics, or issues.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        title: {type: string, minLength: 1, maxLength: 255}
+        intent:
+          type: string
+          enum: [ephemeral, permanent]
+        widgets:
+          default: []
+          maxItems: 30
+          type: array
+          items:
+            type: object
+            properties:
+              title: {type: string, minLength: 1, maxLength: 255}
+              description: {type: string, maxLength: 15000}
+              displayType:
+                type: string
+                enum: [line, area, bar, categorical_bar, table, big_number, text]
+              widgetType:
+                type: string
+                enum: [error-events, spans, logs, tracemetrics, issue]
+              aggregates:
+                type: array
+                items: {type: string, minLength: 1}
+              groupBy:
+                type: array
+                items: {type: string, minLength: 1}
+              query: {type: string}
+              sort: {type: string}
+              limit: {type: integer, minimum: 1, maximum: 9007199254740991}
+              layout:
+                type: object
+                properties:
+                  x: {type: integer, minimum: 0, maximum: 5}
+                  y: {type: integer, minimum: 0, maximum: 9007199254740991}
+                  w: {type: integer, minimum: 1, maximum: 6}
+                  h: {type: integer, minimum: 1, maximum: 9007199254740991}
+                required: [x, y, w, h]
+            required: [title, displayType]
+        projectSlugs:
+          minItems: 1
+          type: array
+          items: {type: string}
+        environments:
+          minItems: 1
+          type: array
+          items: {type: string, minLength: 1}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+      required: [title, intent]
+  - name: update_dashboard
+    description: Edit a Sentry dashboard in one call.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        dashboardIdOrTitle: {type: string, minLength: 1}
+        title: {type: string, minLength: 1, maxLength: 255}
+        addWidgets:
+          minItems: 1
+          maxItems: 30
+          type: array
+          items:
+            type: object
+            properties:
+              title: {type: string, minLength: 1, maxLength: 255}
+              description: {type: string, maxLength: 15000}
+              displayType:
+                type: string
+                enum: [line, area, bar, categorical_bar, table, big_number, text]
+              widgetType:
+                type: string
+                enum: [error-events, spans, logs, tracemetrics, issue]
+              aggregates:
+                type: array
+                items: {type: string, minLength: 1}
+              groupBy:
+                type: array
+                items: {type: string, minLength: 1}
+              query: {type: string}
+              sort: {type: string}
+              limit: {type: integer, minimum: 1, maximum: 9007199254740991}
+              layout:
+                type: object
+                properties:
+                  x: {type: integer, minimum: 0, maximum: 5}
+                  y: {type: integer, minimum: 0, maximum: 9007199254740991}
+                  w: {type: integer, minimum: 1, maximum: 6}
+                  h: {type: integer, minimum: 1, maximum: 9007199254740991}
+                required: [x, y, w, h]
+            required: [title, displayType]
+        updateWidgets:
+          minItems: 1
+          maxItems: 30
+          type: array
+          items:
+            type: object
+            properties:
+              title: {type: string, minLength: 1, maxLength: 255}
+              description: {type: string, maxLength: 15000}
+              displayType:
+                type: string
+                enum: [line, area, bar, categorical_bar, table, big_number, text]
+              widgetType:
+                type: string
+                enum: [error-events, spans, logs, tracemetrics, issue]
+              aggregates:
+                type: array
+                items: {type: string, minLength: 1}
+              groupBy:
+                type: array
+                items: {type: string, minLength: 1}
+              query: {type: string}
+              sort: {type: string}
+              limit: {type: integer, minimum: 1, maximum: 9007199254740991}
+              layout:
+                type: object
+                properties:
+                  x: {type: integer, minimum: 0, maximum: 5}
+                  y: {type: integer, minimum: 0, maximum: 9007199254740991}
+                  w: {type: integer, minimum: 1, maximum: 6}
+                  h: {type: integer, minimum: 1, maximum: 9007199254740991}
+                required: [x, y, w, h]
+              widgetId: {type: string, pattern: ^\d+$}
+            required: [widgetId]
+        removeWidgetIds:
+          minItems: 1
+          maxItems: 30
+          type: array
+          items: {type: string, pattern: ^\d+$}
+      required: [dashboardIdOrTitle]
+  - name: delete_dashboard
+    description: Permanently delete a Sentry dashboard and all of its widgets.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        dashboardId: {type: string, pattern: ^\d+$}
+      required: [dashboardId]
+  - name: create_explore_saved_query
+    description: Save an Explore query with its dataset, project filters, time range, interval, and ordered chart
+      transformations.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        definition:
+          type: object
+          properties:
+            name: {type: string, minLength: 1, maxLength: 255}
+            dataset:
+              type: string
+              enum: [spans, logs, metrics, replays, ai_conversations]
+            query:
+              minItems: 1
+              type: array
+              items:
+                type: object
+                properties:
+                  mode:
+                    type: string
+                    enum: [samples, aggregate]
+                  query:
+                    type: [string, 'null']
+                  fields:
+                    anyOf:
+                      - type: array
+                        items: {type: string}
+                      - {type: 'null'}
+                  orderby:
+                    type: [string, 'null']
+                  groupby:
+                    anyOf:
+                      - type: array
+                        items: {type: string}
+                      - {type: 'null'}
+                  visualize:
+                    anyOf:
+                      - type: array
+                        items:
+                          type: object
+                          properties:
+                            yAxes:
+                              type: array
+                              items: {type: string}
+                            chartType:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            transformations:
+                              type: array
+                              items: {type: string, minLength: 1}
+                          required: [yAxes]
+                          additionalProperties: {}
+                      - {type: 'null'}
+                  aggregateField:
+                    anyOf:
+                      - type: array
+                        items:
+                          type: object
+                          properties:
+                            yAxes:
+                              type: array
+                              items: {type: string}
+                            chartType:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            transformations:
+                              type: array
+                              items: {type: string, minLength: 1}
+                            groupBy: {type: string}
+                          additionalProperties: {}
+                      - {type: 'null'}
+                  aggregateOrderby:
+                    type: [string, 'null']
+                  metric:
+                    anyOf:
+                      - type: object
+                        properties:
+                          name: {type: string}
+                          type:
+                            type: string
+                            enum: [counter, gauge, distribution, histogram]
+                          unit:
+                            type: [string, 'null']
+                        required: [name, type]
+                        additionalProperties: {}
+                      - {type: 'null'}
+                  caseInsensitive: {type: boolean}
+                required: [mode]
+                additionalProperties: {}
+            statsPeriod:
+              type: [string, 'null']
+            start:
+              type: [string, 'null']
+            end:
+              type: [string, 'null']
+            interval:
+              type: [string, 'null']
+            environment:
+              anyOf:
+                - type: array
+                  items: {type: string}
+                - {type: 'null'}
+            crossEvents:
+              maxItems: 2
+              type: array
+              items:
+                type: object
+                properties:
+                  query: {type: string}
+                  type:
+                    type: string
+                    enum: [spans, logs, metrics]
+                  metric:
+                    anyOf:
+                      - type: object
+                        properties:
+                          name: {type: string}
+                          type:
+                            type: string
+                            enum: [counter, gauge, distribution, histogram]
+                          unit:
+                            type: [string, 'null']
+                        required: [name, type]
+                        additionalProperties: {}
+                      - {type: 'null'}
+                required: [query, type]
+                additionalProperties: {}
+            agent:
+              anyOf:
+                - type: array
+                  items: {type: string}
+                - {type: 'null'}
+            errorsOnly:
+              type: [boolean, 'null']
+            queryPriority:
+              anyOf:
+                - type: string
+                  enum: [normal, faster]
+                - {type: 'null'}
+            projectFilter:
+              oneOf:
+                - type: object
+                  properties:
+                    scope: {type: string, const: all}
+                  required: [scope]
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    scope: {type: string, const: my}
+                  required: [scope]
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    scope: {type: string, const: selected}
+                    projectSlugs:
+                      minItems: 1
+                      type: array
+                      items: {type: string}
+                  required: [scope, projectSlugs]
+                  additionalProperties: false
+          required: [name, dataset, query]
+          additionalProperties: false
+      required: [definition]
+  - name: get_explore_saved_query
+    description: Retrieve an Explore saved query by ID, including filters, project scope, interval, and each chart's
+      ordered transformations.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        savedQueryId: {type: string, pattern: '^[1-9]\d*$'}
+        fresh: {type: boolean}
+      required: [savedQueryId]
+  - name: update_explore_saved_query
+    description: Update an Explore saved query by ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        savedQueryId: {type: string, pattern: '^[1-9]\d*$'}
+        changes:
+          type: object
+          properties:
+            name: {type: string, minLength: 1, maxLength: 255}
+            dataset:
+              type: string
+              enum: [spans, logs, metrics, replays, ai_conversations]
+            query:
+              minItems: 1
+              type: array
+              items:
+                type: object
+                properties:
+                  mode:
+                    type: string
+                    enum: [samples, aggregate]
+                  query:
+                    type: [string, 'null']
+                  fields:
+                    anyOf:
+                      - type: array
+                        items: {type: string}
+                      - {type: 'null'}
+                  orderby:
+                    type: [string, 'null']
+                  groupby:
+                    anyOf:
+                      - type: array
+                        items: {type: string}
+                      - {type: 'null'}
+                  visualize:
+                    anyOf:
+                      - type: array
+                        items:
+                          type: object
+                          properties:
+                            yAxes:
+                              type: array
+                              items: {type: string}
+                            chartType:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            transformations:
+                              type: array
+                              items: {type: string, minLength: 1}
+                          required: [yAxes]
+                          additionalProperties: {}
+                      - {type: 'null'}
+                  aggregateField:
+                    anyOf:
+                      - type: array
+                        items:
+                          type: object
+                          properties:
+                            yAxes:
+                              type: array
+                              items: {type: string}
+                            chartType:
+                              type: integer
+                              minimum: -9007199254740991
+                              maximum: 9007199254740991
+                            transformations:
+                              type: array
+                              items: {type: string, minLength: 1}
+                            groupBy: {type: string}
+                          additionalProperties: {}
+                      - {type: 'null'}
+                  aggregateOrderby:
+                    type: [string, 'null']
+                  metric:
+                    anyOf:
+                      - type: object
+                        properties:
+                          name: {type: string}
+                          type:
+                            type: string
+                            enum: [counter, gauge, distribution, histogram]
+                          unit:
+                            type: [string, 'null']
+                        required: [name, type]
+                        additionalProperties: {}
+                      - {type: 'null'}
+                  caseInsensitive: {type: boolean}
+                required: [mode]
+                additionalProperties: {}
+            statsPeriod:
+              type: [string, 'null']
+            start:
+              type: [string, 'null']
+            end:
+              type: [string, 'null']
+            interval:
+              type: [string, 'null']
+            environment:
+              anyOf:
+                - type: array
+                  items: {type: string}
+                - {type: 'null'}
+            crossEvents:
+              maxItems: 2
+              type: array
+              items:
+                type: object
+                properties:
+                  query: {type: string}
+                  type:
+                    type: string
+                    enum: [spans, logs, metrics]
+                  metric:
+                    anyOf:
+                      - type: object
+                        properties:
+                          name: {type: string}
+                          type:
+                            type: string
+                            enum: [counter, gauge, distribution, histogram]
+                          unit:
+                            type: [string, 'null']
+                        required: [name, type]
+                        additionalProperties: {}
+                      - {type: 'null'}
+                required: [query, type]
+                additionalProperties: {}
+            agent:
+              anyOf:
+                - type: array
+                  items: {type: string}
+                - {type: 'null'}
+            errorsOnly:
+              type: [boolean, 'null']
+            queryPriority:
+              anyOf:
+                - type: string
+                  enum: [normal, faster]
+                - {type: 'null'}
+            projectFilter:
+              oneOf:
+                - type: object
+                  properties:
+                    scope: {type: string, const: all}
+                  required: [scope]
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    scope: {type: string, const: my}
+                  required: [scope]
+                  additionalProperties: false
+                - type: object
+                  properties:
+                    scope: {type: string, const: selected}
+                    projectSlugs:
+                      minItems: 1
+                      type: array
+                      items: {type: string}
+                  required: [scope, projectSlugs]
+                  additionalProperties: false
+          additionalProperties: false
+      required: [savedQueryId, changes]
+  - name: find_monitors
+    description: Find Sentry cron monitors, which track scheduled jobs through check-ins.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        environment:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        owner:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        query:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: integer, exclusiveMinimum: 0, maximum: 99}
+        fresh: {type: boolean}
+  - name: get_monitor_details
+    description: Get a Sentry cron monitor (scheduled job).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlugOrId:
+          default: null
+          type: [string, 'null']
+        monitorSlug: {type: string, minLength: 1}
+        environment:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        period:
+          default: null
+          anyOf:
+            - {type: string, pattern: '^\d+[mhdw]$'}
+            - {type: 'null'}
+        start:
+          default: null
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            - {type: 'null'}
+        end:
+          default: null
+          anyOf:
+            - type: string
+              format: date-time
+              pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+            - {type: 'null'}
+        checkInLimit: {default: 10, type: integer, exclusiveMinimum: 0, maximum: 50}
+        includeStats: {default: true, type: boolean}
+        rollupSeconds:
+          default: null
+          anyOf:
+            - {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+            - {type: 'null'}
+        fresh: {type: boolean}
+      required: [monitorSlug]
+  - name: create_monitor
+    description: Create a Sentry cron monitor that alerts on missed, failed, or slow runs of a scheduled job.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        name: {type: string, minLength: 1, maxLength: 128}
+        slug: {type: string, minLength: 1}
+        schedule:
+          oneOf:
+            - type: object
+              properties:
+                type: {type: string, const: crontab}
+                crontab: {type: string, minLength: 1}
+              required: [type, crontab]
+              additionalProperties: false
+            - type: object
+              properties:
+                type: {type: string, const: interval}
+                value: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                unit:
+                  type: string
+                  enum: [minute, hour, day, week, month, year]
+              required: [type, value, unit]
+              additionalProperties: false
+        timezone: {type: string, minLength: 1}
+        checkInMargin: {type: integer, minimum: 0, maximum: 40320}
+        maxRuntime: {type: integer, minimum: 1, maximum: 10080}
+        failureIssueThreshold: {type: integer, minimum: 1, maximum: 720}
+        recoveryThreshold: {type: integer, minimum: 1, maximum: 720}
+        status:
+          type: string
+          enum: [active, disabled]
+        owner: {type: string, pattern: '^(user|team):\d+$'}
+        workflowIds:
+          maxItems: 50
+          type: array
+          items: {type: string, pattern: ^\d+$}
+      required: [projectSlug, name, schedule]
+  - name: delete_monitor_environment
+    description: Delete one environment from a Sentry cron monitor, irreversibly.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        monitorSlug: {type: string, minLength: 1}
+        environment: {type: string, minLength: 1}
+      required: [projectSlug, monitorSlug, environment]
+  - name: find_uptime_monitors
+    description: Find Sentry uptime monitors, which check a URL over HTTP.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        environment: {type: string, minLength: 1}
+        owner: {type: string, minLength: 1}
+        query: {type: string, minLength: 1}
+        limit: {default: 10, type: integer, exclusiveMinimum: 0, maximum: 99}
+        fresh: {type: boolean}
+  - name: get_uptime_monitor_details
+    description: Get a Sentry uptime monitor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        uptimeMonitorId: {type: string, minLength: 1}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        start:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+        end:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z))$
+        checkLimit: {default: 10, type: integer, exclusiveMinimum: 0, maximum: 50}
+        fresh: {type: boolean}
+      required: [projectSlug, uptimeMonitorId]
+  - name: find_metric_monitors
+    description: Find metric monitors.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        query: {type: string, minLength: 1}
+        cursor: {type: string}
+        limit: {default: 10, type: integer, minimum: 1, maximum: 100}
+        fresh: {type: boolean}
+  - name: get_metric_monitor_details
+    description: Get a Sentry Metric Monitor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        monitorId: {type: string, pattern: ^\d+$}
+        fresh: {type: boolean}
+      required: [monitorId]
+  - name: create_metric_monitor
+    description: Create metric monitor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        name: {type: string, minLength: 1, maxLength: 200}
+        description:
+          type: [string, 'null']
+        owner:
+          anyOf:
+            - {type: string, pattern: '^(user|team):\d+$'}
+            - {type: 'null'}
+        query:
+          type: object
+          properties:
+            dataset:
+              type: string
+              enum:
+                - events
+                - transactions
+                - generic_metrics
+                - metrics
+                - events_analytics_platform
+            query: {type: string}
+            aggregate: {type: string, minLength: 1}
+            environment:
+              default: null
+              type: [string, 'null']
+            eventTypes:
+              type: array
+              items: {type: string}
+            extrapolationMode:
+              type: [string, 'null']
+            timeWindowSeconds: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+          required: [dataset, query, aggregate, eventTypes, timeWindowSeconds]
+        config:
+          type: object
+          properties:
+            detectionType:
+              type: string
+              enum: [static, percent, dynamic]
+            comparisonDeltaSeconds:
+              anyOf:
+                - {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                - {type: 'null'}
+          required: [detectionType]
+        conditionGroup:
+          type: object
+          properties:
+            logicType: {default: any, type: string, const: any}
+            conditions:
+              minItems: 1
+              maxItems: 3
+              type: array
+              items:
+                oneOf:
+                  - type: object
+                    properties:
+                      type:
+                        type: string
+                        enum: [gt, lt, gte, lte]
+                      comparison: {type: number}
+                      conditionResult:
+                        type: number
+                        enum: [75, 50, 0]
+                    required: [type, comparison, conditionResult]
+                  - type: object
+                    properties:
+                      type: {type: string, const: anomaly_detection}
+                      comparison:
+                        type: object
+                        properties:
+                          sensitivity:
+                            type: string
+                            enum: [low, medium, high]
+                          seasonality: {type: string, const: auto}
+                          thresholdType:
+                            type: number
+                            enum: [0, 1, 2]
+                        required: [sensitivity, seasonality, thresholdType]
+                      conditionResult:
+                        type: number
+                        enum: [75, 50]
+                    required: [type, comparison, conditionResult]
+          required: [conditions]
+        workflowIds:
+          default: []
+          type: array
+          items: {type: string, pattern: ^\d+$}
+      required: [projectSlug, name, query, config, conditionGroup]
+  - name: update_metric_monitor
+    description: Update a Sentry Metric Monitor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        monitorId: {type: string, pattern: ^\d+$}
+        name: {type: string, minLength: 1, maxLength: 200}
+        description:
+          type: [string, 'null']
+        status:
+          type: string
+          enum: [active, disabled]
+        owner:
+          anyOf:
+            - {type: string, pattern: '^(user|team):\d+$'}
+            - {type: 'null'}
+        query:
+          type: object
+          properties:
+            dataset:
+              type: string
+              enum:
+                - events
+                - transactions
+                - generic_metrics
+                - metrics
+                - events_analytics_platform
+            query: {type: string}
+            aggregate: {type: string, minLength: 1}
+            environment:
+              type: [string, 'null']
+            eventTypes:
+              type: array
+              items: {type: string}
+            extrapolationMode:
+              type: [string, 'null']
+            timeWindowSeconds: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+        config:
+          type: object
+          properties:
+            detectionType:
+              type: string
+              enum: [static, percent, dynamic]
+            comparisonDeltaSeconds:
+              anyOf:
+                - {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+                - {type: 'null'}
+        conditionGroup:
+          type: object
+          properties:
+            id:
+              type: [string, number]
+            logicType: {type: string}
+            conditions:
+              minItems: 1
+              maxItems: 3
+              type: array
+              items:
+                oneOf:
+                  - type: object
+                    properties:
+                      id:
+                        type: [string, number]
+                      type:
+                        type: string
+                        enum: [gt, lt, gte, lte]
+                      comparison: {type: number}
+                      conditionResult:
+                        type: number
+                        enum: [75, 50, 0]
+                    required: [type, comparison, conditionResult]
+                  - type: object
+                    properties:
+                      id:
+                        type: [string, number]
+                      type: {type: string, const: anomaly_detection}
+                      comparison:
+                        type: object
+                        properties:
+                          sensitivity:
+                            type: string
+                            enum: [low, medium, high]
+                          seasonality: {type: string, const: auto}
+                          thresholdType:
+                            type: number
+                            enum: [0, 1, 2]
+                        required: [sensitivity, seasonality, thresholdType]
+                      conditionResult:
+                        type: number
+                        enum: [75, 50]
+                    required: [type, comparison, conditionResult]
+          required: [logicType, conditions]
+        workflowIds:
+          type: array
+          items: {type: string, pattern: ^\d+$}
+      required: [monitorId]
+  - name: delete_metric_monitor
+    description: Permanently delete a Sentry Metric Monitor, and its legacy metric alert and incident history if
+      present.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        monitorId: {type: string, pattern: ^\d+$}
+      required: [monitorId]
+  - name: create_uptime_monitor
+    description: Create a Sentry uptime monitor that checks a URL over HTTP on an interval.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        name: {type: string, minLength: 1, maxLength: 128}
+        url: {type: string, maxLength: 255, format: uri}
+        intervalSeconds:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        timeoutMs: {default: 5000, type: integer, minimum: 1000, maximum: 60000}
+        method:
+          type: string
+          enum: [GET, POST, HEAD, PUT, DELETE, PATCH, OPTIONS]
+        headers:
+          type: array
+          items:
+            minItems: 2
+            maxItems: 2
+            type: array
+            items: {type: string}
+        body: {type: string}
+        status:
+          type: string
+          enum: [active, disabled]
+        owner: {type: string, minLength: 1, pattern: '^(user|team):.+$'}
+        environment: {type: string, minLength: 1, maxLength: 64}
+        traceSampling: {type: boolean}
+        responseCaptureEnabled: {type: boolean}
+        recoveryThreshold: {type: integer, minimum: 1, maximum: 9007199254740991}
+        downtimeThreshold: {type: integer, minimum: 1, maximum: 9007199254740991}
+      required: [projectSlug, name, url, intervalSeconds]
+  - name: update_uptime_monitor
+    description: Update a Sentry uptime monitor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        uptimeMonitorId: {type: string, minLength: 1}
+        name: {type: string, minLength: 1, maxLength: 128}
+        url: {type: string, maxLength: 255, format: uri}
+        intervalSeconds:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+        timeoutMs: {type: integer, minimum: 1000, maximum: 60000}
+        method:
+          type: string
+          enum: [GET, POST, HEAD, PUT, DELETE, PATCH, OPTIONS]
+        headers:
+          type: array
+          items:
+            minItems: 2
+            maxItems: 2
+            type: array
+            items: {type: string}
+        body:
+          type: [string, 'null']
+        status:
+          type: string
+          enum: [active, disabled]
+        owner:
+          anyOf:
+            - {type: string, minLength: 1, pattern: '^(user|team):.+$'}
+            - {type: 'null'}
+        environment:
+          anyOf:
+            - {type: string, minLength: 1, maxLength: 64}
+            - {type: 'null'}
+        traceSampling: {type: boolean}
+        responseCaptureEnabled: {type: boolean}
+        recoveryThreshold: {type: integer, minimum: 1, maximum: 9007199254740991}
+        downtimeThreshold: {type: integer, minimum: 1, maximum: 9007199254740991}
+      required: [projectSlug, uptimeMonitorId]
+  - name: delete_uptime_monitor
+    description: Permanently delete a Sentry uptime (HTTP URL check) monitor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        uptimeMonitorId: {type: string, minLength: 1}
+      required: [projectSlug, uptimeMonitorId]
+  - name: find_alert_rules
+    description: Find Sentry alert rules.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        kind:
+          default: all
+          type: string
+          enum: [all, issue, metric]
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        query:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        cursor:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: integer, exclusiveMinimum: 0, maximum: 100}
+        fresh: {type: boolean}
+  - name: get_alert_rule
+    description: Get one Sentry alert rule by ID or exact name.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        kind:
+          default: all
+          type: string
+          enum: [all, issue, metric]
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        ruleIdOrName: {type: string, minLength: 1}
+        fresh: {type: boolean}
+      required: [ruleIdOrName]
+  - name: get_alert_options
+    description: List what a Sentry Alert (notification workflow) can use.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        section:
+          type: string
+          enum: [actions, conditions, sources]
+        actionTypes:
+          default: null
+          anyOf:
+            - maxItems: 20
+              type: array
+              items: {type: string, minLength: 1}
+            - {type: 'null'}
+        conditionGroup:
+          default: null
+          anyOf:
+            - type: string
+              enum: [workflow_trigger, action_filter]
+            - {type: 'null'}
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        sourceTypes:
+          default: null
+          anyOf:
+            - maxItems: 20
+              type: array
+              items: {type: string, minLength: 1}
+            - {type: 'null'}
+        query:
+          default: null
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        cursor:
+          default: null
+          type: [string, 'null']
+        limit: {default: 25, type: integer, minimum: 1, maximum: 100}
+        fresh: {type: boolean}
+      required: [section]
+  - name: update_alert_rule
+    description: Update a Sentry Alert (notification workflow).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        ruleIdOrName: {type: string, minLength: 1}
+        name: {type: string, minLength: 1, maxLength: 256}
+        status:
+          type: string
+          enum: [active, disabled]
+        frequencyMinutes: {type: integer, minimum: 0, maximum: 9007199254740991}
+        environment:
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        owner:
+          anyOf:
+            - {type: string, pattern: '^(user|team):\d+$'}
+            - {type: 'null'}
+        triggers:
+          type: object
+          properties:
+            id:
+              type: [string, number]
+            logicType:
+              type: string
+              enum: [all, any, any-short, none]
+            conditions:
+              type: array
+              items:
+                type: object
+                properties:
+                  id:
+                    type: [string, number]
+                  type: {type: string}
+                  comparison: {}
+                  conditionResult: {}
+                required: [type, comparison, conditionResult]
+          required: [logicType, conditions]
+        actionFilters:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: [string, number]
+              logicType:
+                type: string
+                enum: [all, any, any-short, none]
+              conditions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: [string, number]
+                    type: {type: string}
+                    comparison: {}
+                    conditionResult: {}
+                  required: [type, comparison, conditionResult]
+              actions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: [string, number]
+                    type: {type: string}
+                    integrationId:
+                      type: [string, number, 'null']
+                    data:
+                      type: object
+                      propertyNames: {type: string}
+                      additionalProperties: {}
+                    config:
+                      type: object
+                      propertyNames: {type: string}
+                      additionalProperties: {}
+                    status: {type: string}
+                  required: [type, data, config]
+            required: [logicType, conditions, actions]
+        addProjectSlugs:
+          minItems: 1
+          type: array
+          items: {type: string}
+        removeProjectSlugs:
+          minItems: 1
+          type: array
+          items: {type: string}
+        addDetectorIds:
+          minItems: 1
+          type: array
+          items: {type: string, pattern: ^\d+$}
+        removeDetectorIds:
+          minItems: 1
+          type: array
+          items: {type: string, pattern: ^\d+$}
+      required: [ruleIdOrName]
+  - name: create_alert_rule
+    description: Create alert rule.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        name: {type: string, minLength: 1, maxLength: 256}
+        status:
+          default: active
+          type: string
+          enum: [active, disabled]
+        frequencyMinutes: {default: 30, type: integer, minimum: 0, maximum: 9007199254740991}
+        environment:
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        owner:
+          anyOf:
+            - {type: string, pattern: '^(user|team):\d+$'}
+            - {type: 'null'}
+        triggers:
+          anyOf:
+            - type: object
+              properties:
+                logicType:
+                  type: string
+                  enum: [all, any, any-short, none]
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      type: {type: string}
+                      comparison: {}
+                      conditionResult: {}
+                    required: [type, comparison, conditionResult]
+              required: [logicType, conditions]
+            - {type: 'null'}
+        actionFilters:
+          type: array
+          items:
+            type: object
+            properties:
+              logicType:
+                type: string
+                enum: [all, any, any-short, none]
+              conditions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type: {type: string}
+                    comparison: {}
+                    conditionResult: {}
+                  required: [type, comparison, conditionResult]
+              actions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    type: {type: string}
+                    integrationId:
+                      type: [string, number, 'null']
+                    data:
+                      type: object
+                      propertyNames: {type: string}
+                      additionalProperties: {}
+                    config:
+                      type: object
+                      propertyNames: {type: string}
+                      additionalProperties: {}
+                    status: {type: string}
+                  required: [type, data, config]
+            required: [logicType, conditions, actions]
+        projectSlugs:
+          type: array
+          items: {type: string}
+        detectorIds:
+          type: array
+          items: {type: string, pattern: ^\d+$}
+      required: [name, actionFilters]
+  - name: delete_alert_rule
+    description: Permanently delete a Sentry Alert (notification workflow) and its notifications for every connected
+      project and monitor.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        ruleId: {type: string, pattern: ^\d+$}
+      required: [ruleId]
+  - name: get_issue_details
+    description: Get the details of one Sentry issue, by issue ID, URL, or event ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        eventId: {type: string, pattern: '^[0-9a-fA-F]{32}$'}
+        issueUrl: {type: string, format: uri}
+        packageNames:
+          minItems: 1
+          maxItems: 10
+          type: array
+          items: {type: string, minLength: 1, maxLength: 256}
+        fresh: {type: boolean}
+  - name: get_event_stacktrace
+    description: Get the full stack trace (stacktrace) of one thread in a Sentry event, such as a non-crashed thread
+      listed in the issue details.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        eventId:
+          default: latest
+          anyOf:
+            - {type: string, const: latest}
+            - {type: string, pattern: '^[0-9a-fA-F]{32}$'}
+        thread:
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - {type: string, minLength: 1}
+        fresh: {type: boolean}
+      required: [issueId]
+  - name: get_issue_activity
+    description: Get the activity feed and comments of a Sentry issue.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        includeComments: {default: true, type: boolean}
+        limit: {default: 25, type: integer, exclusiveMinimum: 0, maximum: 100}
+        fresh: {type: boolean}
+  - name: get_issue_breadcrumbs
+    description: Get the breadcrumb trail of a Sentry issue event.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        eventId:
+          default: latest
+          anyOf:
+            - {type: string, const: latest}
+            - {type: string, pattern: '^[0-9a-fA-F]{32}$'}
+        fresh: {type: boolean}
+  - name: get_issue_user_reports
+    description: Get the legacy User Reports and crash-report feedback attached to a Sentry issue.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        cursor:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 25, type: integer, exclusiveMinimum: 0, maximum: 100}
+        fresh: {type: boolean}
+  - name: get_issue_tag_values
+    description: Get the tag value distribution of a Sentry issue.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        tagKey: {type: string, pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]*$'}
+        fresh: {type: boolean}
+      required: [tagKey]
+  - name: get_trace_details
+    description: Get an overview of one Sentry trace by trace ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        traceId: {type: string, pattern: '^[0-9a-fA-F]{32}$'}
+        spanId: {type: string, minLength: 1}
+        fresh: {type: boolean}
+      required: [traceId]
+  - name: get_span_details
+    description: Get one span in a Sentry trace by trace ID and span ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        traceId: {type: string, pattern: '^[0-9a-fA-F]{32}$'}
+        spanId: {type: string, minLength: 1}
+        fresh: {type: boolean}
+      required: [traceId, spanId]
+  - name: get_replay_details
+    description: Get a Sentry session replay's summary and a timeline of what the user did.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        replayUrl: {type: string, format: uri}
+        organizationSlug: {type: string}
+        replayId: {type: string}
+        regionUrl:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        categories:
+          anyOf:
+            - minItems: 1
+              type: array
+              items:
+                type: string
+                enum: [navigation, click, input, console, network, other]
+            - {type: 'null'}
+        startOffsetSeconds:
+          type: [number, 'null']
+        endOffsetSeconds:
+          type: [number, 'null']
+        limit:
+          anyOf:
+            - {type: integer, minimum: 1, maximum: 200}
+            - {type: 'null'}
+        skip:
+          anyOf:
+            - {type: integer, minimum: 0, maximum: 9007199254740991}
+            - {type: 'null'}
+        fresh: {type: boolean}
+  - name: get_event_attachment
+    description: List or download the attachments of a Sentry event, such as screenshots, log files, and minidumps
+      uploaded with an error report.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        projectSlug: {type: string}
+        eventId: {type: string, pattern: '^[0-9a-fA-F]{32}$'}
+        attachmentId:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+      required: [projectSlug, eventId]
+  - name: update_issue
+    description: Update a Sentry issue.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        status:
+          type: string
+          enum: [resolved, resolvedInNextRelease, unresolved, ignored]
+        assignedTo:
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        priority:
+          type: string
+          enum: [low, medium, high]
+        ignoreMode:
+          type: string
+          enum:
+            - untilEscalating
+            - forever
+            - forDuration
+            - untilOccurrenceCount
+            - untilUserCount
+        ignoreDurationMinutes: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+        ignoreCount: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+        ignoreWindowMinutes: {type: integer, exclusiveMinimum: 0, maximum: 10080}
+        ignoreUserCount: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+        ignoreUserWindowMinutes: {type: integer, exclusiveMinimum: 0, maximum: 10080}
+        inRelease: {type: string, minLength: 1}
+        inCommit: {type: string, minLength: 1}
+        inCommitRepository: {type: string, minLength: 1}
+        reason: {type: string, minLength: 1}
+  - name: link_issue
+    description: Link an existing external ticket or GitHub pull request to a Sentry issue by URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        externalIssueUrl: {type: string, format: uri}
+        integrationId: {type: string, pattern: ^\d+$}
+        appSlug: {type: string, minLength: 1}
+        fields:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties:
+            type: [string, number]
+      required: [externalIssueUrl]
+  - name: unlink_issue
+    description: Remove a linked external ticket or GitHub pull request from a Sentry issue by URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        externalIssueUrl: {type: string, format: uri}
+        integrationId: {type: string, pattern: ^\d+$}
+        appSlug: {type: string, minLength: 1}
+      required: [externalIssueUrl]
+  - name: search_attributes
+    description: Find span, log, or metric attribute keys in Sentry by meaning or partial name, with their types,
+      descriptions, examples, and deprecation status.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        query: {type: string}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {type: number, minimum: 1, maximum: 100}
+        dataset:
+          type: string
+          enum: [spans, logs, metrics]
+        fresh: {type: boolean}
+      required: [dataset]
+  - name: search_errors
+    description: Search Sentry error events.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        query: {type: string}
+        fields:
+          anyOf:
+            - type: array
+              items: {type: string}
+            - {type: 'null'}
+        sort:
+          type: [string, 'null']
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: number, minimum: 1, maximum: 100}
+        timeSeries:
+          type: object
+          properties:
+            axes:
+              minItems: 1
+              maxItems: 8
+              type: array
+              items:
+                type: object
+                properties:
+                  yAxis: {type: string, minLength: 1}
+                required: [yAxis]
+                additionalProperties: false
+            interval: {type: string, pattern: '^[1-9]\d*[smhdw]$'}
+          required: [axes]
+          additionalProperties: false
+        fresh: {type: boolean}
+  - name: search_logs
+    description: Search Sentry logs.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        query: {type: string}
+        fields:
+          anyOf:
+            - type: array
+              items: {type: string}
+            - {type: 'null'}
+        sort:
+          type: [string, 'null']
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: number, minimum: 1, maximum: 100}
+        timeSeries:
+          type: object
+          properties:
+            axes:
+              minItems: 1
+              maxItems: 8
+              type: array
+              items:
+                type: object
+                properties:
+                  yAxis: {type: string, minLength: 1}
+                  transformations:
+                    maxItems: 2
+                    type: array
+                    items: {type: string, minLength: 1}
+                required: [yAxis]
+                additionalProperties: false
+            interval: {type: string, pattern: '^[1-9]\d*[smhdw]$'}
+          required: [axes]
+          additionalProperties: false
+        fresh: {type: boolean}
+  - name: search_traces
+    description: Search Sentry traces and spans.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        query: {type: string}
+        fields:
+          anyOf:
+            - type: array
+              items: {type: string}
+            - {type: 'null'}
+        sort:
+          type: [string, 'null']
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: number, minimum: 1, maximum: 100}
+        timeSeries:
+          type: object
+          properties:
+            axes:
+              minItems: 1
+              maxItems: 8
+              type: array
+              items:
+                type: object
+                properties:
+                  yAxis: {type: string, minLength: 1}
+                  transformations:
+                    maxItems: 2
+                    type: array
+                    items: {type: string, minLength: 1}
+                required: [yAxis]
+                additionalProperties: false
+            interval: {type: string, pattern: '^[1-9]\d*[smhdw]$'}
+          required: [axes]
+          additionalProperties: false
+        crossEventQueries:
+          type: object
+          properties:
+            spanQuery: {type: string, minLength: 1}
+            logQuery: {type: string, minLength: 1}
+            metricQuery: {type: string, minLength: 1}
+          additionalProperties: false
+        fresh: {type: boolean}
+  - name: search_metrics
+    description: Search Sentry metrics.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        query: {type: string}
+        fields:
+          anyOf:
+            - type: array
+              items: {type: string}
+            - {type: 'null'}
+        sort:
+          type: [string, 'null']
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: number, minimum: 1, maximum: 100}
+        timeSeries:
+          type: object
+          properties:
+            axes:
+              minItems: 1
+              maxItems: 8
+              type: array
+              items:
+                type: object
+                properties:
+                  yAxis: {type: string, minLength: 1}
+                  transformations:
+                    maxItems: 2
+                    type: array
+                    items: {type: string, minLength: 1}
+                required: [yAxis]
+                additionalProperties: false
+            interval: {type: string, pattern: '^[1-9]\d*[smhdw]$'}
+          required: [axes]
+          additionalProperties: false
+        fresh: {type: boolean}
+  - name: search_profiles
+    description: Search Sentry transaction profiles to find profile IDs and profiled transactions.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        query: {type: string}
+        fields:
+          anyOf:
+            - type: array
+              items: {type: string}
+            - {type: 'null'}
+        sort:
+          type: [string, 'null']
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: number, minimum: 1, maximum: 100}
+        fresh: {type: boolean}
+  - name: search_replays
+    description: Search Sentry session replays by rage clicks, dead clicks, visited pages, errors seen, and users.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        query: {type: string}
+        sort:
+          type: [string, 'null']
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        environment:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              type: array
+              items: {type: string, minLength: 1}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: number, minimum: 1, maximum: 100}
+        fresh: {type: boolean}
+  - name: render_sentry_chart
+    description: Render Sentry chart.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        dataset:
+          type: string
+          enum: [spans, errors, logs, metrics, profiles]
+        query: {default: '', type: string}
+        yAxis: {type: string, minLength: 1}
+        groupBy:
+          default: null
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        period:
+          default: null
+          anyOf:
+            - {type: string, pattern: '^\d+[mhdw]$'}
+            - {type: 'null'}
+        start:
+          default: null
+          type: [string, 'null']
+        end:
+          default: null
+          type: [string, 'null']
+        interval:
+          default: null
+          anyOf:
+            - {type: string, pattern: '^\d+[mhd]$'}
+            - {type: 'null'}
+        title:
+          default: null
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        includeAnnotations: {default: true, type: boolean}
+        fresh: {type: boolean}
+      required: [dataset, yAxis]
+  - name: render_issue_chart
+    description: Render issue chart.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        period:
+          default: null
+          anyOf:
+            - {type: string, pattern: '^\d+[mhdw]$'}
+            - {type: 'null'}
+        start:
+          default: null
+          type: [string, 'null']
+        end:
+          default: null
+          type: [string, 'null']
+        groupBy:
+          default: null
+          anyOf:
+            - {type: string, minLength: 1}
+            - {type: 'null'}
+        includeAnnotations: {default: true, type: boolean}
+        fresh: {type: boolean}
+  - name: create_team
+    description: Create a new team in a Sentry organization.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        name: {type: string}
+      required: [name]
+  - name: create_project
+    description: Create a new Sentry project for an app or service and provision its DSN (client key) for SDK setup.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        teamSlug: {type: string}
+        name: {type: string}
+        slug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        platform:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        repository:
+          default: null
+          type: [string, 'null']
+      required: [teamSlug, name]
+  - name: update_project
+    description: Rename a Sentry project, change its slug, or change its platform.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        name:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        slug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        platform:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+      required: [projectSlug]
+  - name: add_team_to_project
+    description: Grant a team access to a Sentry project.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        teamSlug: {type: string}
+      required: [projectSlug, teamSlug]
+  - name: remove_team_from_project
+    description: Revoke a team's access to a Sentry project.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        teamSlug: {type: string}
+      required: [projectSlug, teamSlug]
+  - name: create_dsn
+    description: Create an additional DSN (client key) for an existing Sentry project, such as a separate production
+      key.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        name: {type: string}
+      required: [projectSlug, name]
+  - name: find_dsns
+    description: List the DSNs (client keys) for a Sentry project.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        fresh: {type: boolean}
+      required: [projectSlug]
+  - name: update_dsn
+    description: Update a DSN (client key) on a Sentry project.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlug: {type: string}
+        keyId: {type: string}
+        name: {type: string, maxLength: 64}
+        isActive: {type: boolean}
+        rateLimitWindow: {type: integer, minimum: 0, maximum: 86400}
+        rateLimitCount: {type: integer, minimum: 0, maximum: 9007199254740991}
+        disableRateLimit: {type: boolean}
+        browserSdkVersion: {type: string}
+        loaderHasReplay: {type: boolean}
+        loaderHasPerformance: {type: boolean}
+        loaderHasDebug: {type: boolean}
+        loaderHasFeedback: {type: boolean}
+        loaderHasLogsAndMetrics: {type: boolean}
+      required: [projectSlug, keyId]
+  - name: analyze_issue_with_seer
+    description: Run Seer AI root cause analysis on a Sentry issue and return the root cause, affected code locations,
+      and a suggested code fix.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        instruction: {type: string}
+  - name: search_docs
+    description: Search Sentry documentation for SDK setup, framework integrations, instrumentation, and configuration
+      such as sampling, data scrubbing, and source maps.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        query: {type: string, minLength: 2, maxLength: 200}
+        maxResults: {default: 3, type: integer, minimum: 1, maximum: 10}
+        guide:
+          type: string
+          enum:
+            - javascript
+            - python
+            - java
+            - dotnet
+            - go
+            - php
+            - ruby
+            - android
+            - apple
+            - unity
+            - unreal
+            - rust
+            - elixir
+            - kotlin
+            - native
+            - dart
+            - godot
+            - nintendo-switch
+            - playstation
+            - powershell
+            - react-native
+            - xbox
+            - javascript/nextjs
+            - javascript/react
+            - javascript/gatsby
+            - javascript/remix
+            - javascript/vue
+            - javascript/angular
+            - javascript/hono
+            - javascript/svelte
+            - javascript/express
+            - javascript/fastify
+            - javascript/astro
+            - javascript/bun
+            - javascript/capacitor
+            - javascript/cloudflare
+            - javascript/connect
+            - javascript/cordova
+            - javascript/deno
+            - javascript/electron
+            - javascript/ember
+            - javascript/nuxt
+            - javascript/solid
+            - javascript/solidstart
+            - javascript/sveltekit
+            - javascript/tanstack-react
+            - javascript/wasm
+            - javascript/node
+            - javascript/koa
+            - javascript/nestjs
+            - javascript/hapi
+            - python/django
+            - python/flask
+            - python/fastapi
+            - python/celery
+            - python/tornado
+            - python/pyramid
+            - python/aiohttp
+            - python/anthropic
+            - python/airflow
+            - python/aws-lambda
+            - python/boto3
+            - python/bottle
+            - python/chalice
+            - python/dramatiq
+            - python/falcon
+            - python/langchain
+            - python/litestar
+            - python/logging
+            - python/loguru
+            - python/openai
+            - python/quart
+            - python/ray
+            - python/redis
+            - python/rq
+            - python/sanic
+            - python/sqlalchemy
+            - python/starlette
+            - dart/flutter
+            - dotnet/aspnetcore
+            - dotnet/maui
+            - dotnet/wpf
+            - dotnet/winforms
+            - dotnet/aspnet
+            - dotnet/aws-lambda
+            - dotnet/azure-functions
+            - dotnet/blazor-webassembly
+            - dotnet/entityframework
+            - dotnet/google-cloud-functions
+            - dotnet/extensions-logging
+            - dotnet/log4net
+            - dotnet/nlog
+            - dotnet/serilog
+            - dotnet/uwp
+            - dotnet/xamarin
+            - java/spring
+            - java/spring-boot
+            - java/android
+            - java/jul
+            - java/log4j2
+            - java/logback
+            - java/servlet
+            - go/echo
+            - go/fasthttp
+            - go/fiber
+            - go/gin
+            - go/http
+            - go/iris
+            - go/logrus
+            - go/negroni
+            - go/slog
+            - go/zerolog
+            - php/laravel
+            - php/symfony
+            - ruby/delayed_job
+            - ruby/rack
+            - ruby/rails
+            - ruby/resque
+            - ruby/sidekiq
+            - android/kotlin
+            - apple/ios
+            - apple/macos
+            - apple/watchos
+            - apple/tvos
+            - apple/visionos
+            - kotlin/multiplatform
+      required: [query]
+  - name: get_doc
+    description: Fetch the full markdown content of a Sentry documentation page.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        path: {type: string}
+      required: [path]
+  - name: search_issues
+    description: Search Sentry issues (grouped errors, crashes, and user feedback) and list them with status, occurrences,
+      users impacted, assignee, and first and last seen.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        query: {default: 'is:unresolved', type: string}
+        sort:
+          default: date
+          type: string
+          enum: [date, freq, new, user, recommended]
+        projectSlugOrId:
+          default: null
+          type: [string, 'null']
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 10, type: number, minimum: 1, maximum: 100}
+        period:
+          default: 30d
+          type: string
+          enum: [1h, 24h, 7d, 14d, 30d, 90d]
+        fresh: {type: boolean}
+  - name: find_related_issues
+    description: Find Sentry issues related to an issue.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        types:
+          default: null
+          anyOf:
+            - type: array
+              items:
+                type: string
+                enum:
+                  - similar_stacktrace
+                  - same_trace
+                  - contributing
+                  - same_title
+                  - same_supergroup
+            - {type: 'null'}
+        limit: {default: 10, type: integer, minimum: 1, maximum: 100}
+        fresh: {type: boolean}
+  - name: search_issue_events
+    description: Search and filter the individual events (occurrences) of one Sentry issue, newest first, by environment,
+      release, user, trace, or time.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        query: {type: string}
+        sort: {type: string}
+        period: {type: string, pattern: '^\d+[mhdw]$'}
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        limit: {default: 50, type: number, minimum: 1, maximum: 100}
+        fresh: {type: boolean}
+  - name: find_dropped_events
+    description: Find dropped events.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        dataset:
+          default: spans
+          type: string
+          enum: [spans, logs, metrics, errors]
+        projectSlug:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        statsPeriod:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        start:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        end:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        interval:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        outcome:
+          default: null
+          anyOf:
+            - type: string
+              enum:
+                - rate_limited
+                - filtered
+                - invalid
+                - abuse
+                - client_discard
+                - cardinality_limited
+            - {type: 'null'}
+        reason:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+  - name: get_profile
+    description: Analyze aggregated CPU profiles (flamegraph) for one Sentry transaction.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        profileUrl: {type: string, format: uri}
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlugOrId:
+          type: [string, number]
+        transactionName: {type: string, minLength: 1}
+        period: {default: 7d, type: string, pattern: '^\d+[mhdw]$'}
+        compareAgainstPeriod: {type: string, pattern: '^\d+[mhdw]$'}
+        focusOnUserCode: {default: true, type: boolean}
+        maxHotPaths: {default: 10, type: integer, minimum: 1, maximum: 20}
+        fresh: {type: boolean}
+      required: [transactionName]
+  - name: get_profile_details
+    description: Inspect one Sentry profile by profile ID, profiler ID, or URL.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        profileUrl: {type: string, format: uri}
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        projectSlugOrId:
+          type: [string, number]
+        profileId: {type: string}
+        profilerId: {type: string}
+        start: {type: string}
+        end: {type: string}
+        focusOnUserCode: {default: true, type: boolean}
+        fresh: {type: boolean}
+  - name: get_sentry_mcp_info
+    description: Get the version and details of the running Sentry MCP server, e.g. to check compatibility with
+      a skill or integration.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: get_sentry_resource
+    description: Fetch a Sentry resource by URL or ID.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        url: {type: string, format: uri}
+        resourceType:
+          type: string
+          enum:
+            - issue
+            - event
+            - trace
+            - ai_conversation
+            - replay
+            - monitor
+            - snapshot
+            - dashboard
+        resourceId: {type: string}
+        organizationSlug: {type: string}
+        packageNames:
+          minItems: 1
+          maxItems: 10
+          type: array
+          items: {type: string, minLength: 1, maxLength: 256}
+        issueUrl: {type: string}
+        resourceUrl: {type: string}
+        issueId: {type: string}
+        id: {type: string}
+        fresh: {type: boolean}
+  - name: get_snapshot
+    description: Get a preprod snapshot comparison by ID, such as a failed visual regression or screenshot test
+      from CI.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        snapshotId: {type: string, minLength: 1}
+        showUnmodified: {default: false, type: boolean}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+      required: [snapshotId]
+  - name: approve_snapshot
+    description: Approve a preprod snapshot's visual changes so its status check passes.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        snapshotId: {type: string, minLength: 1}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+      required: [snapshotId]
+  - name: get_snapshot_image
+    description: Get one image from a preprod snapshot.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        snapshotId: {type: string, minLength: 1}
+        imageIdentifier: {type: string, minLength: 1}
+        imageResolution:
+          default: preview
+          type: string
+          enum: [preview, full]
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+      required: [snapshotId, imageIdentifier]
+  - name: get_latest_base_snapshot
+    description: Get latest base snapshot.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        appId: {type: string}
+        branch:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        project:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        fresh: {type: boolean}
+      required: [appId]
+  - name: get_agent_conversation_details
+    description: Get the transcript of one Sentry agent conversation (formerly AI conversation).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        conversationId: {type: string}
+        project: {type: string}
+        start: {type: string}
+        end: {type: string}
+        cursor: {type: string}
+        spanId: {type: string}
+        regionUrl: {type: string}
+        fresh: {type: boolean}
+      required: [conversationId]
+  - name: search_agent_conversations
+    description: Search Sentry agent conversations (formerly AI conversations).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        query: {type: string}
+        project:
+          anyOf:
+            - {type: string}
+            - minItems: 1
+              type: array
+              items: {type: string}
+        environment:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              type: array
+              items: {type: string, minLength: 1}
+        period: {default: 30d, type: string, pattern: '^\d+[mhdw]$'}
+        start: {type: string}
+        end: {type: string}
+        sort:
+          type: string
+          enum:
+            - conversation.conversationId
+            - -conversation.conversationId
+            - conversation.age
+            - -conversation.age
+            - conversation.timeSpan
+            - -conversation.timeSpan
+            - conversation.errors
+            - -conversation.errors
+            - conversation.generationDuration
+            - -conversation.generationDuration
+            - conversation.inputTokens
+            - -conversation.inputTokens
+            - conversation.llmCalls
+            - -conversation.llmCalls
+            - conversation.outputTokens
+            - -conversation.outputTokens
+            - conversation.toolCalls
+            - -conversation.toolCalls
+            - conversation.toolErrors
+            - -conversation.toolErrors
+            - conversation.totalCost
+            - -conversation.totalCost
+            - conversation.totalTokens
+            - -conversation.totalTokens
+        cursor: {type: string}
+        limit: {default: 10, type: integer, minimum: 1, maximum: 100}
+        regionUrl: {type: string}
+        fresh: {type: boolean}
+  - name: search_agent_names
+    description: Search agent names.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        project: {type: string}
+        environment:
+          anyOf:
+            - {type: string, minLength: 1}
+            - minItems: 1
+              type: array
+              items: {type: string, minLength: 1}
+        period: {default: 7d, type: string, pattern: '^\d+[mhdw]$'}
+        start: {type: string}
+        end: {type: string}
+        name: {type: string, minLength: 1}
+        limit: {default: 25, type: integer, minimum: 1, maximum: 100}
+        regionUrl: {type: string}
+        fresh: {type: boolean}
+  - name: add_issue_note
+    description: Add a comment (note) to a Sentry issue's activity feed, visible to the whole team.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        issueId: {type: string}
+        issueUrl: {type: string, format: uri}
+        text: {type: string, minLength: 1, maxLength: 4096}
+      required: [text]
+  - name: onboarding_status_update
+    description: Report progress to Sentry's agentic onboarding (getting started) UI for one stage of an SDK setup
+      run.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        organizationSlug: {type: string}
+        regionUrl:
+          default: null
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        runToken: {type: string, pattern: '^[A-Za-z0-9]{10}$'}
+        update:
+          oneOf:
+            - type: object
+              properties:
+                status:
+                  type: string
+                  enum: [active, waiting, completed, skipped, failed]
+                runStatus:
+                  type: string
+                  enum: [completed, failed]
+                eventNote: {type: string, minLength: 1, maxLength: 256}
+                stage:
+                  type: string
+                  enum: [connect_agent, connect_mcp]
+              required: [status, stage]
+              additionalProperties: false
+            - type: object
+              properties:
+                status:
+                  type: string
+                  enum: [active, waiting, completed, skipped, failed]
+                runStatus:
+                  type: string
+                  enum: [completed, failed]
+                eventNote: {type: string, minLength: 1, maxLength: 256}
+                stage: {type: string, const: create_project}
+                extra:
+                  type: object
+                  properties:
+                    projectSlugs:
+                      minItems: 1
+                      maxItems: 100
+                      type: array
+                      items: {type: string, minLength: 1}
+                  required: [projectSlugs]
+                  additionalProperties: false
+              required: [status, stage]
+              additionalProperties: false
+            - type: object
+              properties:
+                status:
+                  type: string
+                  enum: [active, waiting, completed, skipped, failed]
+                runStatus:
+                  type: string
+                  enum: [completed, failed]
+                eventNote: {type: string, minLength: 1, maxLength: 256}
+                stage: {type: string, const: receive_verification_error}
+                extra:
+                  type: object
+                  properties:
+                    issueIds:
+                      minItems: 1
+                      maxItems: 100
+                      type: array
+                      items: {type: string, minLength: 1}
+                  required: [issueIds]
+                  additionalProperties: false
+              required: [status, stage]
+              additionalProperties: false
+            - type: object
+              properties:
+                status:
+                  type: string
+                  enum: [active, waiting, completed, skipped, failed]
+                runStatus:
+                  type: string
+                  enum: [completed, failed]
+                eventNote: {type: string, minLength: 1, maxLength: 256}
+                stage:
+                  type: string
+                  enum:
+                    - analyze_project
+                    - instrument_app
+                    - plan_test_error
+                    - send_verification_error
+                    - prepare_production
+                    - check_stack_trace_quality
+              required: [status, stage]
+              additionalProperties: false
+      required: [runToken, update]
+  - name: submit_feedback_to_sentry_team
+    description: Report friction with the Sentry MCP server to its maintainers (not the user's Sentry organization).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        task: {type: string, minLength: 1, maxLength: 200}
+        kind:
+          type: string
+          enum: [missing, broken, confusing, idea]
+        impact:
+          type: string
+          enum: [blocked, worked_around, friction]
+        description: {type: string, minLength: 1, maxLength: 4096}
+        toolName: {type: string, maxLength: 100}
+      required: [task, kind, impact, description]

@@ -1,10 +1,9 @@
 id: duckdb
 name: DuckDB MCP Server
 description: >
-  MCP server for DuckDB, the fast in-process analytical database. Lets AI agents run analytical SQL
-  over local files (CSV, Parquet, JSON), attach databases, inspect schemas, and profile queries.
-  Ideal for ad-hoc data analysis, ETL prototyping, and querying large columnar files without a
-  separate database server.
+  Run DuckDB locally through MotherDuck’s MCP server. The example opens a temporary in-memory database. The --read-write
+  flag is required for this mode. Queries can read local files and write to locations accessible to the process.
+  For a read-only database, replace :memory: with an existing DuckDB file and remove --read-write.
 author:
   name: MotherDuck
   github: motherduckdb
@@ -19,34 +18,65 @@ tags:
   - olap
   - parquet
   - data
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: query
-    description: Execute a read-only SQL query against DuckDB and return the results.
-    input_schema:
-      type: object
-      properties:
-        sql:
-          type: string
-          description: SQL query to execute
-      required:
-        - sql
-  - name: list_tables
-    description: List tables and views available in the current DuckDB database.
-    input_schema:
-      type: object
-      properties: {}
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@motherduck/mcp-server-motherduck"
-  command: npx
+  command: uvx
   args:
-    - "-y"
-    - "@motherduck/mcp-server-motherduck"
-env_vars:
-  - name: MOTHERDUCK_TOKEN
-    description: MotherDuck access token (optional; only for cloud databases)
-    required: false
+    - mcp-server-motherduck==1.1.1
+    - --db-path
+    - ':memory:'
+    - --read-write
+  pip: mcp-server-motherduck
 license: MIT
-version: "0.6.0"
+version: 1.1.1
 stars: 780
+tools:
+  - name: execute_query
+    description: Execute a SQL query on the DuckDB or MotherDuck database.
+    input_schema:
+      properties:
+        sql: {type: string}
+      required: [sql]
+      type: object
+      additionalProperties: false
+  - name: list_databases
+    description: List all databases available in the connection.
+    input_schema:
+      properties: {}
+      type: object
+      additionalProperties: false
+  - name: list_tables
+    description: List all tables and views in a database with their comments.
+    input_schema:
+      properties:
+        database:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        schema:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+      additionalProperties: false
+  - name: list_columns
+    description: List all columns of a table or view with their types and comments.
+    input_schema:
+      properties:
+        table: {type: string}
+        database:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        schema:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [table]
+      type: object
+      additionalProperties: false

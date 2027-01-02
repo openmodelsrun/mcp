@@ -7,7 +7,7 @@ The [OpenModels MCP catalog](https://openmodels.run/mcp) uses this community-mai
 | Metric | Count |
 |--------|-------|
 | Servers | 252 |
-| Tools declared by servers | 633 |
+| Tool entries in the catalog | 1,862 |
 | Categories | 11 |
 | Transport types | 3 (stdio, sse, http-streaming) |
 
@@ -150,29 +150,21 @@ tags:
   - git
   - version-control
 tools:
-  - name: create_issue
-    description: Create a new issue in a GitHub repository.
+  - name: get_me
+    description: Get details of the authenticated GitHub user.
     input_schema:
       type: object
-      properties:
-        owner:
-          type: string
-        repo:
-          type: string
-        title:
-          type: string
-      required: [owner, repo, title]
+      properties: {}
 install:
   url: https://api.githubcopilot.com/mcp/
-  npm: "@github/github-mcp-server"
   command: docker
-  args: ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server"]
+  args: ["run", "-i", "--rm", "-e", "GITHUB_PERSONAL_ACCESS_TOKEN", "ghcr.io/github/github-mcp-server:v2.4.2", "stdio"]
 env_vars:
   - name: GITHUB_PERSONAL_ACCESS_TOKEN
     description: GitHub personal access token for API authentication
     required: true
 license: MIT
-version: "1.0.5"
+version: "2.4.2"
 created_at: "2024-11-25T00:00:00.000Z"
 updated_at: "2026-12-26T10:56:19.000Z"
 ```
@@ -193,8 +185,8 @@ See the [`servers/`](servers/) directory for the complete registry.
 | [Cloudflare](servers/cloudflare.yaml) | Cloud | Cloudflare | stdio |
 | [Context7](servers/context7.yaml) | Development | Upstash | stdio, http-streaming |
 | [Docsy](servers/docsy.yaml) | Development | getremcp | http-streaming |
-| [Docker](servers/docker.yaml) | DevOps | Docker | stdio |
-| [Elasticsearch](servers/elasticsearch.yaml) | Database | Elastic | stdio, http-streaming |
+| [Docker MCP Gateway](servers/docker.yaml) | DevOps | Docker | stdio |
+| [Elasticsearch](servers/elasticsearch.yaml) | Database | Elastic | stdio |
 | [Exa](servers/exa.yaml) | Research | Exa | stdio |
 | [Expo](servers/expo.yaml) | Development | Expo | http-streaming |
 | [Fetch](servers/fetch.yaml) | Development | Anthropic | stdio |
@@ -204,17 +196,17 @@ See the [`servers/`](servers/) directory for the complete registry.
 | [Git](servers/git.yaml) | Development | Anthropic | stdio |
 | [GitHub](servers/github.yaml) | Development | GitHub | stdio, http-streaming |
 | [Grafana](servers/grafana.yaml) | DevOps | Grafana Labs | stdio, sse |
-| [Hugging Face](servers/huggingface.yaml) | AI | Hugging Face | stdio, http-streaming |
+| [Hugging Face](servers/huggingface.yaml) | AI | Hugging Face | http-streaming, stdio |
 | [Improvado MCP](servers/improvado-mcp.yaml) | Productivity | Improvado | http-streaming |
-| [Jira (Atlassian)](servers/jira.yaml) | Productivity | Atlassian | stdio, http-streaming |
+| [Jira (Atlassian)](servers/jira.yaml) | Productivity | Atlassian | http-streaming, stdio |
 | [Jupyter](servers/jupyter.yaml) | Development | Datalayer | stdio |
 | [Kubernetes](servers/kubernetes.yaml) | DevOps | Marc Nuri | stdio, http-streaming |
-| [Linear](servers/linear.yaml) | Productivity | Linear | stdio |
+| [Linear](servers/linear.yaml) | Productivity | Linear | http-streaming |
 | [Maeve Social MCP](servers/maeve-social.yaml) | Productivity | Maeve Social | http-streaming |
 | [Memory](servers/memory.yaml) | AI | Anthropic | stdio |
 | [Mint Free 3D Models](servers/mint-free-3d-models.yaml) | Development | Mint | http-streaming |
 | [MongoDB](servers/mongodb.yaml) | Database | MongoDB | stdio, http-streaming |
-| [Neon](servers/neon.yaml) | Database | Neon | stdio |
+| [Neon](servers/neon.yaml) | Database | Neon | http-streaming, stdio |
 | [Notion](servers/notion.yaml) | Productivity | Notion | stdio |
 | [Perplexity](servers/perplexity.yaml) | Research | Perplexity AI | stdio, http-streaming |
 | [Playwright](servers/playwright.yaml) | Browser Automation | Microsoft | stdio |
@@ -226,7 +218,7 @@ See the [`servers/`](servers/) directory for the complete registry.
 | [Sequential Thinking](servers/sequential-thinking.yaml) | AI | Anthropic | stdio |
 | [Slack](servers/slack.yaml) | Communication | Zencoder | stdio |
 | [SQLite](servers/sqlite.yaml) | Database | Anthropic | stdio |
-| [Stripe](servers/stripe.yaml) | Development | Stripe | stdio |
+| [Stripe](servers/stripe.yaml) | Development | Stripe | http-streaming |
 | [Supabase](servers/supabase.yaml) | Database | Supabase | stdio |
 | [Tavily](servers/tavily.yaml) | Research | Tavily | stdio |
 | [Time](servers/time.yaml) | Productivity | Anthropic | stdio |
@@ -236,8 +228,8 @@ See the [`servers/`](servers/) directory for the complete registry.
 | [AWS](servers/aws.yaml) | Cloud | AWS Labs | stdio |
 | [ChromaDB](servers/chromadb.yaml) | Database | Chroma | stdio |
 | [ClickHouse](servers/clickhouse.yaml) | Database | ClickHouse | stdio |
-| [Datadog](servers/datadog.yaml) | DevOps | Datadog | stdio |
-| [PostHog](servers/posthog.yaml) | Productivity | PostHog | stdio |
+| [Datadog](servers/datadog.yaml) | DevOps | Datadog | http-streaming |
+| [PostHog](servers/posthog.yaml) | Productivity | PostHog | http-streaming |
 | [Resend](servers/resend.yaml) | Communication | Resend | stdio |
 | [Terraform](servers/terraform.yaml) | Cloud | HashiCorp | stdio |
 | [Twilio](servers/twilio.yaml) | Communication | Twilio | stdio |
@@ -272,6 +264,18 @@ The validator checks the following items.
 - Schema conformance (required fields, types, enums, patterns)
 - No duplicate IDs across all server definitions
 - Filename matches the `id` field
+
+## Weekly freshness report
+
+[Catalog freshness](https://github.com/openmodelsrun/mcp/actions/workflows/freshness.yml) runs Mondays at 05:17 UTC. Select **Run workflow** for a manual run, or run `python freshness.py` after installing the validation requirements. The report uses the same server files as the validator.
+
+- The job compares installed package pins and catalog versions with npm, PyPI and selected GitHub releases. For mapped hosted services it checks MCP Registry identifiers against their exact endpoint. A different version is a review signal. A package, a hosted deployment and its SDK can have separate release histories.
+- The public endpoints in `PUBLIC` receive only `initialize`, `notifications/initialized` and paginated `tools/list` requests. Tool names and input constraints are compared independently of descriptive wording. For other servers, maintainers review tools manually when the upstream release or configuration changes. Never supply service credentials to this job.
+- Open the job summary for warnings. Download `mcp-freshness` for per-card results in `freshness.json`, including added and removed tools and changed schemas. Artifacts are kept for 30 days. The report only flags changes for editorial review. A run fails when no versions or tool lists can be compared, or more than 20% of all sources are unavailable.
+
+### Reading a card
+
+The version normally identifies the installable release. For public remote servers it can identify the live service. A hosted service may have no public version. A local proxy has its own release cycle. Tools reflect the documented profile, for example read-only MongoDB and Supabase, or the guest Hugging Face session. Credentials, feature flags and enabled tool groups can change the list. For documentation-only examples, check the connected server for parameter constraints.
 
 ## Contributing
 

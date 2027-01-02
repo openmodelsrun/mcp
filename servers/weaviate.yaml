@@ -1,15 +1,16 @@
 id: weaviate
 name: Weaviate MCP Server
 description: >
-  MCP server for the Weaviate open-source vector database. Enables AI agents to store objects,
-  run semantic and hybrid searches, and manage collections, making it a memory and retrieval
-  backend for RAG applications directly from AI-powered tools.
+  Weaviate includes an MCP server from version 1.37.1. Enable MCP_SERVER_ENABLED=true on the database and connect
+  to /v1/mcp with a bearer API key. The stdio proxy example assumes a local instance on port 8080. For a hosted
+  instance use its HTTPS endpoint. Available tools depend on the deployed version and access policy.
 author:
   name: Weaviate
   github: weaviate
-repository: https://github.com/weaviate/mcp-server-weaviate
+repository: https://docs.weaviate.io/weaviate/configuration/mcp-server
 transport:
   - stdio
+  - http-streaming
 category: Database
 tags:
   - weaviate
@@ -17,52 +18,17 @@ tags:
   - embeddings
   - semantic-search
   - rag
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: weaviate_insert
-    description: Insert an object into a Weaviate collection, embedding its text automatically.
-    input_schema:
-      type: object
-      properties:
-        collection:
-          type: string
-          description: Name of the target collection
-        properties:
-          type: object
-          description: Object properties to store
-      required:
-        - collection
-        - properties
-  - name: weaviate_search
-    description: Run a semantic or hybrid search over a Weaviate collection.
-    input_schema:
-      type: object
-      properties:
-        collection:
-          type: string
-          description: Collection to search
-        query:
-          type: string
-          description: Natural language query
-        limit:
-          type: integer
-          description: Maximum number of results
-      required:
-        - collection
-        - query
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  pip: mcp-server-weaviate
-  command: uvx
+  command: npx
   args:
-    - mcp-server-weaviate
+    - -y
+    - mcp-remote@0.21.4
+    - http://localhost:8080/v1/mcp
+    - --header
+    - Authorization:Bearer ${WEAVIATE_API_KEY}
 env_vars:
-  - name: WEAVIATE_URL
-    description: URL of the Weaviate instance
-    required: true
   - name: WEAVIATE_API_KEY
-    description: API key for authenticating to Weaviate
-    required: false
-license: BSD-3-Clause
-version: "0.3.0"
-stars: 412
+    description: API key for the local Weaviate instance
+    required: true

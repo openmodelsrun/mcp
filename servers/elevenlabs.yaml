@@ -1,9 +1,9 @@
 id: elevenlabs
 name: ElevenLabs MCP Server
 description: >
-  Official MCP server for the ElevenLabs audio platform. Gives AI agents text-to-speech, voice
-  cloning, speech-to-text transcription, sound-effect generation, and voice library management.
-  Useful for building voice agents, narration, audiobooks, dubbing, and accessible audio experiences.
+  Official MCP server for the ElevenLabs audio platform. Gives AI agents text-to-speech, voice cloning, speech-to-text
+  transcription, sound-effect generation, and voice library management. Useful for building voice agents, narration,
+  audiobooks, dubbing, and accessible audio experiences.
 author:
   name: ElevenLabs
   github: elevenlabs
@@ -18,40 +18,441 @@ tags:
   - speech-to-text
   - tts
   - dubbing
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: text_to_speech
-    description: Convert text to natural speech audio using a selected voice.
-    input_schema:
-      type: object
-      properties:
-        text:
-          type: string
-          description: Text to synthesize
-        voice_id:
-          type: string
-          description: Voice ID to use
-      required:
-        - text
-  - name: speech_to_text
-    description: Transcribe an audio file to text with optional speaker diarization.
-    input_schema:
-      type: object
-      properties:
-        file_path:
-          type: string
-          description: Path to the audio file to transcribe
-      required:
-        - file_path
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   command: uvx
   args:
-    - "elevenlabs-mcp"
+    - elevenlabs-mcp==0.12.2
+  pip: elevenlabs-mcp
 env_vars:
   - name: ELEVENLABS_API_KEY
     description: ElevenLabs API key
     required: true
 license: MIT
-version: "0.4.0"
+version: 0.12.2
 stars: 1500
+tools:
+  - name: text_to_speech
+    description: Convert text to speech with a given voice.
+    input_schema:
+      properties:
+        text: {type: string}
+        voice_name:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        output_directory:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        voice_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        stability: {default: 0.5, type: number}
+        similarity_boost: {default: 0.75, type: number}
+        style: {default: 0, type: number}
+        use_speaker_boost: {default: true, type: boolean}
+        speed: {default: 1.0, type: number}
+        language: {default: en, type: string}
+        output_format: {default: mp3_44100_128, type: string}
+        model_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [text]
+      type: object
+  - name: speech_to_text
+    description: Transcribe speech from an audio file.
+    input_schema:
+      properties:
+        input_file_path: {type: string}
+        language_code:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        diarize: {default: false, type: boolean}
+        save_transcript_to_file: {default: true, type: boolean}
+        return_transcript_to_client_directly: {default: false, type: boolean}
+        output_directory:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [input_file_path]
+      type: object
+  - name: text_to_sound_effects
+    description: Convert text description of a sound effect to sound effect with a given duration.
+    input_schema:
+      properties:
+        text: {type: string}
+        duration_seconds: {default: 2.0, type: number}
+        output_directory:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        output_format: {default: mp3_44100_128, type: string}
+        loop: {default: false, type: boolean}
+      required: [text]
+      type: object
+  - name: search_voices
+    description: Search for existing voices, a voice that has already been added to the user's ElevenLabs voice
+      library.
+    input_schema:
+      properties:
+        search:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        sort:
+          default: name
+          enum: [created_at_unix, name]
+          type: string
+        sort_direction:
+          default: desc
+          enum: [asc, desc]
+          type: string
+      type: object
+  - name: list_models
+    description: List all available models.
+    input_schema:
+      properties: {}
+      type: object
+  - name: get_voice
+    description: Get details of a specific voice.
+    input_schema:
+      properties:
+        voice_id: {type: string}
+      required: [voice_id]
+      type: object
+  - name: voice_clone
+    description: Create an instant voice clone of a voice using provided audio files.
+    input_schema:
+      properties:
+        name: {type: string}
+        files:
+          items: {type: string}
+          type: array
+        description:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [name, files]
+      type: object
+  - name: isolate_audio
+    description: Isolate audio from a file.
+    input_schema:
+      properties:
+        input_file_path: {type: string}
+        output_directory:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [input_file_path]
+      type: object
+  - name: check_subscription
+    description: Check the current subscription status.
+    input_schema:
+      properties: {}
+      type: object
+  - name: create_agent
+    description: Create a conversational AI agent with custom configuration.
+    input_schema:
+      properties:
+        name: {type: string}
+        first_message: {type: string}
+        system_prompt: {type: string}
+        voice_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: cgSgspJ2msm6clMCkdW9
+        language: {default: en, type: string}
+        llm: {default: gemini-2.0-flash-001, type: string}
+        temperature: {default: 0.5, type: number}
+        max_tokens:
+          anyOf:
+            - {type: integer}
+            - {type: 'null'}
+          default: null
+        asr_quality: {default: high, type: string}
+        model_id: {default: eleven_turbo_v2, type: string}
+        optimize_streaming_latency: {default: 3, type: integer}
+        stability: {default: 0.5, type: number}
+        similarity_boost: {default: 0.8, type: number}
+        turn_timeout: {default: 7, type: integer}
+        max_duration_seconds: {default: 300, type: integer}
+        record_voice: {default: true, type: boolean}
+        retention_days: {default: 730, type: integer}
+      required: [name, first_message, system_prompt]
+      type: object
+  - name: add_knowledge_base_to_agent
+    description: Add a knowledge base to ElevenLabs workspace.
+    input_schema:
+      properties:
+        agent_id: {type: string}
+        knowledge_base_name: {type: string}
+        url:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        input_file_path:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        text:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [agent_id, knowledge_base_name]
+      type: object
+  - name: list_agents
+    description: List all available conversational AI agents.
+    input_schema:
+      properties: {}
+      type: object
+  - name: get_agent
+    description: Get details about a specific conversational AI agent.
+    input_schema:
+      properties:
+        agent_id: {type: string}
+      required: [agent_id]
+      type: object
+  - name: get_conversation
+    description: Gets conversation with transcript.
+    input_schema:
+      properties:
+        conversation_id: {type: string}
+      required: [conversation_id]
+      type: object
+  - name: simulate_conversation
+    description: Simulate a text conversation between a conversational AI agent and a.
+    input_schema:
+      properties:
+        agent_id: {type: string}
+        simulated_user_prompt: {type: string}
+        first_message:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        extra_evaluation_criteria:
+          anyOf:
+            - items: {additionalProperties: true, type: object}
+              type: array
+            - {type: 'null'}
+          default: null
+        max_turns: {default: 10, type: integer}
+      required: [agent_id, simulated_user_prompt]
+      type: object
+  - name: list_conversations
+    description: Lists agent conversations.
+    input_schema:
+      properties:
+        agent_id:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        cursor:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        call_start_before_unix:
+          anyOf:
+            - {type: integer}
+            - {type: 'null'}
+          default: null
+        call_start_after_unix:
+          anyOf:
+            - {type: integer}
+            - {type: 'null'}
+          default: null
+        page_size: {default: 30, type: integer}
+        max_length: {default: 10000, type: integer}
+      type: object
+  - name: speech_to_speech
+    description: Transform audio from one voice to another using provided audio files.
+    input_schema:
+      properties:
+        input_file_path: {type: string}
+        voice_name: {default: Adam, type: string}
+        output_directory:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [input_file_path]
+      type: object
+  - name: text_to_voice
+    description: Create voice previews from a text prompt.
+    input_schema:
+      properties:
+        voice_description: {type: string}
+        text:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        output_directory:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [voice_description]
+      type: object
+  - name: create_voice_from_preview
+    description: Add a generated voice to the voice library.
+    input_schema:
+      properties:
+        generated_voice_id: {type: string}
+        voice_name: {type: string}
+        voice_description: {type: string}
+      required: [generated_voice_id, voice_name, voice_description]
+      type: object
+  - name: make_outbound_call
+    description: Make an outbound call using an ElevenLabs agent.
+    input_schema:
+      properties:
+        agent_id: {type: string}
+        agent_phone_number_id: {type: string}
+        to_number: {type: string}
+      required: [agent_id, agent_phone_number_id, to_number]
+      type: object
+  - name: search_voice_library
+    description: Search for a voice across the entire ElevenLabs voice library.
+    input_schema:
+      properties:
+        page: {default: 0, type: integer}
+        page_size: {default: 10, type: integer}
+        search:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: list_phone_numbers
+    description: List all phone numbers associated with the ElevenLabs account.
+    input_schema:
+      properties: {}
+      type: object
+  - name: play_audio
+    description: Play an audio file.
+    input_schema:
+      properties:
+        input_file_path: {type: string}
+      required: [input_file_path]
+      type: object
+  - name: compose_music
+    description: Convert a prompt to music and save the output audio file to a given directory.
+    input_schema:
+      properties:
+        prompt:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        output_directory:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        composition_plan:
+          anyOf:
+            - {additionalProperties: true, type: object}
+            - {type: 'null'}
+          default: null
+        music_length_ms:
+          anyOf:
+            - {type: integer}
+            - {type: 'null'}
+          default: null
+        model_id:
+          default: music_v2
+          enum: [music_v1, music_v2]
+          type: string
+        force_instrumental: {default: false, type: boolean}
+        store_for_inpainting: {default: false, type: boolean}
+        seed:
+          anyOf:
+            - {type: integer}
+            - {type: 'null'}
+          default: null
+      type: object
+  - name: create_composition_plan
+    description: Create a composition plan for music generation.
+    input_schema:
+      properties:
+        prompt: {type: string}
+        music_length_ms:
+          anyOf:
+            - {type: integer}
+            - {type: 'null'}
+          default: null
+        source_composition_plan:
+          anyOf:
+            - {additionalProperties: true, type: object}
+            - {type: 'null'}
+          default: null
+        model_id:
+          default: music_v2
+          enum: [music_v1, music_v2]
+          type: string
+      required: [prompt]
+      type: object
+  - name: video_to_music
+    description: Generate background music for one or more video files.
+    input_schema:
+      properties:
+        input_file_paths:
+          items: {type: string}
+          type: array
+        description:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        tags:
+          anyOf:
+            - items: {type: string}
+              type: array
+            - {type: 'null'}
+          default: null
+        model_id:
+          default: music_v2
+          enum: [music_v1, music_v2]
+          type: string
+        output_directory:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [input_file_paths]
+      type: object
+  - name: upload_music_for_inpainting
+    description: Upload an existing audio file to ElevenLabs so it can be referenced in music_v2 inpainting workflows.
+    input_schema:
+      properties:
+        input_file_path: {type: string}
+        extract_composition_plan:
+          anyOf:
+            - enum: [music_v1, music_v2]
+              type: string
+            - {type: 'null'}
+          default: music_v2
+      required: [input_file_path]
+      type: object

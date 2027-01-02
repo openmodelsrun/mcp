@@ -1,10 +1,9 @@
 id: firecrawl
 name: Firecrawl MCP Server
 description: >
-  MCP server for Firecrawl's web scraping and crawling API. Converts any website into
-  clean, LLM-ready markdown or structured data. Supports single page scraping, multi-page
-  crawling with depth control, sitemap-based extraction, and batch operations. Handles
-  JavaScript-rendered pages, bypasses common anti-bot measures, and returns structured
+  MCP server for Firecrawl's web scraping and crawling API. Converts any website into clean, LLM-ready markdown
+  or structured data. Supports single page scraping, multi-page crawling with depth control, sitemap-based extraction,
+  and batch operations. Handles JavaScript-rendered pages, bypasses common anti-bot measures, and returns structured
   content suitable for RAG pipelines and knowledge base construction.
 author:
   name: Mendable
@@ -20,79 +19,1774 @@ tags:
   - rag
   - content-extraction
   - data-pipeline
-created_at: "2025-03-10T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
-tools:
-  - name: firecrawl_scrape
-    description: Scrape a single URL and return clean markdown or structured content.
-    input_schema:
-      type: object
-      properties:
-        url:
-          type: string
-          description: URL to scrape
-        formats:
-          type: array
-          items:
-            type: string
-          description: Output formats (markdown, html, rawHtml, links, screenshot)
-        onlyMainContent:
-          type: boolean
-          description: Extract only the main content, removing nav/footer/ads
-        waitFor:
-          type: integer
-          description: Milliseconds to wait for JavaScript rendering
-      required:
-        - url
-  - name: firecrawl_crawl
-    description: Crawl a website starting from a URL, following links up to a specified depth.
-    input_schema:
-      type: object
-      properties:
-        url:
-          type: string
-          description: Starting URL for the crawl
-        maxDepth:
-          type: integer
-          description: Maximum link depth to crawl (default 2)
-        limit:
-          type: integer
-          description: Maximum number of pages to crawl
-        includePaths:
-          type: array
-          items:
-            type: string
-          description: Only crawl URLs matching these glob patterns
-        excludePaths:
-          type: array
-          items:
-            type: string
-          description: Skip URLs matching these glob patterns
-      required:
-        - url
-  - name: firecrawl_map
-    description: Discover all URLs on a website using its sitemap or by crawling.
-    input_schema:
-      type: object
-      properties:
-        url:
-          type: string
-          description: Website URL to map
-        limit:
-          type: integer
-          description: Maximum number of URLs to return
-      required:
-        - url
+created_at: '2025-03-10T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "firecrawl-mcp"
   command: npx
   args:
-    - "-y"
-    - "firecrawl-mcp"
+    - -y
+    - firecrawl-mcp@3.47.0
+  npm: firecrawl-mcp
 env_vars:
   - name: FIRECRAWL_API_KEY
     description: Firecrawl API key for authentication
     required: true
 license: MIT
-version: "1.6.0"
+version: 3.47.0
 stars: 3250
+tools:
+  - name: firecrawl_scrape
+    description: Scrape one URL and return its content.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        url: {type: string}
+        formats:
+          type: array
+          items:
+            type: string
+            enum:
+              - markdown
+              - html
+              - rawHtml
+              - screenshot
+              - links
+              - images
+              - emails
+              - phoneNumbers
+              - summary
+              - changeTracking
+              - branding
+              - parse
+              - audio
+              - network
+              - file
+        parseOptions:
+          type: object
+          properties:
+            rules:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties: true
+          required: [rules]
+          additionalProperties: false
+        linksOptions:
+          type: object
+          properties:
+            includeText: {type: boolean}
+          additionalProperties: false
+        screenshotOptions:
+          type: object
+          properties:
+            fullPage: {type: boolean}
+            quality: {type: number}
+            viewport:
+              type: object
+              properties:
+                width: {type: number}
+                height: {type: number}
+              required: [width, height]
+              additionalProperties: false
+          additionalProperties: false
+        parsers:
+          type: array
+          items:
+            type: string
+            enum: [pdf]
+        pdfOptions:
+          type: object
+          properties:
+            maxPages: {type: integer, minimum: 1, maximum: 10000}
+          additionalProperties: false
+        onlyMainContent: {type: boolean}
+        redactPII: {type: boolean}
+        includeTags:
+          type: array
+          items: {type: string}
+        excludeTags:
+          type: array
+          items: {type: string}
+        waitFor: {type: number}
+        actions:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum:
+                  - wait
+                  - screenshot
+                  - scroll
+                  - scrape
+                  - click
+                  - write
+                  - press
+                  - executeJavascript
+                  - generatePDF
+              selector: {type: string}
+              milliseconds: {type: number}
+              text: {type: string}
+              key: {type: string}
+              direction:
+                type: string
+                enum: [up, down]
+              script: {type: string}
+              fullPage: {type: boolean}
+            required: [type]
+        mobile: {type: boolean}
+        skipTlsVerification: {type: boolean}
+        removeBase64Images: {type: boolean}
+        location:
+          type: object
+          properties:
+            country: {type: string}
+            languages:
+              type: array
+              items: {type: string}
+          additionalProperties: false
+        storeInCache: {type: boolean}
+        zeroDataRetention: {type: boolean}
+        maxAge: {type: number}
+        lockdown: {type: boolean}
+        proxy:
+          type: string
+          enum: [basic, stealth, enhanced, auto]
+        profile:
+          type: object
+          properties:
+            name: {type: string}
+            saveChanges: {type: boolean}
+          required: [name]
+          additionalProperties: false
+        networkOptions:
+          type: object
+          properties:
+            urls:
+              minItems: 1
+              maxItems: 10
+              type: array
+              items: {type: string, minLength: 1, maxLength: 2048}
+          required: [urls]
+          additionalProperties: false
+        toolDetail:
+          type: string
+          enum: [compact, summary, full]
+        domainTools: {type: boolean}
+      required: [url]
+      additionalProperties: false
+  - name: firecrawl_map
+    description: Enumerate URLs indexed under one website through Firecrawl without fetching each page's content.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        url: {type: string}
+        search: {type: string}
+        sitemap:
+          type: string
+          enum: [include, skip, only]
+        includeSubdomains: {type: boolean}
+        limit: {type: number}
+        ignoreQueryParameters: {type: boolean}
+      required: [url]
+      additionalProperties: false
+  - name: firecrawl_search
+    description: Search the web and optionally extract content from matching pages.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        toolDetail:
+          type: string
+          enum: [compact, summary, full]
+        query: {type: string, minLength: 1}
+        domainTools: {type: boolean}
+        highlights: {type: boolean}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        tbs: {type: string}
+        filter: {type: string}
+        location: {type: string}
+        includeDomains:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 253
+            pattern: ^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$
+        excludeDomains:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 253
+            pattern: ^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$
+        sources:
+          type: array
+          items:
+            anyOf:
+              - type: string
+                enum: [web, images, news, alexandria, exchange]
+              - type: object
+                properties:
+                  type:
+                    type: string
+                    enum: [web, images, news, alexandria, exchange]
+                required: [type]
+                additionalProperties: false
+        categories:
+          type: array
+          items:
+            type: string
+            enum: [research, pdf, developer, gov]
+        enterprise:
+          type: array
+          items:
+            type: string
+            enum: [default, anon, zdr]
+        enrichment: {type: boolean}
+        scrapeOptions:
+          type: object
+          properties:
+            formats:
+              type: array
+              items:
+                type: string
+                enum:
+                  - markdown
+                  - html
+                  - rawHtml
+                  - screenshot
+                  - links
+                  - images
+                  - emails
+                  - phoneNumbers
+                  - summary
+                  - changeTracking
+                  - branding
+                  - json
+                  - parse
+                  - audio
+            jsonOptions:
+              type: object
+              properties:
+                prompt: {type: string}
+                schema:
+                  type: object
+                  propertyNames: {type: string}
+                  additionalProperties: true
+              additionalProperties: false
+            parseOptions:
+              type: object
+              properties:
+                rules:
+                  type: object
+                  propertyNames: {type: string}
+                  additionalProperties: true
+              required: [rules]
+              additionalProperties: false
+            linksOptions:
+              type: object
+              properties:
+                includeText: {type: boolean}
+              additionalProperties: false
+            screenshotOptions:
+              type: object
+              properties:
+                fullPage: {type: boolean}
+                quality: {type: number}
+                viewport:
+                  type: object
+                  properties:
+                    width: {type: number}
+                    height: {type: number}
+                  required: [width, height]
+                  additionalProperties: false
+              additionalProperties: false
+            parsers:
+              type: array
+              items:
+                type: string
+                enum: [pdf]
+            pdfOptions:
+              type: object
+              properties:
+                maxPages: {type: integer, minimum: 1, maximum: 10000}
+              additionalProperties: false
+            onlyMainContent: {type: boolean}
+            redactPII: {type: boolean}
+            includeTags:
+              type: array
+              items: {type: string}
+            excludeTags:
+              type: array
+              items: {type: string}
+            waitFor: {type: number}
+            actions:
+              type: array
+              items:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - wait
+                      - screenshot
+                      - scroll
+                      - scrape
+                      - click
+                      - write
+                      - press
+                      - executeJavascript
+                      - generatePDF
+                  selector: {type: string}
+                  milliseconds: {type: number}
+                  text: {type: string}
+                  key: {type: string}
+                  direction:
+                    type: string
+                    enum: [up, down]
+                  script: {type: string}
+                  fullPage: {type: boolean}
+                required: [type]
+            mobile: {type: boolean}
+            skipTlsVerification: {type: boolean}
+            removeBase64Images: {type: boolean}
+            location:
+              type: object
+              properties:
+                country: {type: string}
+                languages:
+                  type: array
+                  items: {type: string}
+              additionalProperties: false
+            storeInCache: {type: boolean}
+            maxAge: {type: number}
+            lockdown: {type: boolean}
+            proxy:
+              type: string
+              enum: [basic, stealth, enhanced, auto]
+            profile:
+              type: object
+              properties:
+                name: {type: string}
+                saveChanges: {type: boolean}
+              required: [name]
+              additionalProperties: false
+          additionalProperties: false
+      required: [query]
+      additionalProperties: false
+  - name: alexandria_library_search
+    description: Alexandria library search.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        command: {type: string, minLength: 1, maxLength: 4096}
+      required: [command]
+      additionalProperties: false
+  - name: alexandria_library_read
+    description: Run capabilities of Alexandria data providers and return their typed, sourced records.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        calls:
+          minItems: 1
+          maxItems: 20
+          type: array
+          items:
+            type: object
+            properties:
+              provider: {type: string, minLength: 1}
+              capability: {type: string, minLength: 1}
+              version: {type: string, minLength: 1, maxLength: 128}
+              options:
+                type: object
+                propertyNames: {type: string}
+                additionalProperties: true
+            required: [provider, capability]
+            additionalProperties: false
+        requestId: {type: string, pattern: '^[A-Za-z0-9._:-]{1,128}$'}
+        timeout: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+      required: [calls]
+      additionalProperties: false
+  - name: firecrawl_save_skill
+    description: Create or change one of the user's team skills.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id:
+          type: string
+          maxLength: 100
+          pattern: ^team:[a-z0-9]+(?:-[a-z0-9]+)*$
+        baseVersion: {type: integer, minimum: 1, maximum: 9007199254740991}
+        from: {type: string, minLength: 1, maxLength: 100}
+        name: {type: string, minLength: 1, maxLength: 1000}
+        description: {type: string, minLength: 1, maxLength: 5000}
+        body: {type: string, minLength: 1, maxLength: 200000, pattern: \S}
+        slug: {type: string, maxLength: 64, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$'}
+        enabled: {type: boolean}
+        discoverable: {type: boolean}
+      additionalProperties: false
+  - name: firecrawl_feedback
+    description: Submit concise quality feedback for a completed search, scrape, parse, or map job.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        endpoint:
+          type: string
+          enum: [search, scrape, parse, map, jobs, alexandria]
+        jobId: {type: string}
+        requestedWebsite:
+          type: object
+          properties:
+            url: {type: string, maxLength: 2048, format: uri}
+            requestedFunctionality: {type: string, minLength: 1, maxLength: 2000}
+          required: [url, requestedFunctionality]
+          additionalProperties: false
+        rationale: {type: string, minLength: 1, maxLength: 2000}
+        objective: {type: string, minLength: 1, maxLength: 2000}
+        providerFeedback:
+          maxItems: 20
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string, minLength: 1, maxLength: 200}
+              issue:
+                type: string
+                enum: [missing_provider, insufficient_coverage, provider_unavailable, other]
+              why: {type: string, minLength: 1, maxLength: 2000}
+            required: [name, issue, why]
+            additionalProperties: false
+        capabilityFeedback:
+          maxItems: 20
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string, minLength: 1, maxLength: 200}
+              provider: {type: string, minLength: 1, maxLength: 200}
+              issue:
+                type: string
+                enum:
+                  - new_capability_request
+                  - missing_capability
+                  - insufficient_functionality
+                  - incorrect_result
+                  - execution_error
+                  - other
+                  - insufficient_coverage
+                  - provider_unavailable
+              why: {type: string, minLength: 1, maxLength: 2000}
+              requestedFunctionality: {type: string, minLength: 1, maxLength: 2000}
+            required: [name, provider, issue, why]
+            additionalProperties: false
+        callRatings:
+          maxItems: 20
+          type: array
+          items:
+            type: object
+            properties:
+              ref: {type: string, minLength: 1, maxLength: 1024}
+              rating:
+                type: string
+                enum: [good, partial, bad]
+            required: [ref, rating]
+            additionalProperties: false
+        rating:
+          type: string
+          enum: [good, bad, partial]
+        issues:
+          maxItems: 20
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+            pattern: ^[a-z0-9][a-z0-9_-]*$
+        tags:
+          maxItems: 20
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 80
+            pattern: ^[a-z0-9][a-z0-9_-]*$
+        note: {type: string, maxLength: 4000}
+        valuableSources:
+          maxItems: 50
+          type: array
+          items:
+            type: object
+            properties:
+              url: {type: string, format: uri}
+              reason: {type: string, maxLength: 1000}
+            required: [url]
+        valuableResults:
+          maxItems: 50
+          type: array
+          items:
+            type: object
+            properties:
+              source:
+                type: string
+                enum: [web, images, news]
+              position: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+              reason: {type: string, maxLength: 1000}
+            required: [source, position]
+        missingContent:
+          maxItems: 50
+          type: array
+          items:
+            type: object
+            properties:
+              topic: {type: string, minLength: 1, maxLength: 200}
+              description: {type: string, maxLength: 2000}
+            required: [topic]
+        querySuggestions: {type: string, maxLength: 2000}
+        url: {type: string, format: uri}
+        pageNumbers:
+          maxItems: 100
+          type: array
+          items: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+        metadata:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: true
+      required: [endpoint, rating]
+      additionalProperties: false
+  - name: firecrawl_crawl
+    description: Start a multi-page crawl at a website URL, poll it to a terminal state, and return the final status
+      and collected data.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        url: {type: string}
+        prompt: {type: string}
+        excludePaths:
+          type: array
+          items: {type: string}
+        includePaths:
+          type: array
+          items: {type: string}
+        maxDiscoveryDepth: {type: number}
+        sitemap:
+          type: string
+          enum: [skip, include, only]
+        limit: {type: number}
+        allowExternalLinks: {type: boolean}
+        allowSubdomains: {type: boolean}
+        crawlEntireDomain: {type: boolean}
+        delay: {type: number}
+        maxConcurrency: {type: number}
+        webhook: {type: string}
+        webhookHeaders:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {type: string}
+        deduplicateSimilarURLs: {type: boolean}
+        ignoreQueryParameters: {type: boolean}
+        zeroDataRetention: {type: boolean}
+        scrapeOptions:
+          type: object
+          properties:
+            formats:
+              type: array
+              items:
+                type: string
+                enum:
+                  - markdown
+                  - html
+                  - rawHtml
+                  - screenshot
+                  - links
+                  - images
+                  - emails
+                  - phoneNumbers
+                  - summary
+                  - changeTracking
+                  - branding
+                  - json
+                  - parse
+                  - query
+                  - audio
+                  - network
+            jsonOptions:
+              type: object
+              properties:
+                prompt: {type: string}
+                schema:
+                  type: object
+                  propertyNames: {type: string}
+                  additionalProperties: true
+              additionalProperties: false
+            parseOptions:
+              type: object
+              properties:
+                rules:
+                  type: object
+                  propertyNames: {type: string}
+                  additionalProperties: true
+              required: [rules]
+              additionalProperties: false
+            linksOptions:
+              type: object
+              properties:
+                includeText: {type: boolean}
+              additionalProperties: false
+            queryOptions:
+              type: object
+              properties:
+                prompt: {type: string, maxLength: 10000}
+                mode:
+                  default: freeform
+                  type: string
+                  enum: [directQuote, freeform]
+              required: [prompt]
+              additionalProperties: false
+            screenshotOptions:
+              type: object
+              properties:
+                fullPage: {type: boolean}
+                quality: {type: number}
+                viewport:
+                  type: object
+                  properties:
+                    width: {type: number}
+                    height: {type: number}
+                  required: [width, height]
+                  additionalProperties: false
+              additionalProperties: false
+            parsers:
+              type: array
+              items:
+                type: string
+                enum: [pdf]
+            pdfOptions:
+              type: object
+              properties:
+                maxPages: {type: integer, minimum: 1, maximum: 10000}
+              additionalProperties: false
+            onlyMainContent: {type: boolean}
+            redactPII: {type: boolean}
+            includeTags:
+              type: array
+              items: {type: string}
+            excludeTags:
+              type: array
+              items: {type: string}
+            waitFor: {type: number}
+            actions:
+              type: array
+              items:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - wait
+                      - screenshot
+                      - scroll
+                      - scrape
+                      - click
+                      - write
+                      - press
+                      - executeJavascript
+                      - generatePDF
+                  selector: {type: string}
+                  milliseconds: {type: number}
+                  text: {type: string}
+                  key: {type: string}
+                  direction:
+                    type: string
+                    enum: [up, down]
+                  script: {type: string}
+                  fullPage: {type: boolean}
+                required: [type]
+            mobile: {type: boolean}
+            skipTlsVerification: {type: boolean}
+            removeBase64Images: {type: boolean}
+            location:
+              type: object
+              properties:
+                country: {type: string}
+                languages:
+                  type: array
+                  items: {type: string}
+              additionalProperties: false
+            storeInCache: {type: boolean}
+            maxAge: {type: number}
+            lockdown: {type: boolean}
+            proxy:
+              type: string
+              enum: [basic, stealth, enhanced, auto]
+            profile:
+              type: object
+              properties:
+                name: {type: string}
+                saveChanges: {type: boolean}
+              required: [name]
+              additionalProperties: false
+            networkOptions:
+              type: object
+              properties:
+                urls:
+                  minItems: 1
+                  maxItems: 10
+                  type: array
+                  items: {type: string, minLength: 1, maxLength: 2048}
+              required: [urls]
+              additionalProperties: false
+          additionalProperties: false
+      required: [url]
+      additionalProperties: false
+  - name: firecrawl_check_crawl_status
+    description: Retrieve the current status, progress, and available results for an existing crawl ID.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+      required: [id]
+      additionalProperties: false
+  - name: firecrawl_interact
+    description: Open or reuse a live browser session to navigate a page, click controls, fill and submit forms,
+      or run browser code.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        scrapeId: {type: string, minLength: 1}
+        url: {type: string}
+        prompt: {type: string, minLength: 1}
+        code: {type: string, minLength: 1}
+        language:
+          type: string
+          enum: [bash, python, node]
+        timeout: {type: number, minimum: 1, maximum: 300}
+        scrapeOptions:
+          type: object
+          properties:
+            formats:
+              type: array
+              items:
+                type: string
+                enum:
+                  - markdown
+                  - html
+                  - rawHtml
+                  - screenshot
+                  - links
+                  - images
+                  - emails
+                  - phoneNumbers
+                  - summary
+                  - changeTracking
+                  - branding
+                  - json
+                  - parse
+                  - query
+                  - audio
+            jsonOptions:
+              type: object
+              properties:
+                prompt: {type: string}
+                schema:
+                  type: object
+                  propertyNames: {type: string}
+                  additionalProperties: true
+              additionalProperties: false
+            parseOptions:
+              type: object
+              properties:
+                rules:
+                  type: object
+                  propertyNames: {type: string}
+                  additionalProperties: true
+              required: [rules]
+              additionalProperties: false
+            linksOptions:
+              type: object
+              properties:
+                includeText: {type: boolean}
+              additionalProperties: false
+            queryOptions:
+              type: object
+              properties:
+                prompt: {type: string, maxLength: 10000}
+                mode:
+                  default: freeform
+                  type: string
+                  enum: [directQuote, freeform]
+              required: [prompt]
+              additionalProperties: false
+            screenshotOptions:
+              type: object
+              properties:
+                fullPage: {type: boolean}
+                quality: {type: number}
+                viewport:
+                  type: object
+                  properties:
+                    width: {type: number}
+                    height: {type: number}
+                  required: [width, height]
+                  additionalProperties: false
+              additionalProperties: false
+            parsers:
+              type: array
+              items:
+                type: string
+                enum: [pdf]
+            pdfOptions:
+              type: object
+              properties:
+                maxPages: {type: integer, minimum: 1, maximum: 10000}
+              additionalProperties: false
+            onlyMainContent: {type: boolean}
+            redactPII: {type: boolean}
+            includeTags:
+              type: array
+              items: {type: string}
+            excludeTags:
+              type: array
+              items: {type: string}
+            waitFor: {type: number}
+            actions:
+              type: array
+              items:
+                type: object
+                properties:
+                  type:
+                    type: string
+                    enum:
+                      - wait
+                      - screenshot
+                      - scroll
+                      - scrape
+                      - click
+                      - write
+                      - press
+                      - executeJavascript
+                      - generatePDF
+                  selector: {type: string}
+                  milliseconds: {type: number}
+                  text: {type: string}
+                  key: {type: string}
+                  direction:
+                    type: string
+                    enum: [up, down]
+                  script: {type: string}
+                  fullPage: {type: boolean}
+                required: [type]
+            mobile: {type: boolean}
+            skipTlsVerification: {type: boolean}
+            removeBase64Images: {type: boolean}
+            location:
+              type: object
+              properties:
+                country: {type: string}
+                languages:
+                  type: array
+                  items: {type: string}
+              additionalProperties: false
+            storeInCache: {type: boolean}
+            zeroDataRetention: {type: boolean}
+            maxAge: {type: number}
+            lockdown: {type: boolean}
+            proxy:
+              type: string
+              enum: [basic, stealth, enhanced, auto]
+            profile:
+              type: object
+              properties:
+                name: {type: string}
+                saveChanges: {type: boolean}
+              required: [name]
+              additionalProperties: false
+          additionalProperties: false
+      additionalProperties: false
+  - name: firecrawl_interact_stop
+    description: Stop the live interact session associated with a scrapeId and release its resources.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        scrapeId: {type: string}
+      required: [scrapeId]
+      additionalProperties: false
+  - name: firecrawl_parse
+    description: Parse one supported document into markdown, HTML, links, summary, targeted answers, or JSON matching
+      a schema.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        formats:
+          type: array
+          items:
+            type: string
+            enum:
+              - markdown
+              - html
+              - rawHtml
+              - links
+              - emails
+              - phoneNumbers
+              - summary
+              - json
+              - parse
+              - query
+        jsonOptions:
+          type: object
+          properties:
+            prompt: {type: string}
+            schema:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties: true
+          additionalProperties: false
+        parseOptions:
+          type: object
+          properties:
+            rules:
+              type: object
+              propertyNames: {type: string}
+              additionalProperties: true
+          required: [rules]
+          additionalProperties: false
+        linksOptions:
+          type: object
+          properties:
+            includeText: {type: boolean}
+          additionalProperties: false
+        queryOptions:
+          type: object
+          properties:
+            prompt: {type: string, maxLength: 10000}
+            mode:
+              default: freeform
+              type: string
+              enum: [directQuote, freeform]
+          required: [prompt]
+          additionalProperties: false
+        parsers:
+          type: array
+          items:
+            type: string
+            enum: [pdf]
+        pdfOptions:
+          type: object
+          properties:
+            maxPages: {type: integer, minimum: 1, maximum: 10000}
+          additionalProperties: false
+        onlyMainContent: {type: boolean}
+        redactPII: {type: boolean}
+        includeTags:
+          type: array
+          items: {type: string}
+        excludeTags:
+          type: array
+          items: {type: string}
+        removeBase64Images: {type: boolean}
+        skipTlsVerification: {type: boolean}
+        storeInCache: {type: boolean}
+        zeroDataRetention: {type: boolean}
+        maxAge: {type: number}
+        proxy:
+          type: string
+          enum: [basic, auto]
+        filePath: {type: string, minLength: 1}
+        contentType: {type: string}
+      required: [filePath]
+      additionalProperties: false
+  - name: firecrawl_monitor_create
+    description: Create a recurring scrape, crawl, or search monitor that compares each check with its retained
+      predecessor.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        body:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: true
+        page: {type: string}
+        pages:
+          type: array
+          items: {type: string}
+        queries:
+          type: array
+          items: {type: string}
+        searchWindow:
+          type: string
+          enum: [5m, 15m, 1h, 6h, 24h, 7d]
+        maxResults: {type: integer, minimum: 1, maximum: 50}
+        includeDomains:
+          type: array
+          items: {type: string}
+        excludeDomains:
+          type: array
+          items: {type: string}
+        goal: {type: string}
+        name: {type: string}
+        scheduleText: {type: string}
+        timezone: {type: string}
+        email: {type: string}
+        includeDiffs: {type: boolean}
+        webhookUrl: {type: string}
+      additionalProperties: false
+  - name: firecrawl_monitor_list
+    description: List monitors for the authenticated account with optional pagination controls.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        limit: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+        offset: {type: integer, minimum: 0, maximum: 9007199254740991}
+      additionalProperties: false
+  - name: firecrawl_monitor_get
+    description: Retrieve one monitor by ID, including its configuration and current state.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+      required: [id]
+      additionalProperties: false
+  - name: firecrawl_monitor_update
+    description: Patch an existing monitor by ID.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+        body:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: true
+        status:
+          type: string
+          enum: [active, paused]
+        scheduleText: {type: string}
+        cron: {type: string}
+        timezone: {type: string}
+      required: [id]
+      additionalProperties: false
+  - name: firecrawl_monitor_delete
+    description: Permanently delete a monitor by ID and stop its future schedule.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+      required: [id]
+      additionalProperties: false
+  - name: firecrawl_monitor_run
+    description: Queue an immediate check for a monitor outside its normal schedule.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+      required: [id]
+      additionalProperties: false
+  - name: firecrawl_monitor_checks
+    description: List historical checks for a monitor, optionally filtered by status and bounded by a result limit.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+        limit: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+        offset: {type: integer, minimum: 0, maximum: 9007199254740991}
+        status:
+          type: string
+          enum: [queued, running, completed, failed, partial, skipped_overlap]
+      required: [id]
+      additionalProperties: false
+  - name: firecrawl_monitor_check
+    description: Retrieve one monitor check and its page-level results, optionally filtered by page status.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+        checkId: {type: string}
+        limit: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+        skip: {type: integer, minimum: 0, maximum: 9007199254740991}
+        pageStatus:
+          type: string
+          enum: [same, new, changed, removed, error]
+      required: [id, checkId]
+      additionalProperties: false
+  - name: firecrawl_batch_create
+    description: Run up to 500 independent searches, scrapes, search-to-scrape pipes, or Alexandria calls as one
+      batch.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        label: {type: string, minLength: 1, maxLength: 160}
+        metadata:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: true
+        ops:
+          minItems: 1
+          maxItems: 500
+          type: array
+          items:
+            type: object
+            properties:
+              op:
+                type: string
+                enum: [search, scrape, pipe, alexandria]
+              query: {type: string, minLength: 1, maxLength: 2000}
+              url: {type: string, maxLength: 4096, format: uri}
+              limit: {type: integer, minimum: 1, maximum: 100}
+              scrapeTop: {type: integer, minimum: 1, maximum: 25}
+              formats:
+                type: array
+                items: {type: string, minLength: 1}
+              onlyMainContent: {type: boolean}
+              scrapeOptions:
+                type: object
+                propertyNames: {type: string}
+                additionalProperties: true
+              provider: {type: string, minLength: 1, maxLength: 128}
+              tool: {type: string, minLength: 1, maxLength: 128}
+              args:
+                type: object
+                propertyNames: {type: string}
+                additionalProperties: true
+              includeDomains:
+                maxItems: 50
+                type: array
+                items: {type: string, minLength: 1}
+              excludeDomains:
+                maxItems: 50
+                type: array
+                items: {type: string, minLength: 1}
+              tag: {type: string, minLength: 1, maxLength: 64}
+            required: [op]
+        async: {type: boolean}
+        concurrency: {type: integer, minimum: 1, maximum: 500}
+        export:
+          type: object
+          properties:
+            format:
+              default: markdown
+              type: string
+              enum: [json, jsonl, csv, tsv, markdown, xlsx, zip]
+            tag: {type: string, minLength: 1, maxLength: 64}
+            status:
+              type: string
+              enum: [completed, all]
+            columns:
+              maxItems: 50
+              type: array
+              items: {type: string, minLength: 1, maxLength: 64}
+            inline: {type: boolean}
+          additionalProperties: false
+      additionalProperties: false
+  - name: firecrawl_batch_run
+    description: Batch run.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        jobId: {type: string, minLength: 1}
+        ops:
+          minItems: 1
+          maxItems: 500
+          type: array
+          items:
+            type: object
+            properties:
+              op:
+                type: string
+                enum: [search, scrape, pipe, alexandria]
+              query: {type: string, minLength: 1, maxLength: 2000}
+              url: {type: string, maxLength: 4096, format: uri}
+              limit: {type: integer, minimum: 1, maximum: 100}
+              scrapeTop: {type: integer, minimum: 1, maximum: 25}
+              formats:
+                type: array
+                items: {type: string, minLength: 1}
+              onlyMainContent: {type: boolean}
+              scrapeOptions:
+                type: object
+                propertyNames: {type: string}
+                additionalProperties: true
+              provider: {type: string, minLength: 1, maxLength: 128}
+              tool: {type: string, minLength: 1, maxLength: 128}
+              args:
+                type: object
+                propertyNames: {type: string}
+                additionalProperties: true
+              includeDomains:
+                maxItems: 50
+                type: array
+                items: {type: string, minLength: 1}
+              excludeDomains:
+                maxItems: 50
+                type: array
+                items: {type: string, minLength: 1}
+              tag: {type: string, minLength: 1, maxLength: 64}
+            required: [op]
+        async: {type: boolean}
+        concurrency: {type: integer, minimum: 1, maximum: 500}
+        export:
+          type: object
+          properties:
+            format:
+              default: markdown
+              type: string
+              enum: [json, jsonl, csv, tsv, markdown, xlsx, zip]
+            tag: {type: string, minLength: 1, maxLength: 64}
+            status:
+              type: string
+              enum: [completed, all]
+            columns:
+              maxItems: 50
+              type: array
+              items: {type: string, minLength: 1, maxLength: 64}
+            inline: {type: boolean}
+          additionalProperties: false
+      required: [jobId, ops]
+      additionalProperties: false
+  - name: firecrawl_job_run
+    description: Deprecated.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        jobId: {type: string, pattern: '^job_[0-9a-f]{16,32}$'}
+        ops:
+          minItems: 1
+          maxItems: 500
+          type: array
+          items:
+            type: object
+            properties:
+              op:
+                type: string
+                enum: [search, scrape, pipe, alexandria]
+              query: {type: string, minLength: 1, maxLength: 2000}
+              url: {type: string, maxLength: 4096, format: uri}
+              limit: {type: integer, minimum: 1, maximum: 100}
+              scrapeTop: {type: integer, minimum: 1, maximum: 25}
+              formats:
+                type: array
+                items: {type: string, minLength: 1}
+              onlyMainContent: {type: boolean}
+              scrapeOptions:
+                type: object
+                propertyNames: {type: string}
+                additionalProperties: true
+              provider: {type: string, minLength: 1, maxLength: 128}
+              tool: {type: string, minLength: 1, maxLength: 128}
+              args:
+                type: object
+                propertyNames: {type: string}
+                additionalProperties: true
+              includeDomains:
+                maxItems: 50
+                type: array
+                items: {type: string, minLength: 1}
+              excludeDomains:
+                maxItems: 50
+                type: array
+                items: {type: string, minLength: 1}
+              tag: {type: string, minLength: 1, maxLength: 64}
+            required: [op]
+        async: {type: boolean}
+        concurrency: {type: integer, minimum: 1, maximum: 500}
+        export:
+          type: object
+          properties:
+            format:
+              default: markdown
+              type: string
+              enum: [json, jsonl, csv, tsv, markdown, xlsx, zip]
+            tag: {type: string, minLength: 1, maxLength: 64}
+            status:
+              type: string
+              enum: [completed, all]
+            columns:
+              maxItems: 50
+              type: array
+              items: {type: string, minLength: 1, maxLength: 64}
+            inline: {type: boolean}
+          additionalProperties: false
+      required: [jobId, ops]
+      additionalProperties: false
+  - name: firecrawl_batch_status
+    description: Batch status.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        jobId: {type: string, minLength: 1}
+        wait: {type: boolean}
+        timeoutMs: {type: integer, minimum: 1, maximum: 9007199254740991}
+        tag: {type: string, minLength: 1, maxLength: 64}
+        includeData: {default: false, type: boolean}
+        offset: {type: integer, minimum: 0, maximum: 9007199254740991}
+        limit: {type: integer, minimum: 1, maximum: 500}
+      additionalProperties: false
+  - name: firecrawl_job_status
+    description: Deprecated.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        jobId: {type: string, minLength: 1}
+        wait: {type: boolean}
+        timeoutMs: {type: integer, minimum: 1, maximum: 9007199254740991}
+        tag: {type: string, minLength: 1, maxLength: 64}
+        includeData: {type: boolean}
+        offset: {type: integer, minimum: 0, maximum: 9007199254740991}
+        limit: {type: integer, minimum: 1, maximum: 500}
+      additionalProperties: false
+  - name: firecrawl_batch_export
+    description: Export results from a Firecrawl batch as markdown (default), json, jsonl, csv, tsv, xlsx, or zip.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        jobId: {type: string, minLength: 1}
+        format:
+          default: markdown
+          type: string
+          enum: [json, jsonl, csv, tsv, markdown, xlsx, zip]
+        tag: {type: string, minLength: 1, maxLength: 64}
+        status:
+          type: string
+          enum: [completed, all]
+        columns:
+          maxItems: 50
+          type: array
+          items: {type: string, minLength: 1, maxLength: 64}
+        inline: {type: boolean}
+      required: [jobId]
+      additionalProperties: false
+  - name: firecrawl_job_export
+    description: Deprecated.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        jobId: {type: string, minLength: 1}
+        format:
+          default: markdown
+          type: string
+          enum: [json, jsonl, csv, tsv, markdown, xlsx, zip]
+        tag: {type: string, minLength: 1, maxLength: 64}
+        status:
+          type: string
+          enum: [completed, all]
+        columns:
+          maxItems: 50
+          type: array
+          items: {type: string, minLength: 1, maxLength: 64}
+        inline: {type: boolean}
+      required: [jobId]
+      additionalProperties: false
+  - name: firecrawl_batch_cancel
+    description: Stop a Firecrawl batch.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        jobId: {type: string, minLength: 1}
+      required: [jobId]
+      additionalProperties: false
+  - name: firecrawl_job_cancel
+    description: Deprecated.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        jobId: {type: string, minLength: 1}
+      required: [jobId]
+      additionalProperties: false
+  - name: firecrawl_research_search_papers
+    description: Research search papers.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query: {type: string, minLength: 1}
+        k: {type: integer, minimum: 1, maximum: 500}
+        authors:
+          type: array
+          items: {type: string}
+        categories:
+          type: array
+          items: {type: string}
+        from: {type: string}
+        to: {type: string}
+        sort:
+          type: string
+          enum: [relevance, date_desc]
+      required: [query]
+      additionalProperties: false
+  - name: firecrawl_research_inspect_paper
+    description: Retrieve canonical metadata for one paper ID, such as an arXiv, PMC, PMID, or DOI identifier.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        paperId: {type: string, minLength: 1}
+      required: [paperId]
+      additionalProperties: false
+  - name: firecrawl_research_related_papers
+    description: Find citation-graph candidates from one to ten seed_ids.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        seed_ids:
+          minItems: 1
+          maxItems: 10
+          type: array
+          items: {type: string}
+        intent: {type: string, minLength: 1}
+        mode:
+          type: string
+          enum: [similar, citers, references]
+        k: {type: integer, minimum: 1, maximum: 500}
+        rerank: {type: boolean}
+      required: [seed_ids, intent]
+      additionalProperties: false
+  - name: firecrawl_research_read_paper
+    description: Retrieve in-body passages from one paper that are relevant to a specific question.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        paperId: {type: string, minLength: 1}
+        question: {type: string, minLength: 1}
+        k: {type: integer, minimum: 1, maximum: 50}
+        includeText: {type: boolean}
+        offset: {type: integer, minimum: 0, maximum: 9007199254740991}
+      required: [paperId, question]
+      additionalProperties: false
+  - name: firecrawl_research_lookup_protein
+    description: Look up one protein in UniProtKB/Swiss-Prot, the reviewed section of UniProt, and return what its
+      curators state.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        protein: {type: string, minLength: 1, maxLength: 200}
+        organism: {type: string, minLength: 1}
+      required: [protein]
+      additionalProperties: false
+  - name: firecrawl_developer_search
+    description: Developer search.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query: {type: string, minLength: 1}
+        k: {type: integer, minimum: 1, maximum: 100}
+        skills:
+          type: string
+          enum: [only]
+      required: [query]
+      additionalProperties: false
+  - name: firecrawl_gov_search
+    description: Search US federal, state, and local statutes, regulations, codes, court opinions, and other government
+      publications for legal or regulatory questions that need primary text.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query: {type: string, minLength: 1}
+        k: {type: integer, minimum: 1, maximum: 100}
+        jurisdiction: {type: string, pattern: '^us(-[a-z]{2})?$'}
+        court: {type: string, minLength: 1}
+        courtType:
+          type: string
+          enum:
+            - federal-supreme
+            - federal-appellate
+            - federal-district
+            - federal-bankruptcy
+            - federal-special
+            - military
+            - state-supreme
+            - state-appellate
+            - state-trial
+            - state-special
+            - state-attorney-general
+        cites: {type: string, minLength: 1}
+        domain: {type: string, minLength: 1}
+      required: [query]
+      additionalProperties: false
+  - name: people_company_search
+    description: People company search.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        entity:
+          type: string
+          enum: [person, company]
+        query: {type: string, maxLength: 500}
+        filters:
+          type: object
+          properties:
+            titles:
+              minItems: 1
+              maxItems: 25
+              type: array
+              items: {type: string, minLength: 1}
+            seniority:
+              minItems: 1
+              type: array
+              items:
+                type: string
+                enum:
+                  - owner
+                  - founder
+                  - c_suite
+                  - partner
+                  - vp
+                  - head
+                  - director
+                  - manager
+                  - senior
+                  - entry
+                  - intern
+            functions:
+              minItems: 1
+              type: array
+              items:
+                type: string
+                enum:
+                  - engineering
+                  - sales
+                  - marketing
+                  - finance
+                  - human_resources
+                  - operations
+                  - product
+                  - design
+                  - legal
+                  - information_technology
+                  - customer_success
+                  - data
+                  - research
+                  - education
+                  - healthcare
+                  - consulting
+            company_domains:
+              minItems: 1
+              maxItems: 25
+              type: array
+              items: {type: string, minLength: 1}
+            locations:
+              minItems: 1
+              maxItems: 25
+              type: array
+              items: {type: string, minLength: 1}
+            industries:
+              minItems: 1
+              maxItems: 25
+              type: array
+              items: {type: string, minLength: 1}
+            headcount:
+              type: object
+              properties:
+                min: {type: integer, minimum: 0, maximum: 9007199254740991}
+                max: {type: integer, minimum: 0, maximum: 9007199254740991}
+              additionalProperties: false
+            founded_year:
+              type: object
+              properties:
+                min: {type: integer, minimum: 0, maximum: 9007199254740991}
+                max: {type: integer, minimum: 0, maximum: 9007199254740991}
+              additionalProperties: false
+            technologies:
+              minItems: 1
+              maxItems: 25
+              type: array
+              items: {type: string, minLength: 1}
+            keywords:
+              minItems: 1
+              maxItems: 25
+              type: array
+              items: {type: string, minLength: 1}
+          additionalProperties: false
+        limit: {type: integer, minimum: 1, maximum: 100}
+        cursor: {type: string}
+        count_only: {type: boolean}
+        max_credits: {type: integer, minimum: 0, maximum: 10000}
+        provider: {type: string}
+        options:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: true
+      required: [entity]
+      additionalProperties: false
+  - name: people_company_enrich
+    description: People company enrich.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        people:
+          minItems: 1
+          maxItems: 10
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              first_name: {type: string}
+              last_name: {type: string}
+              company: {type: string}
+              domain: {type: string}
+              linkedin_url: {type: string}
+              email: {type: string}
+              phone: {type: string}
+            additionalProperties: false
+            anyOf:
+              - required: [linkedin_url]
+                properties:
+                  linkedin_url: {pattern: \S}
+              - required: [email]
+                properties:
+                  email: {pattern: \S}
+              - required: [phone]
+                properties:
+                  phone: {pattern: \S}
+              - required: [name, company]
+                properties:
+                  name: {pattern: \S}
+                  company: {pattern: \S}
+              - required: [name, domain]
+                properties:
+                  name: {pattern: \S}
+                  domain: {pattern: \S}
+              - required: [first_name, last_name, company]
+                properties:
+                  first_name: {pattern: \S}
+                  last_name: {pattern: \S}
+                  company: {pattern: \S}
+              - required: [first_name, last_name, domain]
+                properties:
+                  first_name: {pattern: \S}
+                  last_name: {pattern: \S}
+                  domain: {pattern: \S}
+        companies:
+          minItems: 1
+          maxItems: 10
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              domain: {type: string}
+              linkedin_url: {type: string}
+            additionalProperties: false
+            anyOf:
+              - required: [domain]
+                properties:
+                  domain: {pattern: \S}
+              - required: [linkedin_url]
+                properties:
+                  linkedin_url: {pattern: \S}
+              - required: [name]
+                properties:
+                  name: {pattern: \S}
+        contact_fields:
+          minItems: 1
+          type: array
+          items:
+            type: string
+            enum: [work_email, personal_email, mobile]
+        profile: {type: boolean}
+        verified_only: {type: boolean}
+        max_credits: {type: integer, minimum: 0, maximum: 10000}
+      additionalProperties: false
+  - name: jobs_search
+    description: Find job postings and check whether a posting is still open.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query: {type: string, maxLength: 300}
+        location: {type: string}
+        remote: {type: boolean}
+        posted_within_days: {type: integer, minimum: 1, maximum: 365}
+        company: {type: string}
+        url: {type: string}
+        urls:
+          minItems: 1
+          maxItems: 10
+          type: array
+          items: {type: string}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        cursor: {type: string}
+        max_credits: {type: integer, minimum: 0, maximum: 10000}
+        provider: {type: string}
+        group_by:
+          type: string
+          enum: [employer]
+        boards_only: {type: boolean}
+        include_description: {type: boolean}
+      additionalProperties: false
+  - name: shopping_search
+    description: Find products to buy and compare their prices across online stores, with Firecrawl Shopping.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query: {type: string, maxLength: 300}
+        filters: {type: string}
+        country:
+          type: string
+          enum: [us, uk, ca, au, de, fr, it, es, nl, in, jp, br, mx]
+        language: {type: string}
+        location: {type: string, maxLength: 200}
+        min_price: {type: number, minimum: 0}
+        max_price: {type: number, minimum: 0}
+        sort:
+          type: string
+          enum: [relevance, price_low_to_high, price_high_to_low]
+        free_shipping: {type: boolean}
+        on_sale: {type: boolean}
+        condition:
+          type: string
+          enum: [new, used]
+        product_token: {type: string}
+        more_stores: {type: boolean}
+        next_page: {type: string}
+      additionalProperties: false
+  - name: firecrawl_credit_usage
+    description: Get the authenticated Firecrawl team's current credit balance or its credit usage over the last
+      90 days.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        view:
+          type: string
+          enum: [current, historical]
+        byApiKey: {type: boolean}
+        byEndpoint: {type: boolean}
+        bin:
+          type: string
+          enum: [month, day]
+      additionalProperties: false

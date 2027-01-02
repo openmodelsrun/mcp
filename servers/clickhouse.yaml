@@ -1,10 +1,8 @@
 id: clickhouse
 name: ClickHouse MCP Server
 description: >
-  Provides AI agents with access to ClickHouse analytical databases through the Model
-  Context Protocol. Enables running analytical queries, exploring table schemas,
-  inspecting materialized views, and monitoring query performance. Designed for
-  OLAP workloads with support for large result sets and query profiling.
+  ClickHouse’s MCP server lists databases and tables and runs queries through the ClickHouse HTTP interface. Use
+  a database user with read-only privileges. The default connection uses TLS.
 author:
   name: ClickHouse
   github: ClickHouse
@@ -19,72 +17,74 @@ tags:
   - olap
   - sql
   - data-warehouse
-created_at: "2026-03-20T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
-tools:
-  - name: run_query
-    description: Execute a ClickHouse SQL query and return results. Supports SELECT, SHOW, DESCRIBE, and EXPLAIN statements.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: ClickHouse SQL query to execute
-        format:
-          type: string
-          description: Output format (JSON, TabSeparated, CSV, Pretty)
-        max_rows:
-          type: integer
-          description: Maximum rows to return
-      required:
-        - query
-  - name: list_databases
-    description: List all databases in the ClickHouse instance.
-    input_schema:
-      type: object
-      properties: {}
-  - name: describe_table
-    description: Show the schema of a ClickHouse table including column types, codecs, and TTL rules.
-    input_schema:
-      type: object
-      properties:
-        database:
-          type: string
-          description: Database name
-        table:
-          type: string
-          description: Table name
-      required:
-        - database
-        - table
-  - name: query_profile
-    description: Analyze query execution plan and performance metrics for optimization.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Query to analyze
-      required:
-        - query
+created_at: '2026-03-20T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  command: npx
+  command: uvx
   args:
-    - "-y"
-    - "@clickhouse/mcp-server"
+    - mcp-clickhouse==0.10.0
+  pip: mcp-clickhouse
 env_vars:
   - name: CLICKHOUSE_HOST
-    description: ClickHouse server host
+    description: ClickHouse host without a URL scheme
+    required: true
+  - name: CLICKHOUSE_USER
+    description: ClickHouse user with access to the requested data
+    required: true
+  - name: CLICKHOUSE_PASSWORD
+    description: Password for the ClickHouse user
     required: true
   - name: CLICKHOUSE_PORT
-    description: ClickHouse HTTP port (default 8123)
+    description: HTTP interface port, normally 8443 with TLS
     required: false
-  - name: CLICKHOUSE_USER
-    description: ClickHouse username
-    required: false
-  - name: CLICKHOUSE_PASSWORD
-    description: ClickHouse password
+  - name: CLICKHOUSE_SECURE
+    description: Set to false only for a local server without TLS
     required: false
 license: Apache-2.0
-version: "0.4.0"
+version: 0.10.0
 stars: 1560
+tools:
+  - name: list_databases
+    description: List available ClickHouse databases.
+    input_schema:
+      properties: {}
+      type: object
+      additionalProperties: false
+  - name: list_tables
+    description: List available ClickHouse tables in a database, including schema, comment,.
+    input_schema:
+      properties:
+        database: {type: string}
+        like:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        not_like:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        page_token:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+        page_size: {default: 50, exclusiveMinimum: 0, type: integer}
+        include_detailed_columns: {default: true, type: boolean}
+      required: [database]
+      type: object
+      additionalProperties: false
+  - name: run_query
+    description: Execute SQL queries in ClickHouse.
+    input_schema:
+      properties:
+        query: {type: string}
+        params:
+          anyOf:
+            - {additionalProperties: true, type: object}
+            - {type: 'null'}
+          default: null
+      required: [query]
+      type: object
+      additionalProperties: false

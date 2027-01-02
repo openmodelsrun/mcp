@@ -1,9 +1,8 @@
 id: clickup
 name: ClickUp MCP Server
 description: >
-  MCP server for the ClickUp project management platform. Enables AI agents to create and update
-  tasks, browse spaces, folders, and lists, and manage task status and assignees, bringing
-  ClickUp work management into AI-powered tools.
+  MCP server for the ClickUp project management platform. Enables AI agents to create and update tasks, browse spaces,
+  folders, and lists, and manage task status and assignees, bringing ClickUp work management into AI-powered tools.
 author:
   name: ClickUp Community
   github: taazkareem
@@ -17,57 +16,2139 @@ tags:
   - tasks
   - productivity
   - task-tracking
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: create_task
-    description: Create a task in a ClickUp list with name, description, assignees, and status.
-    input_schema:
-      type: object
-      properties:
-        list_id:
-          type: string
-          description: ID of the list to create the task in
-        name:
-          type: string
-          description: Task name
-        description:
-          type: string
-          description: Task description in Markdown
-        assignees:
-          type: array
-          items:
-            type: string
-          description: User IDs to assign
-      required:
-        - list_id
-        - name
-  - name: search_tasks
-    description: Search tasks across a ClickUp workspace by query, status, or assignee.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Text to search for
-        status:
-          type: string
-          description: Filter by task status
-      required:
-        - query
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@taazkareem/clickup-mcp-server"
   command: npx
   args:
-    - "-y"
-    - "@taazkareem/clickup-mcp-server"
+    - -y
+    - '@taazkareem/clickup-mcp-server@0.14.6'
+  npm: '@taazkareem/clickup-mcp-server'
 env_vars:
-  - name: CLICKUP_API_TOKEN
-    description: ClickUp personal API token
+  - name: CLICKUP_API_KEY
+    description: ClickUp personal API key
     required: true
   - name: CLICKUP_TEAM_ID
-    description: ClickUp workspace (team) ID
+    description: Numeric ClickUp workspace ID
     required: true
 license: MIT
-version: "0.8.0"
+version: 0.14.6
 stars: 645
+tools:
+  - name: get_workspace
+    description: Returns workspace metadata.
+    input_schema:
+      type: object
+      properties:
+        team_id: {type: string}
+        include_hierarchy: {type: boolean}
+        include_plan: {type: boolean}
+        include_seats: {type: boolean}
+        include_shared: {type: boolean}
+        include_custom_items: {type: boolean}
+        include_members: {type: boolean}
+        search_member: {type: string}
+  - name: get_workspace_seats
+    description: Get member and guest seat utilization for the workspace (filled, total, empty).
+    input_schema:
+      type: object
+      properties:
+        team_id: {type: string}
+  - name: get_workspace_plan
+    description: Get plan details for the workspace (plan_name, plan_id).
+    input_schema:
+      type: object
+      properties:
+        team_id: {type: string}
+  - name: create_task
+    description: Create a task.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        listId: {type: string}
+        listName: {type: string}
+        description: {type: string}
+        markdown_description: {type: string}
+        status: {type: string}
+        priority: {type: string}
+        dueDate: {type: string}
+        startDate: {type: string}
+        time_estimate: {type: string}
+        parent: {type: string}
+        parentName: {type: string}
+        parentListName: {type: string}
+        tags: {type: string}
+        custom_fields: {type: string}
+        check_required_custom_fields: {type: boolean}
+        assignees:
+          type: array
+          items: {type: string}
+        custom_task_type: {type: string}
+        subtasks:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              description: {type: string}
+              markdown_description: {type: string}
+              status: {type: string}
+              priority: {type: string}
+              dueDate: {type: string}
+              startDate: {type: string}
+              assignees: {type: string}
+              tags: {type: string}
+              custom_fields: {type: string}
+            required: [name]
+        team_id: {type: string}
+  - name: get_task
+    description: Get detailed task info.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listName: {type: string}
+        subtasks: {type: boolean}
+        include_markdown_description: {type: boolean}
+        include_time_in_status: {type: boolean}
+        include_members: {type: boolean}
+        team_id: {type: string}
+      required: [task]
+  - name: update_task
+    description: Update task properties.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listName: {type: string}
+        name: {type: string}
+        description: {type: string}
+        markdown_description: {type: string}
+        status: {type: string}
+        priority: {type: string}
+        dueDate: {type: string}
+        startDate: {type: string}
+        time_estimate: {type: string}
+        parent: {type: string}
+        parentName: {type: string}
+        parentListName: {type: string}
+        custom_fields:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string}
+              value: {type: string}
+            required: [id, value]
+        assignees:
+          type: array
+          items: {type: string}
+        custom_task_type: {type: string}
+        team_id: {type: string}
+      required: [task]
+  - name: move_task
+    description: Move task to different list or workspace.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        sourceListName: {type: string}
+        listId: {type: string}
+        listName: {type: string}
+        allowDestructiveFallback: {type: boolean}
+        team_id: {type: string}
+      required: [task]
+  - name: duplicate_task
+    description: Duplicate task.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        sourceListName: {type: string}
+        listId: {type: string}
+        listName: {type: string}
+        team_id: {type: string}
+      required: [task]
+  - name: delete_task
+    description: PERMANENTLY delete task.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listName: {type: string}
+        team_id: {type: string}
+      required: [task]
+  - name: get_comments
+    description: Get comments on a task, list, or view.
+    input_schema:
+      type: object
+      properties:
+        context_type:
+          type: string
+          enum: [task, list, view]
+        task: {type: string}
+        listName: {type: string}
+        list_id: {type: string}
+        list_name: {type: string}
+        view_id: {type: string}
+        start: {type: number}
+        startId: {type: string}
+        include_replies: {type: boolean}
+        team_id: {type: string}
+  - name: create_comment
+    description: Create a comment on a task, list, or view.
+    input_schema:
+      type: object
+      properties:
+        context_type:
+          type: string
+          enum: [task, list, view]
+        task: {type: string}
+        listName: {type: string}
+        list_id: {type: string}
+        list_name: {type: string}
+        view_id: {type: string}
+        commentText: {type: string}
+        formattedComment:
+          type: array
+          items:
+            type: object
+            properties:
+              text: {type: string}
+              attributes:
+                type: object
+                properties:
+                  bold: {type: boolean}
+                  italic: {type: boolean}
+                  underline: {type: boolean}
+                  strikethrough: {type: boolean}
+                  code: {type: boolean}
+                  color: {type: string}
+                  background_color: {type: string}
+                  link: {type: string}
+              type:
+                type: string
+                enum: [tag, emoji]
+              user:
+                type: object
+                properties:
+                  id: {type: number}
+              unicode: {type: string}
+        notifyAll: {type: boolean}
+        assignee: {type: number}
+        team_id: {type: string}
+  - name: update_comment
+    description: Edit or resolve a comment.
+    input_schema:
+      type: object
+      properties:
+        comment_id: {type: string}
+        commentText: {type: string}
+        formattedComment:
+          type: array
+          items:
+            type: object
+            properties:
+              text: {type: string}
+              attributes:
+                type: object
+                properties:
+                  bold: {type: boolean}
+                  italic: {type: boolean}
+                  underline: {type: boolean}
+                  strikethrough: {type: boolean}
+                  code: {type: boolean}
+                  color: {type: string}
+                  background_color: {type: string}
+                  link: {type: string}
+              type:
+                type: string
+                enum: [tag, emoji]
+              user:
+                type: object
+                properties:
+                  id: {type: number}
+              unicode: {type: string}
+        resolved: {type: boolean}
+        team_id: {type: string}
+      required: [comment_id]
+  - name: delete_comment
+    description: Delete a comment.
+    input_schema:
+      type: object
+      properties:
+        comment_id: {type: string}
+        team_id: {type: string}
+      required: [comment_id]
+  - name: get_comment_replies
+    description: Get threaded replies for a comment.
+    input_schema:
+      type: object
+      properties:
+        comment_id: {type: string}
+        team_id: {type: string}
+      required: [comment_id]
+  - name: create_comment_reply
+    description: Reply to a comment in a thread.
+    input_schema:
+      type: object
+      properties:
+        comment_id: {type: string}
+        commentText: {type: string}
+        formattedComment:
+          type: array
+          items:
+            type: object
+            properties:
+              text: {type: string}
+              attributes:
+                type: object
+                properties:
+                  bold: {type: boolean}
+                  italic: {type: boolean}
+                  underline: {type: boolean}
+                  strikethrough: {type: boolean}
+                  code: {type: boolean}
+                  color: {type: string}
+                  background_color: {type: string}
+                  link: {type: string}
+              type:
+                type: string
+                enum: [tag, emoji]
+              user:
+                type: object
+                properties:
+                  id: {type: number}
+              unicode: {type: string}
+        notifyAll: {type: boolean}
+        assignee: {type: number}
+        team_id: {type: string}
+      required: [comment_id]
+  - name: add_comment_reaction
+    description: Add an emoji reaction to a comment.
+    input_schema:
+      type: object
+      properties:
+        comment_id: {type: string}
+        reaction: {type: string}
+        team_id: {type: string}
+      required: [comment_id, reaction]
+  - name: remove_comment_reaction
+    description: Remove an emoji reaction from a comment.
+    input_schema:
+      type: object
+      properties:
+        comment_id: {type: string}
+        reaction: {type: string}
+        team_id: {type: string}
+      required: [comment_id, reaction]
+  - name: get_comment_subtypes
+    description: Get post subtype IDs for the workspace.
+    input_schema:
+      type: object
+      properties:
+        comment_type:
+          type: string
+          enum: [post, ai, syncup, ai_via_brain]
+        team_id: {type: string}
+  - name: create_bulk_tasks
+    description: Create multiple tasks in one list.
+    input_schema:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              description: {type: string}
+              markdown_description: {type: string}
+              status: {type: string}
+              priority: {type: string}
+              dueDate: {type: string}
+              time_estimate: {type: string}
+              tags: {type: string}
+              custom_fields: {type: string}
+              assignees: {type: string}
+              custom_task_type: {type: string}
+              parent: {type: string}
+              parentName: {type: string}
+              parentListName: {type: string}
+              subtasks: {type: string}
+            required: [name]
+        listId: {type: string}
+        listName: {type: string}
+        options:
+          type: object
+          properties:
+            batchSize: {type: number}
+            concurrency: {type: number}
+            continueOnError: {type: boolean}
+            retryCount: {type: number}
+        team_id: {type: string}
+      required: [tasks]
+  - name: update_bulk_tasks
+    description: Update multiple tasks.
+    input_schema:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              taskId: {type: string}
+              taskName: {type: string}
+              listName: {type: string}
+              customTaskId: {type: string}
+              name: {type: string}
+              description: {type: string}
+              markdown_description: {type: string}
+              status: {type: string}
+              priority: {type: string}
+              dueDate: {type: string}
+              startDate: {type: string}
+              time_estimate: {type: string}
+              custom_fields: {type: string}
+              assignees: {type: string}
+              custom_task_type: {type: string}
+        options:
+          type: object
+          properties:
+            batchSize: {type: number}
+            concurrency: {type: number}
+            continueOnError: {type: boolean}
+            retryCount: {type: number}
+        team_id: {type: string}
+      required: [tasks]
+  - name: move_bulk_tasks
+    description: Move multiple tasks to one list or workspace.
+    input_schema:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              taskId: {type: string}
+              taskName: {type: string}
+              listName: {type: string}
+              customTaskId: {type: string}
+        targetListId: {type: string}
+        targetListName: {type: string}
+        allowDestructiveFallback: {type: boolean}
+        options:
+          type: object
+          properties:
+            batchSize: {type: number}
+            concurrency: {type: number}
+            continueOnError: {type: boolean}
+            retryCount: {type: number}
+        team_id: {type: string}
+      required: [tasks]
+  - name: delete_bulk_tasks
+    description: PERMANENTLY delete multiple tasks.
+    input_schema:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            type: object
+            properties:
+              taskId: {type: string}
+              taskName: {type: string}
+              listName: {type: string}
+              customTaskId: {type: string}
+        options:
+          type: object
+          properties:
+            batchSize: {type: number}
+            concurrency: {type: number}
+            continueOnError: {type: boolean}
+            retryCount: {type: number}
+        team_id: {type: string}
+      required: [tasks]
+  - name: get_workspace_tasks
+    description: Search and retrieve multiple tasks from across the entire workspace using broad filters.
+    input_schema:
+      type: object
+      properties:
+        team_id: {type: string}
+        search_query: {type: string}
+        detail_level:
+          type: string
+          enum: [names, summary, detailed]
+          default: detailed
+        listNames:
+          type: array
+          items: {type: string}
+        folderNames:
+          type: array
+          items: {type: string}
+        spaceNames:
+          type: array
+          items: {type: string}
+        list_ids:
+          type: array
+          items: {type: string}
+        folder_ids:
+          type: array
+          items: {type: string}
+        space_ids:
+          type: array
+          items: {type: string}
+        tags:
+          type: array
+          items: {type: string}
+        statuses:
+          type: array
+          items: {type: string}
+        assignees:
+          type: array
+          items: {type: string}
+        assigneeNames:
+          type: array
+          items: {type: string}
+        date_updated_gt: {type: string}
+        date_updated_lt: {type: string}
+        date_created_gt: {type: string}
+        date_created_lt: {type: string}
+        due_date_gt: {type: string}
+        due_date_lt: {type: string}
+        date_done_gt: {type: string}
+        date_done_lt: {type: string}
+        include_closed: {type: boolean}
+        subtasks: {type: boolean}
+        custom_fields: {type: string}
+        custom_task_types:
+          type: array
+          items: {type: string}
+        order_by:
+          type: string
+          enum: [id, created, updated, due_date]
+        reverse: {type: boolean}
+        include_markdown_description: {type: boolean}
+        include_timl: {type: boolean}
+        advanced_filtering:
+          type: object
+          properties:
+            name_search: {type: string}
+  - name: add_task_link
+    description: Link two tasks.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listName: {type: string}
+        targetTask: {type: string}
+        targetListName: {type: string}
+        team_id: {type: string}
+      required: [task, targetTask]
+  - name: get_task_links
+    description: Get dependencies/links for a task.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listName: {type: string}
+        team_id: {type: string}
+      required: [task]
+  - name: delete_task_link
+    description: Remove link between tasks.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listName: {type: string}
+        linkId: {type: string}
+        targetListName: {type: string}
+        team_id: {type: string}
+      required: [task, linkId]
+  - name: add_task_dependency
+    description: Add a dependency between tasks.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listName: {type: string}
+        depends_on: {type: string}
+        depends_on_list: {type: string}
+        dependency_of: {type: string}
+        dependency_of_list: {type: string}
+        team_id: {type: string}
+      required: [task]
+  - name: delete_task_dependency
+    description: Remove a dependency between tasks.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listName: {type: string}
+        depends_on: {type: string}
+        depends_on_list: {type: string}
+        dependency_of: {type: string}
+        dependency_of_list: {type: string}
+        team_id: {type: string}
+      required: [task]
+  - name: add_task_to_list
+    description: Add a task to an additional list (Tasks in Multiple Lists).
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listId: {type: string}
+        listName: {type: string}
+        taskListName: {type: string}
+        team_id: {type: string}
+      required: [task]
+  - name: remove_task_from_list
+    description: Remove a task from a specific list (TIML).
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        listId: {type: string}
+        listName: {type: string}
+        taskListName: {type: string}
+        team_id: {type: string}
+      required: [task]
+  - name: create_checklist
+    description: Create a new checklist on a task.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        task_id: {type: string}
+        task_name: {type: string}
+        list_name: {type: string}
+        custom_task_id: {type: string}
+        team_id: {type: string}
+      required: [name]
+  - name: edit_checklist
+    description: Update a checklist's name or its display position.
+    input_schema:
+      type: object
+      properties:
+        checklist_id: {type: string}
+        name: {type: string}
+        position: {type: number}
+        team_id: {type: string}
+      required: [checklist_id]
+  - name: delete_checklist
+    description: Permanently remove a checklist from a task.
+    input_schema:
+      type: object
+      properties:
+        checklist_id: {type: string}
+        team_id: {type: string}
+      required: [checklist_id]
+  - name: create_checklist_item
+    description: Add a new item to an existing checklist.
+    input_schema:
+      type: object
+      properties:
+        checklist_id: {type: string}
+        name: {type: string}
+        assignee: {type: number}
+        team_id: {type: string}
+      required: [checklist_id, name]
+  - name: edit_checklist_item
+    description: Update a checklist item's name, resolution status, or assignment.
+    input_schema:
+      type: object
+      properties:
+        checklist_id: {type: string}
+        checklist_item_id: {type: string}
+        name: {type: string}
+        resolved: {type: boolean}
+        assignee: {type: number}
+        parent: {type: string}
+        team_id: {type: string}
+      required: [checklist_id, checklist_item_id]
+  - name: delete_checklist_item
+    description: Permanently remove an item from a checklist.
+    input_schema:
+      type: object
+      properties:
+        checklist_id: {type: string}
+        checklist_item_id: {type: string}
+        team_id: {type: string}
+      required: [checklist_id, checklist_item_id]
+  - name: list_lists
+    description: Retrieve lists in a space (folderless) or in a folder.
+    input_schema:
+      type: object
+      properties:
+        space_id: {type: string}
+        space_name: {type: string}
+        folder_id: {type: string}
+        folder_name: {type: string}
+        archived: {type: boolean}
+        detail_level:
+          type: string
+          enum: [names, detailed]
+        team_id: {type: string}
+  - name: get_list
+    description: Get detailed information about a specific list.
+    input_schema:
+      type: object
+      properties:
+        list_id: {type: string}
+        list_name: {type: string}
+        include_members: {type: boolean}
+        team_id: {type: string}
+  - name: create_list
+    description: Create a new list in a space or folder.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        folder_id: {type: string}
+        folder_name: {type: string}
+        content: {type: string}
+        markdown_content: {type: string}
+        due_date: {type: string}
+        due_date_time: {type: boolean}
+        priority: {type: number}
+        assignee: {type: number}
+        status: {type: string}
+        team_id: {type: string}
+      required: [name]
+  - name: update_list
+    description: Update an existing list's name, content, due date, priority, status/color, or assignee.
+    input_schema:
+      type: object
+      properties:
+        list_id: {type: string}
+        list_name: {type: string}
+        name: {type: string}
+        content: {type: string}
+        markdown_content: {type: string}
+        status: {type: string}
+        unset_status: {type: boolean}
+        due_date: {type: string}
+        due_date_time: {type: boolean}
+        priority: {type: number}
+        assignee: {type: string}
+        team_id: {type: string}
+  - name: delete_list
+    description: Permanently remove a list.
+    input_schema:
+      type: object
+      properties:
+        list_id: {type: string}
+        list_name: {type: string}
+        team_id: {type: string}
+  - name: move_list
+    description: Move a list to a different folder or space.
+    input_schema:
+      type: object
+      properties:
+        list_id: {type: string}
+        list_name: {type: string}
+        folder_id: {type: string}
+        folder_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        allow_destructive_fallback: {type: boolean}
+        team_id: {type: string}
+  - name: set_list_permissions
+    description: Set privacy and permissions on a list.
+    input_schema:
+      type: object
+      properties:
+        list_id: {type: string}
+        list_name: {type: string}
+        private: {type: boolean}
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: number}
+              type: {type: string}
+              permission_level: {type: string}
+            required: [id, type]
+        team_id: {type: string}
+      required: [entries]
+  - name: create_list_from_template
+    description: Create a list from a template.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        template_id: {type: string}
+        template_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        folder_id: {type: string}
+        folder_name: {type: string}
+        options:
+          type: object
+          properties: {}
+        team_id: {type: string}
+      required: [name]
+  - name: list_folders
+    description: List all folders in a space.
+    input_schema:
+      type: object
+      properties:
+        space_id: {type: string}
+        space_name: {type: string}
+        archived: {type: boolean}
+        detail_level:
+          type: string
+          enum: [names, detailed]
+        team_id: {type: string}
+  - name: get_folder
+    description: Get a folder and its lists.
+    input_schema:
+      type: object
+      properties:
+        folder_id: {type: string}
+        folder_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        team_id: {type: string}
+  - name: create_folder
+    description: Create a new folder in a space.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        override_statuses: {type: boolean}
+        team_id: {type: string}
+      required: [name]
+  - name: update_folder
+    description: Update a folder's name or its configuration settings.
+    input_schema:
+      type: object
+      properties:
+        folder_id: {type: string}
+        folder_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        name: {type: string}
+        override_statuses: {type: boolean}
+        team_id: {type: string}
+  - name: delete_folder
+    description: Permanently remove a folder.
+    input_schema:
+      type: object
+      properties:
+        folder_id: {type: string}
+        folder_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        team_id: {type: string}
+  - name: move_folder
+    description: Move a folder to a different space.
+    input_schema:
+      type: object
+      properties:
+        folder_id: {type: string}
+        folder_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        allow_destructive_fallback: {type: boolean}
+        team_id: {type: string}
+  - name: set_folder_permissions
+    description: Set privacy and permissions on a folder.
+    input_schema:
+      type: object
+      properties:
+        folder_id: {type: string}
+        folder_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        private: {type: boolean}
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: number}
+              type: {type: string}
+              permission_level: {type: string}
+            required: [id, type]
+        team_id: {type: string}
+      required: [entries]
+  - name: create_folder_from_template
+    description: Create a folder from a template in a space.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        template_id: {type: string}
+        template_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        options:
+          type: object
+          properties: {}
+        team_id: {type: string}
+      required: [name]
+  - name: list_spaces
+    description: List all spaces in the workspace.
+    input_schema:
+      type: object
+      properties:
+        archived: {type: boolean}
+        team_id: {type: string}
+  - name: get_space
+    description: Get detailed information about a specific space.
+    input_schema:
+      type: object
+      properties:
+        spaceId: {type: string}
+        spaceName: {type: string}
+        team_id: {type: string}
+  - name: create_space
+    description: Create a new space in the workspace.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        color: {type: string}
+        private: {type: boolean}
+        admin_can_manage: {type: boolean}
+        multiple_assignees: {type: boolean}
+        features:
+          type: object
+          properties: {}
+        team_id: {type: string}
+      required: [name]
+  - name: update_space
+    description: Update an existing space's settings, name, or features.
+    input_schema:
+      type: object
+      properties:
+        spaceId: {type: string}
+        spaceName: {type: string}
+        name: {type: string}
+        color: {type: string}
+        private: {type: boolean}
+        admin_can_manage: {type: boolean}
+        multiple_assignees: {type: boolean}
+        features:
+          type: object
+          properties: {}
+        team_id: {type: string}
+  - name: delete_space
+    description: Permanently remove a space.
+    input_schema:
+      type: object
+      properties:
+        spaceId: {type: string}
+        spaceName: {type: string}
+        team_id: {type: string}
+  - name: set_space_permissions
+    description: Set privacy and permissions on a space.
+    input_schema:
+      type: object
+      properties:
+        spaceId: {type: string}
+        spaceName: {type: string}
+        private: {type: boolean}
+        entries:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: number}
+              type: {type: string}
+              permission_level: {type: string}
+            required: [id, type]
+        team_id: {type: string}
+      required: [entries]
+  - name: list_goals
+    description: View Goals available in a Workspace.
+    input_schema:
+      type: object
+      properties:
+        includeCompleted: {type: boolean}
+        team_id: {type: string}
+  - name: get_goal
+    description: View detailed information about a specific Goal, including its Key Results.
+    input_schema:
+      type: object
+      properties:
+        goalId: {type: string}
+        goalName: {type: string}
+        team_id: {type: string}
+  - name: create_goal
+    description: Create a new Goal in a Workspace.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        description: {type: string}
+        dueDate: {type: string}
+        color: {type: string}
+        multipleOwners: {type: boolean}
+        owners:
+          type: array
+          items: {type: integer}
+        team_id: {type: string}
+      required: [name]
+  - name: update_goal
+    description: Update an existing Goal's details.
+    input_schema:
+      type: object
+      properties:
+        goalId: {type: string}
+        goalName: {type: string}
+        name: {type: string}
+        description: {type: string}
+        dueDate: {type: string}
+        color: {type: string}
+        addOwners:
+          type: array
+          items: {type: integer}
+        remOwners:
+          type: array
+          items: {type: integer}
+        team_id: {type: string}
+  - name: delete_goal
+    description: Permanently remove a Goal and its Key Results.
+    input_schema:
+      type: object
+      properties:
+        goalId: {type: string}
+        goalName: {type: string}
+        team_id: {type: string}
+  - name: create_key_result
+    description: Add a new Key Result to an existing Goal.
+    input_schema:
+      type: object
+      properties:
+        goalId: {type: string}
+        goalName: {type: string}
+        name: {type: string}
+        type:
+          type: string
+          enum: [number, percentage, automatic, boolean, currency]
+        stepsStart: {type: number}
+        stepsEnd: {type: number}
+        unit: {type: string}
+        taskIds:
+          type: array
+          items: {type: string}
+        listIds:
+          type: array
+          items: {type: string}
+        team_id: {type: string}
+      required: [name, type]
+  - name: update_key_result
+    description: Update an existing Key Result's progress or configuration.
+    input_schema:
+      type: object
+      properties:
+        keyResultId: {type: string}
+        keyResultName: {type: string}
+        goalId: {type: string}
+        goalName: {type: string}
+        name: {type: string}
+        stepsStart: {type: number}
+        stepsEnd: {type: number}
+        unit: {type: string}
+        taskIds:
+          type: array
+          items: {type: string}
+        listIds:
+          type: array
+          items: {type: string}
+        team_id: {type: string}
+  - name: delete_key_result
+    description: Remove a Key Result from a Goal.
+    input_schema:
+      type: object
+      properties:
+        keyResultId: {type: string}
+        keyResultName: {type: string}
+        goalId: {type: string}
+        goalName: {type: string}
+        team_id: {type: string}
+  - name: list_custom_fields
+    description: List custom field definitions.
+    input_schema:
+      type: object
+      properties:
+        listId: {type: string}
+        listName: {type: string}
+        folderId: {type: string}
+        folderName: {type: string}
+        spaceId: {type: string}
+        spaceName: {type: string}
+        teamId: {type: string}
+        team_id: {type: string}
+  - name: create_custom_field
+    description: Create a custom field definition on a list.
+    input_schema:
+      type: object
+      properties:
+        listId: {type: string}
+        listName: {type: string}
+        name: {type: string}
+        type:
+          type: string
+          enum:
+            - short_text
+            - number
+            - drop_down
+            - date
+            - checkbox
+            - users
+            - email
+            - url
+            - currency
+            - text
+            - tasks
+            - labels
+            - phone
+            - location
+            - rating
+            - progress
+            - dependency
+            - emoji
+            - files
+            - people
+        typeConfig:
+          type: object
+          properties: {}
+        team_id: {type: string}
+      required: [name, type]
+  - name: set_custom_field_value
+    description: Set the value of a custom field on a task.
+    input_schema:
+      type: object
+      properties:
+        taskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        fieldId: {type: string}
+        fieldName: {type: string}
+        value: {type: string}
+        valueOptions:
+          type: object
+          properties: {}
+        team_id: {type: string}
+      required: [value]
+  - name: remove_custom_field_value
+    description: Remove the value of a custom field from a task.
+    input_schema:
+      type: object
+      properties:
+        taskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        fieldId: {type: string}
+        fieldName: {type: string}
+        team_id: {type: string}
+  - name: list_views
+    description: List views in a workspace, space, folder, or list.
+    input_schema:
+      type: object
+      properties:
+        listId: {type: string}
+        folderId: {type: string}
+        spaceId: {type: string}
+        teamId: {type: string}
+        team_id: {type: string}
+  - name: get_view
+    description: View detailed information about a specific view, including its configuration and filters.
+    input_schema:
+      type: object
+      properties:
+        viewId: {type: string}
+        viewName: {type: string}
+        listId: {type: string}
+        folderId: {type: string}
+        spaceId: {type: string}
+        team_id: {type: string}
+  - name: create_view
+    description: Create a new view.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        type:
+          type: string
+          enum:
+            - list
+            - board
+            - calendar
+            - gantt
+            - timeline
+            - table
+            - mind_map
+            - workload
+            - activity
+            - map
+        listId: {type: string}
+        folderId: {type: string}
+        spaceId: {type: string}
+        teamId: {type: string}
+        grouping:
+          type: object
+          properties: {}
+        sorting:
+          type: object
+          properties: {}
+        filters:
+          type: object
+          properties: {}
+        columns:
+          type: object
+          properties: {}
+        settings:
+          type: object
+          properties: {}
+        team_id: {type: string}
+      required: [name, type]
+  - name: update_view
+    description: Update an existing view's configuration, name, or visibility.
+    input_schema:
+      type: object
+      properties:
+        viewId: {type: string}
+        viewName: {type: string}
+        listId: {type: string}
+        folderId: {type: string}
+        spaceId: {type: string}
+        name: {type: string}
+        type:
+          type: string
+          enum:
+            - list
+            - board
+            - calendar
+            - gantt
+            - timeline
+            - table
+            - mind_map
+            - workload
+            - activity
+            - map
+        grouping:
+          type: object
+          properties: {}
+        sorting:
+          type: object
+          properties: {}
+        filters:
+          type: object
+          properties: {}
+        columns:
+          type: object
+          properties: {}
+        settings:
+          type: object
+          properties: {}
+        visibility: {type: string}
+        protected: {type: boolean}
+        team_id: {type: string}
+  - name: delete_view
+    description: Permanently remove a view.
+    input_schema:
+      type: object
+      properties:
+        viewId: {type: string}
+        viewName: {type: string}
+        listId: {type: string}
+        folderId: {type: string}
+        spaceId: {type: string}
+        team_id: {type: string}
+  - name: get_view_tasks
+    description: Retrieve the tasks currently visible in a specific view, respecting its filters and grouping.
+    input_schema:
+      type: object
+      properties:
+        viewId: {type: string}
+        viewName: {type: string}
+        listId: {type: string}
+        folderId: {type: string}
+        spaceId: {type: string}
+        page: {type: number}
+        team_id: {type: string}
+  - name: list_space_tags
+    description: List all tags defined in a specific space.
+    input_schema:
+      type: object
+      properties:
+        spaceId: {type: string}
+        spaceName: {type: string}
+        team_id: {type: string}
+  - name: create_space_tag
+    description: Create a new tag in a space.
+    input_schema:
+      type: object
+      properties:
+        tagName: {type: string}
+        spaceId: {type: string}
+        spaceName: {type: string}
+        tagBg: {type: string}
+        tagFg: {type: string}
+        colorCommand: {type: string}
+        team_id: {type: string}
+      required: [tagName]
+  - name: update_space_tag
+    description: Update an existing tag's name or colors in a space.
+    input_schema:
+      type: object
+      properties:
+        tagName: {type: string}
+        spaceId: {type: string}
+        spaceName: {type: string}
+        newTagName: {type: string}
+        tagBg: {type: string}
+        tagFg: {type: string}
+        colorCommand: {type: string}
+        team_id: {type: string}
+      required: [tagName]
+  - name: delete_space_tag
+    description: Permanently remove a tag from a space.
+    input_schema:
+      type: object
+      properties:
+        tagName: {type: string}
+        spaceId: {type: string}
+        spaceName: {type: string}
+        team_id: {type: string}
+      required: [tagName]
+  - name: add_tag_to_task
+    description: Add a tag to a specific task.
+    input_schema:
+      type: object
+      properties:
+        taskId: {type: string}
+        customTaskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        tagName: {type: string}
+        team_id: {type: string}
+      required: [tagName]
+  - name: remove_tag_from_task
+    description: Remove a tag from a task.
+    input_schema:
+      type: object
+      properties:
+        taskId: {type: string}
+        customTaskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        tagName: {type: string}
+        team_id: {type: string}
+      required: [tagName]
+  - name: list_chat_channels
+    description: List all chat channels defined in the workspace.
+    input_schema:
+      type: object
+      properties:
+        cursor: {type: string}
+        limit: {type: number}
+        detail_level:
+          type: string
+          enum: [names, detailed]
+        team_id: {type: string}
+  - name: get_chat_channel
+    description: Get detailed information about a specific chat channel.
+    input_schema:
+      type: object
+      properties:
+        channel_id: {type: string}
+        channel_name: {type: string}
+        team_id: {type: string}
+      required: [channel_id]
+  - name: create_chat_channel
+    description: Create a new chat channel.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        description: {type: string}
+        topic: {type: string}
+        visibility:
+          type: string
+          enum: [PUBLIC, PRIVATE]
+        space_id: {type: string}
+        spaceName: {type: string}
+        folder_id: {type: string}
+        folderName: {type: string}
+        list_id: {type: string}
+        listName: {type: string}
+        team_id: {type: string}
+      required: [name]
+  - name: update_chat_channel
+    description: Update an existing chat channel's metadata or visibility.
+    input_schema:
+      type: object
+      properties:
+        channel_id: {type: string}
+        channel_name: {type: string}
+        name: {type: string}
+        description: {type: string}
+        topic: {type: string}
+        visibility:
+          type: string
+          enum: [PUBLIC, PRIVATE]
+        team_id: {type: string}
+      required: [channel_id]
+  - name: delete_chat_channel
+    description: Permanently remove a chat channel.
+    input_schema:
+      type: object
+      properties:
+        channel_id: {type: string}
+        channel_name: {type: string}
+        team_id: {type: string}
+      required: [channel_id]
+  - name: get_chat_channel_members
+    description: List the members belonging to a specific chat channel.
+    input_schema:
+      type: object
+      properties:
+        channel_id: {type: string}
+        channel_name: {type: string}
+        cursor: {type: string}
+        limit: {type: number}
+        team_id: {type: string}
+      required: [channel_id]
+  - name: get_chat_channel_followers
+    description: List the followers of a specific chat channel.
+    input_schema:
+      type: object
+      properties:
+        channel_id: {type: string}
+        channel_name: {type: string}
+        cursor: {type: string}
+        limit: {type: number}
+        team_id: {type: string}
+      required: [channel_id]
+  - name: create_chat_dm
+    description: Initiate a direct message (DM) channel with specified users.
+    input_schema:
+      type: object
+      properties:
+        member_ids:
+          type: array
+          items: {type: integer}
+        team_id: {type: string}
+      required: [member_ids]
+  - name: get_chat_messages
+    description: Retrieve messages from a specific chat channel.
+    input_schema:
+      type: object
+      properties:
+        channel_id: {type: string}
+        channel_name: {type: string}
+        cursor: {type: string}
+        limit: {type: number}
+        team_id: {type: string}
+      required: [channel_id]
+  - name: create_chat_message
+    description: Post a new message to a chat channel.
+    input_schema:
+      type: object
+      properties:
+        channel_id: {type: string}
+        channel_name: {type: string}
+        content: {type: string}
+        notify_all: {type: boolean}
+        type:
+          type: string
+          enum: [message, post]
+          default: message
+        post_title: {type: string}
+        subtype_id: {type: string}
+        subtype_name: {type: string}
+        team_id: {type: string}
+      required: [channel_id, content]
+  - name: update_chat_message
+    description: Modify an existing chat message or its resolution status.
+    input_schema:
+      type: object
+      properties:
+        message_id: {type: string}
+        content: {type: string}
+        resolved: {type: boolean}
+        team_id: {type: string}
+      required: [message_id]
+  - name: delete_chat_message
+    description: Permanently remove a chat message.
+    input_schema:
+      type: object
+      properties:
+        message_id: {type: string}
+        team_id: {type: string}
+      required: [message_id]
+  - name: get_chat_message_replies
+    description: Retrieve replies to a specific chat message (threaded chat).
+    input_schema:
+      type: object
+      properties:
+        message_id: {type: string}
+        cursor: {type: string}
+        limit: {type: number}
+        team_id: {type: string}
+      required: [message_id]
+  - name: create_chat_message_reply
+    description: Post a reply to a chat message.
+    input_schema:
+      type: object
+      properties:
+        message_id: {type: string}
+        content: {type: string}
+        team_id: {type: string}
+      required: [message_id, content]
+  - name: add_chat_reaction
+    description: Add an emoji reaction to a chat message.
+    input_schema:
+      type: object
+      properties:
+        message_id: {type: string}
+        reaction: {type: string}
+        team_id: {type: string}
+      required: [message_id, reaction]
+  - name: remove_chat_reaction
+    description: Revoke an emoji reaction from a chat message.
+    input_schema:
+      type: object
+      properties:
+        message_id: {type: string}
+        reaction: {type: string}
+        team_id: {type: string}
+      required: [message_id, reaction]
+  - name: get_chat_reactions
+    description: List all emoji reactions on a specific chat message.
+    input_schema:
+      type: object
+      properties:
+        message_id: {type: string}
+        team_id: {type: string}
+      required: [message_id]
+  - name: get_chat_tagged_users
+    description: List all users who were @mentioned in a specific chat message.
+    input_schema:
+      type: object
+      properties:
+        message_id: {type: string}
+        team_id: {type: string}
+      required: [message_id]
+  - name: get_chat_message_subtypes
+    description: Get available message subtypes (categories) for a channel.
+    input_schema:
+      type: object
+      properties:
+        channel_id: {type: string}
+        channel_name: {type: string}
+        comment_type:
+          type: string
+          enum: [post, ai, syncup, ai_via_brain]
+        team_id: {type: string}
+  - name: submit_feedback
+    description: Submit feedback, bug reports, or feature requests for the ClickUp MCP Server - Premium.
+    input_schema:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [bug, feature, question]
+        title: {type: string}
+        description: {type: string}
+        nodeVersion: {type: string}
+        mcpHost: {type: string}
+        operatingSystem: {type: string}
+        additionalContext: {type: string}
+        team_id: {type: string}
+      required: [type, title, description]
+  - name: get_task_templates
+    description: Get task templates available in the workspace.
+    input_schema:
+      type: object
+      properties:
+        page: {type: integer}
+        team_id: {type: string}
+  - name: create_task_from_template
+    description: Create task from a template.
+    input_schema:
+      type: object
+      properties:
+        template_id: {type: string}
+        template_name: {type: string}
+        list_id: {type: string}
+        list_name: {type: string}
+        task_name: {type: string}
+        templateId: {type: string}
+        listId: {type: string}
+        listName: {type: string}
+        name: {type: string}
+        team_id: {type: string}
+  - name: list_documents
+    description: List ClickUp documents.
+    input_schema:
+      type: object
+      properties:
+        parentId: {type: string}
+        parentName: {type: string}
+        parentType:
+          type: string
+          enum: [SPACE, FOLDER, LIST, WORKSPACE, EVERYTHING, TASK]
+        creator: {type: number}
+        deleted: {type: boolean}
+        archived: {type: boolean}
+        limit: {type: number}
+        cursor: {type: string}
+        next_cursor: {type: string}
+        detail_level:
+          type: string
+          enum: [names, detailed]
+        team_id: {type: string}
+  - name: get_document
+    description: Get detailed information about a specific document, including its metadata and location.
+    input_schema:
+      type: object
+      properties:
+        documentId: {type: string}
+        title: {type: string}
+        parentId: {type: string}
+        parentName: {type: string}
+        parentType:
+          type: string
+          enum: [space, folder, list, workspace, everything, TASK]
+        team_id: {type: string}
+  - name: create_document
+    description: Create a new document.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        parentId: {type: string}
+        parentName: {type: string}
+        parentType:
+          type: string
+          enum: [space, folder, list, workspace, everything, TASK]
+        visibility:
+          type: string
+          enum: [PUBLIC, PRIVATE]
+        create_page: {type: boolean}
+        team_id: {type: string}
+      required: [name, parentType]
+  - name: list_document_pages
+    description: List pages in a document.
+    input_schema:
+      type: object
+      properties:
+        documentId: {type: string}
+        documentName: {type: string}
+        title: {type: string}
+        max_page_depth: {type: number}
+        detail_level:
+          type: string
+          enum: [names, detailed]
+        team_id: {type: string}
+  - name: get_document_page
+    description: Get a single page from a document.
+    input_schema:
+      type: object
+      properties:
+        pageId: {type: string}
+        documentId: {type: string}
+        documentName: {type: string}
+        title: {type: string}
+        content_format:
+          type: string
+          enum: [text/md, text/html]
+        team_id: {type: string}
+      required: [pageId]
+  - name: get_document_pages
+    description: Get multiple pages from a document by IDs.
+    input_schema:
+      type: object
+      properties:
+        pageIds:
+          type: array
+          items: {type: string}
+        documentId: {type: string}
+        documentName: {type: string}
+        title: {type: string}
+        content_format:
+          type: string
+          enum: [text/md, text/html]
+        team_id: {type: string}
+      required: [pageIds]
+  - name: create_document_page
+    description: Create a new page in a document.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        documentId: {type: string}
+        documentName: {type: string}
+        title: {type: string}
+        content: {type: string}
+        sub_title: {type: string}
+        parent_page_id: {type: string}
+        content_format:
+          type: string
+          enum: [text/md, text/plain]
+        team_id: {type: string}
+      required: [name]
+  - name: update_document_page
+    description: Update a document page.
+    input_schema:
+      type: object
+      properties:
+        pageId: {type: string}
+        documentId: {type: string}
+        documentName: {type: string}
+        title: {type: string}
+        name: {type: string}
+        sub_title: {type: string}
+        content: {type: string}
+        content_format:
+          type: string
+          enum: [text/md, text/plain]
+        content_edit_mode:
+          type: string
+          enum: [replace, append, prepend]
+        team_id: {type: string}
+      required: [pageId]
+  - name: list_webhooks
+    description: List all webhooks configured in the workspace.
+    input_schema:
+      type: object
+      properties:
+        team_id: {type: string}
+  - name: create_webhook
+    description: Create a new webhook to receive real-time notifications from ClickUp.
+    input_schema:
+      type: object
+      properties:
+        endpoint: {type: string}
+        events:
+          type: array
+          items: {type: string}
+        space_id: {type: string}
+        folder_id: {type: string}
+        list_id: {type: string}
+        task_id: {type: string}
+        team_id: {type: string}
+      required: [endpoint, events]
+  - name: update_webhook
+    description: Update an existing webhook's endpoint, events, or status.
+    input_schema:
+      type: object
+      properties:
+        webhook_id: {type: string}
+        endpoint: {type: string}
+        events:
+          type: array
+          items: {type: string}
+        status:
+          type: string
+          enum: [active, suspended]
+        team_id: {type: string}
+      required: [webhook_id]
+  - name: delete_webhook
+    description: Permanently remove a webhook.
+    input_schema:
+      type: object
+      properties:
+        webhook_id: {type: string}
+        team_id: {type: string}
+      required: [webhook_id]
+  - name: list_user_groups
+    description: List all user groups defined in the workspace.
+    input_schema:
+      type: object
+      properties:
+        detail_level:
+          type: string
+          enum: [names, detailed]
+        team_id: {type: string}
+  - name: create_user_group
+    description: Create a new user group with specified members.
+    input_schema:
+      type: object
+      properties:
+        group_name: {type: string}
+        member_ids:
+          type: array
+          items: {type: integer}
+        team_id: {type: string}
+      required: [group_name, member_ids]
+  - name: update_user_group
+    description: Update a user group's name or its member list.
+    input_schema:
+      type: object
+      properties:
+        group_id: {type: string}
+        group_name: {type: string}
+        members_to_add:
+          type: array
+          items: {type: integer}
+        members_to_remove:
+          type: array
+          items: {type: integer}
+        team_id: {type: string}
+      required: [group_id]
+  - name: delete_user_group
+    description: Permanently remove a user group from the workspace.
+    input_schema:
+      type: object
+      properties:
+        group_id: {type: string}
+        team_id: {type: string}
+      required: [group_id]
+  - name: invite_guest
+    description: Invite a new guest to the workspace.
+    input_schema:
+      type: object
+      properties:
+        email: {type: string}
+        can_edit_tags: {type: boolean}
+        can_see_time_spent: {type: boolean}
+        can_see_time_estimated: {type: boolean}
+        can_create_views: {type: boolean}
+        team_id: {type: string}
+      required: [email]
+  - name: get_guest
+    description: Get detailed information about a specific guest by their ID.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        team_id: {type: string}
+      required: [guest_id]
+  - name: edit_guest
+    description: Update a guest's display name or their workspace-level permissions.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        username: {type: string}
+        can_edit_tags: {type: boolean}
+        can_see_time_spent: {type: boolean}
+        can_see_time_estimated: {type: boolean}
+        can_create_views: {type: boolean}
+        team_id: {type: string}
+      required: [guest_id]
+  - name: remove_guest
+    description: Permanently remove a guest from the workspace.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        team_id: {type: string}
+      required: [guest_id]
+  - name: add_guest_to_task
+    description: Grant a guest access to a specific task.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        task_id: {type: string}
+        permission_level: {type: string}
+        team_id: {type: string}
+      required: [guest_id, task_id]
+  - name: remove_guest_from_task
+    description: Revoke a guest's access to a specific task.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        task_id: {type: string}
+        team_id: {type: string}
+      required: [guest_id, task_id]
+  - name: add_guest_to_list
+    description: Grant a guest access to a specific list.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        list_id: {type: string}
+        permission_level: {type: string}
+        team_id: {type: string}
+      required: [guest_id, list_id]
+  - name: remove_guest_from_list
+    description: Revoke a guest's access to a specific list.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        list_id: {type: string}
+        team_id: {type: string}
+      required: [guest_id, list_id]
+  - name: add_guest_to_folder
+    description: Grant a guest access to a specific folder.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        folder_id: {type: string}
+        permission_level: {type: string}
+        team_id: {type: string}
+      required: [guest_id, folder_id]
+  - name: remove_guest_from_folder
+    description: Revoke a guest's access to a specific folder.
+    input_schema:
+      type: object
+      properties:
+        guest_id: {type: string}
+        folder_id: {type: string}
+        team_id: {type: string}
+      required: [guest_id, folder_id]
+  - name: get_audit_logs
+    description: Get workspace audit logs (Enterprise only).
+    input_schema:
+      type: object
+      properties:
+        team_id: {type: string}
+        applicability:
+          type: string
+          enum:
+            - auth-and-security
+            - custom-fields
+            - hierarchy-activity
+            - user-activity
+            - agent-settings-activity
+            - other-activity
+        start_date: {type: string}
+        end_date: {type: string}
+        limit: {type: number}
+        cursor: {type: string}
+      required: [applicability]
+  - name: list_attachments
+    description: List attachments associated with a task or a file-type custom field.
+    input_schema:
+      type: object
+      properties:
+        taskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        customFieldId: {type: string}
+        team_id: {type: string}
+  - name: get_attachment
+    description: Get detailed information about a specific attachment, including its download URL and metadata.
+    input_schema:
+      type: object
+      properties:
+        taskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        customFieldId: {type: string}
+        attachment_id: {type: string}
+        attachment_name: {type: string}
+        team_id: {type: string}
+  - name: upload_attachment
+    description: Upload a file as an attachment to a task or custom field.
+    input_schema:
+      type: object
+      properties:
+        taskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        customFieldId: {type: string}
+        file_name: {type: string}
+        file_data: {type: string}
+        file_url: {type: string}
+        auth_header: {type: string}
+        chunk_session: {type: string}
+        chunk_index: {type: number}
+        chunk_is_last: {type: boolean}
+        team_id: {type: string}
+  - name: get_active_sprint
+    description: Find the currently active sprint and its tasks.
+    input_schema:
+      type: object
+      properties:
+        space_id: {type: string}
+        space_name: {type: string}
+        include_timl: {type: boolean}
+        team_id: {type: string}
+  - name: list_sprints
+    description: List all sprints defined in a specific folder.
+    input_schema:
+      type: object
+      properties:
+        folder_id: {type: string}
+        folder_name: {type: string}
+        space_id: {type: string}
+        space_name: {type: string}
+        team_id: {type: string}
+  - name: get_sprint_tasks
+    description: Retrieve all tasks belonging to a specific sprint (list).
+    input_schema:
+      type: object
+      properties:
+        list_id: {type: string}
+        list_name: {type: string}
+        include_timl: {type: boolean}
+        team_id: {type: string}
+  - name: get_time_entries
+    description: List time entries for the workspace.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        taskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        listId: {type: string}
+        listIds:
+          type: array
+          items: {type: string}
+        listNames:
+          type: array
+          items: {type: string}
+        folderId: {type: string}
+        folderName: {type: string}
+        spaceId: {type: string}
+        spaceName: {type: string}
+        start_time: {type: string}
+        startDate: {type: string}
+        end_time: {type: string}
+        endDate: {type: string}
+        assignees:
+          type: array
+          items: {type: number}
+        assigneeNames:
+          type: array
+          items: {type: string}
+        team_id: {type: string}
+  - name: get_current_time_entry
+    description: Get the currently running time entry (timer), if any.
+    input_schema:
+      type: object
+      properties:
+        team_id: {type: string}
+  - name: start_time_entry
+    description: Start a time tracking timer on a task.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        taskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        description: {type: string}
+        billable: {type: boolean}
+        tags:
+          type: array
+          items: {type: string}
+        team_id: {type: string}
+  - name: stop_time_entry
+    description: Stop the currently running time tracking timer.
+    input_schema:
+      type: object
+      properties:
+        description: {type: string}
+        tags:
+          type: array
+          items: {type: string}
+        team_id: {type: string}
+  - name: add_time_entry
+    description: Add a manual time entry.
+    input_schema:
+      type: object
+      properties:
+        task: {type: string}
+        taskId: {type: string}
+        taskName: {type: string}
+        listName: {type: string}
+        start_time: {type: string}
+        duration: {type: string}
+        description: {type: string}
+        billable: {type: boolean}
+        tags:
+          type: array
+          items: {type: string}
+        team_id: {type: string}
+  - name: update_time_entry
+    description: Update an existing time entry's duration, description, or metadata.
+    input_schema:
+      type: object
+      properties:
+        timer_id: {type: string}
+        task: {type: string}
+        taskId: {type: string}
+        taskName: {type: string}
+        start_time: {type: string}
+        end_time: {type: string}
+        duration: {type: string}
+        description: {type: string}
+        billable: {type: boolean}
+        tags:
+          type: array
+          items: {type: string}
+        team_id: {type: string}
+      required: [timer_id]
+  - name: delete_time_entry
+    description: Permanently remove a time entry.
+    input_schema:
+      type: object
+      properties:
+        timer_id: {type: string}
+        team_id: {type: string}
+      required: [timer_id]
+  - name: get_time_entry_tags
+    description: Get all time entry tags defined in the workspace.
+    input_schema:
+      type: object
+      properties:
+        team_id: {type: string}
+  - name: add_time_entry_tags
+    description: Add a tag to an existing time entry.
+    input_schema:
+      type: object
+      properties:
+        timer_id: {type: string}
+        name: {type: string}
+        team_id: {type: string}
+      required: [timer_id, name]
+  - name: update_time_entry_tags
+    description: Rename a time entry tag across the entire workspace.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        new_name: {type: string}
+        team_id: {type: string}
+      required: [name, new_name]
+  - name: delete_time_entry_tags
+    description: Remove a tag from an existing time entry.
+    input_schema:
+      type: object
+      properties:
+        timer_id: {type: string}
+        name: {type: string}
+        team_id: {type: string}
+      required: [timer_id, name]
+  - name: get_time_entry_history
+    description: View the modification history of a specific time entry.
+    input_schema:
+      type: object
+      properties:
+        timer_id: {type: string}
+        team_id: {type: string}
+      required: [timer_id]
+  - name: get_time_in_status
+    description: Get bulk time-in-status data for multiple tasks.
+    input_schema:
+      type: object
+      properties:
+        task_ids:
+          type: array
+          items: {type: string}
+        custom_task_ids: {type: boolean}
+        team_id: {type: string}
+      required: [task_ids]

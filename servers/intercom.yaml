@@ -1,13 +1,11 @@
 id: intercom
 name: Intercom MCP Server
 description: >
-  MCP server for Intercom. Lets AI agents search and read conversations and contacts, retrieve
-  message history, and query help-center articles via the Intercom API. Useful for support
-  analytics, conversation summarization, and building assistants that reason over customer
-  communications.
+  Search Intercom conversations by date, state or source. Clone the linked repository, run npm install and npm run
+  build in its directory, then replace the script path with the absolute path to dist/index.js.
 author:
-  name: Fabian Piau
-  github: fabianpiau
+  name: fabian1710
+  github: fabian1710
 repository: https://github.com/fabian1710/mcp-intercom
 transport:
   - stdio
@@ -18,39 +16,41 @@ tags:
   - messaging
   - crm
   - communication
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: search_conversations
-    description: Search Intercom conversations by query and filters (date, state, contact).
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query
-      required:
-        - query
-  - name: get_conversation
-    description: Retrieve a full Intercom conversation thread by ID.
-    input_schema:
-      type: object
-      properties:
-        conversation_id:
-          type: string
-          description: Intercom conversation ID
-      required:
-        - conversation_id
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "mcp-intercom"
-  command: npx
+  command: node
   args:
-    - "-y"
-    - "mcp-intercom"
+    - /absolute/path/to/mcp-intercom/dist/index.js
 env_vars:
-  - name: INTERCOM_ACCESS_TOKEN
-    description: Intercom access token
+  - name: INTERCOM_API_KEY
+    description: Intercom access token read by the API client
     required: true
 license: MIT
-version: "0.1.0"
+version: 1.0.0
 stars: 140
+tools:
+  - name: search-conversations
+    description: Search conversations using optional date, source and status filters.
+    input_schema:
+      type: object
+      properties:
+        createdAt:
+          type: object
+          properties:
+            operator: {type: string}
+            value: {type: number}
+        updatedAt:
+          type: object
+          properties:
+            operator: {type: string}
+            value: {type: number}
+        sourceType: {type: string}
+        state: {type: string}
+        open: {type: boolean}
+        read: {type: boolean}
+  - name: list-conversations-from-last-week
+    description: List Intercom conversations from the previous week.
+    input_schema:
+      type: object
+      properties: {}

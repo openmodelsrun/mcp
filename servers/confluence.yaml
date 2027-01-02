@@ -1,9 +1,8 @@
 id: confluence
 name: Confluence MCP Server
 description: >
-  MCP server for Atlassian Confluence that lets AI agents search the knowledge base, read and
-  create pages, update content, and navigate spaces. Useful for grounding answers in internal
-  documentation and for drafting or maintaining wiki content directly from an AI client.
+  The Confluence tools in mcp-atlassian search spaces, retrieve pages, edit content and manage labels and comments.
+  This configuration uses Confluence Cloud credentials only. Configuring Jira on the same server adds its own tools.
 author:
   name: Sooperset
   github: sooperset
@@ -18,67 +17,407 @@ tags:
   - documentation
   - knowledge-base
   - search
-created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-06-24T00:00:00.000Z"
-tools:
-  - name: search_pages
-    description: Search Confluence content using text or CQL.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search text or CQL expression
-        space_key:
-          type: string
-          description: Optional space to scope the search
-      required:
-        - query
-  - name: get_page
-    description: Retrieve the content of a Confluence page by ID.
-    input_schema:
-      type: object
-      properties:
-        page_id:
-          type: string
-          description: Confluence page ID
-      required:
-        - page_id
-  - name: create_page
-    description: Create a new Confluence page in a space.
-    input_schema:
-      type: object
-      properties:
-        space_key:
-          type: string
-          description: Target space key
-        title:
-          type: string
-          description: Page title
-        body:
-          type: string
-          description: Page body in storage or Markdown format
-        parent_id:
-          type: string
-          description: Optional parent page ID
-      required:
-        - space_key
-        - title
-        - body
+created_at: '2026-06-24T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   command: uvx
   args:
-    - "mcp-atlassian"
+    - mcp-atlassian==0.25.2
+  pip: mcp-atlassian
 env_vars:
   - name: CONFLUENCE_URL
-    description: Base URL of your Confluence site
+    description: Confluence base URL including /wiki for Atlassian Cloud
+    required: true
+  - name: CONFLUENCE_USERNAME
+    description: Atlassian account email for Confluence Cloud
     required: true
   - name: CONFLUENCE_API_TOKEN
-    description: Atlassian API token
-    required: true
-  - name: CONFLUENCE_EMAIL
-    description: Account email associated with the API token
+    description: API token for the Confluence account
     required: true
 license: MIT
-version: "0.11.0"
+version: 0.25.2
 stars: 2600
+tools:
+  - name: confluence_search
+    description: Search Confluence content using simple terms or CQL.
+    input_schema:
+      additionalProperties: false
+      properties:
+        query: {type: string}
+        limit: {default: 10, maximum: 50, minimum: 1, type: integer}
+        spaces_filter: {default: null, type: string}
+      required: [query]
+      type: object
+  - name: confluence_get_page
+    description: Get content of a specific Confluence page by its ID, or by its title and space key.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {default: null, type: string}
+        title: {default: null, type: string}
+        space_key: {default: null, type: string}
+        include_metadata: {default: true, type: boolean}
+        convert_to_markdown: {default: true, type: boolean}
+      type: object
+  - name: confluence_get_page_children
+    description: Get child pages and folders of a specific Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        parent_id: {type: string}
+        expand: {default: 'version,history', type: string}
+        limit: {default: 25, maximum: 50, minimum: 1, type: integer}
+        include_content: {default: false, type: boolean}
+        convert_to_markdown: {default: true, type: boolean}
+        start: {default: 0, minimum: 0, type: integer}
+        include_folders: {default: true, type: boolean}
+      required: [parent_id]
+      type: object
+  - name: confluence_get_space_page_tree
+    description: Get page hierarchy for a Confluence space as a flat list.
+    input_schema:
+      additionalProperties: false
+      properties:
+        space_key: {type: string}
+        limit: {default: 100, maximum: 1000, minimum: 1, type: integer}
+      required: [space_key]
+      type: object
+  - name: confluence_get_comments
+    description: Get comments for a specific Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+      required: [page_id]
+      type: object
+  - name: confluence_get_labels
+    description: Get labels for Confluence content (pages, blog posts, or attachments).
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+      required: [page_id]
+      type: object
+  - name: confluence_add_label
+    description: Add label to Confluence content (pages, blog posts, or attachments).
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        name: {type: string}
+      required: [page_id, name]
+      type: object
+  - name: confluence_create_page
+    description: Create a new Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        space_key: {type: string}
+        title: {type: string}
+        content: {default: null, type: string}
+        parent_id: {default: null, type: string}
+        content_format: {default: markdown, type: string}
+        enable_heading_anchors: {default: false, type: boolean}
+        include_content: {default: false, type: boolean}
+        emoji: {default: null, type: string}
+        content_file: {default: null, type: string}
+        page_width: {default: null, type: string}
+        table_layout: {default: null, type: string}
+        subtype: {default: null, type: string}
+      required: [space_key, title]
+      type: object
+  - name: confluence_update_page
+    description: Update an existing Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        title: {type: string}
+        content: {default: null, type: string}
+        is_minor_edit: {default: false, type: boolean}
+        version_comment: {default: null, type: string}
+        parent_id: {default: null, type: string}
+        content_format: {default: markdown, type: string}
+        enable_heading_anchors: {default: false, type: boolean}
+        include_content: {default: false, type: boolean}
+        emoji: {default: null, type: string}
+        content_file: {default: null, type: string}
+        page_width: {default: null, type: string}
+        table_layout: {default: null, type: string}
+      required: [page_id, title]
+      type: object
+  - name: confluence_update_page_section
+    description: Update a single section of a Confluence page without affecting the rest.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        heading_text: {type: string}
+        new_content: {type: string}
+        content_format: {default: markdown, type: string}
+        is_minor_edit: {default: false, type: boolean}
+        version_comment: {default: null, type: string}
+      required: [page_id, heading_text, new_content]
+      type: object
+  - name: confluence_delete_page
+    description: Delete an existing Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+      required: [page_id]
+      type: object
+  - name: confluence_move_page
+    description: Move a Confluence page to a new parent or space.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        target_parent_id: {default: null, type: string}
+        target_space_key: {default: null, type: string}
+        position:
+          default: append
+          enum: [append, above, below, before, after]
+          type: string
+      required: [page_id]
+      type: object
+  - name: confluence_add_comment
+    description: Add a comment to a Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        body: {type: string}
+        content_format: {default: markdown, type: string}
+      required: [page_id, body]
+      type: object
+  - name: confluence_reply_to_comment
+    description: Reply to an existing comment thread on a Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        comment_id: {type: string}
+        body: {type: string}
+        content_format: {default: markdown, type: string}
+      required: [comment_id, body]
+      type: object
+  - name: confluence_get_inline_comments
+    description: Get all inline comments for a Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+      required: [page_id]
+      type: object
+  - name: confluence_add_inline_comment
+    description: Add an inline comment anchored to a text selection on a page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        body: {type: string}
+        text_selection: {type: string}
+        text_selection_match_count: {default: 1, minimum: 1, type: integer}
+        text_selection_match_index: {default: 0, minimum: 0, type: integer}
+        content_format: {default: markdown, type: string}
+      required: [page_id, body, text_selection]
+      type: object
+  - name: confluence_search_user
+    description: Search Confluence users using CQL (Cloud) or group member API (Server/DC).
+    input_schema:
+      additionalProperties: false
+      properties:
+        query: {type: string}
+        limit: {default: 10, maximum: 50, minimum: 1, type: integer}
+        group_name: {default: confluence-users, type: string}
+      required: [query]
+      type: object
+  - name: confluence_get_page_history
+    description: Get a historical version of a specific Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        version: {minimum: 1, type: integer}
+        convert_to_markdown: {default: true, type: boolean}
+      required: [page_id, version]
+      type: object
+  - name: confluence_get_page_diff
+    description: Get a unified diff between two versions of a Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        from_version: {minimum: 1, type: integer}
+        to_version: {minimum: 1, type: integer}
+      required: [page_id, from_version, to_version]
+      type: object
+  - name: confluence_get_page_views
+    description: Get view statistics for a Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        include_title: {default: true, type: boolean}
+      required: [page_id]
+      type: object
+  - name: confluence_upload_attachment
+    description: Upload an attachment to Confluence content (page or blog post).
+    input_schema:
+      additionalProperties: false
+      properties:
+        content_id: {type: string}
+        file_path: {default: null, type: string}
+        content_base64: {default: null, type: string}
+        filename: {default: null, type: string}
+        comment: {default: null, type: string}
+        minor_edit: {default: false, type: boolean}
+      required: [content_id]
+      type: object
+  - name: confluence_upload_attachments
+    description: Upload multiple attachments to Confluence content in a single operation.
+    input_schema:
+      additionalProperties: false
+      properties:
+        content_id: {type: string}
+        file_paths: {type: string}
+        comment: {default: null, type: string}
+        minor_edit: {default: false, type: boolean}
+      required: [content_id, file_paths]
+      type: object
+  - name: confluence_get_attachments
+    description: List all attachments for a Confluence content item (page or blog post).
+    input_schema:
+      additionalProperties: false
+      properties:
+        content_id: {type: string}
+        start: {default: 0, type: integer}
+        limit: {default: 50, maximum: 100, minimum: 1, type: integer}
+        filename: {default: null, type: string}
+        media_type: {default: null, type: string}
+      required: [content_id]
+      type: object
+  - name: confluence_download_attachment
+    description: Download an attachment from Confluence as an embedded resource.
+    input_schema:
+      additionalProperties: false
+      properties:
+        attachment_id: {pattern: '^(att)?\d+$', type: string}
+      required: [attachment_id]
+      type: object
+  - name: confluence_download_content_attachments
+    description: Download all attachments for a Confluence content item as embedded resources.
+    input_schema:
+      additionalProperties: false
+      properties:
+        content_id: {type: string}
+      required: [content_id]
+      type: object
+  - name: confluence_delete_attachment
+    description: Permanently delete an attachment from Confluence.
+    input_schema:
+      additionalProperties: false
+      properties:
+        attachment_id: {pattern: '^(att)?\d+$', type: string}
+      required: [attachment_id]
+      type: object
+  - name: confluence_get_page_images
+    description: Get all images attached to a Confluence page as inline image content.
+    input_schema:
+      additionalProperties: false
+      properties:
+        content_id: {type: string}
+      required: [content_id]
+      type: object
+  - name: confluence_list_page_templates
+    description: List Confluence page content templates.
+    input_schema:
+      additionalProperties: false
+      properties:
+        space_key: {default: null, type: string}
+        limit: {default: 25, maximum: 200, minimum: 1, type: integer}
+      type: object
+  - name: confluence_get_page_template
+    description: Get a Cloud page template by ID, including its storage-format body.
+    input_schema:
+      additionalProperties: false
+      properties:
+        template_id: {type: string}
+      required: [template_id]
+      type: object
+  - name: confluence_create_page_from_template
+    description: Create a new Cloud page pre-populated with a template's body.
+    input_schema:
+      additionalProperties: false
+      properties:
+        space_key: {type: string}
+        title: {type: string}
+        template_id: {type: string}
+        parent_id: {default: null, type: string}
+      required: [space_key, title, template_id]
+      type: object
+  - name: confluence_get_page_restrictions
+    description: Get view and edit restrictions for a Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+      required: [page_id]
+      type: object
+  - name: confluence_set_page_restrictions
+    description: Set view and edit restrictions on a Confluence page.
+    input_schema:
+      additionalProperties: false
+      properties:
+        page_id: {type: string}
+        read_users:
+          default: null
+          items: {type: string}
+          type: array
+        read_groups:
+          default: null
+          items: {type: string}
+          type: array
+        edit_users:
+          default: null
+          items: {type: string}
+          type: array
+        edit_groups:
+          default: null
+          items: {type: string}
+          type: array
+      required: [page_id]
+      type: object
+  - name: confluence_copy_page
+    description: Copy a Confluence page to a new location.
+    input_schema:
+      additionalProperties: false
+      properties:
+        source_page_id: {type: string}
+        destination_space_key: {type: string}
+        new_title: {type: string}
+        destination_parent_id: {default: null, type: string}
+        copy_attachments: {default: true, type: boolean}
+      required: [source_page_id, destination_space_key, new_title]
+      type: object
+  - name: confluence_check_content_permissions
+    description: Check whether a user or group can perform an operation on specific content.
+    input_schema:
+      additionalProperties: false
+      properties:
+        content_id: {type: string}
+        user_identifier: {type: string}
+        operation: {type: string}
+        subject_type: {default: user, type: string}
+      required: [content_id, user_identifier, operation]
+      type: object
+  - name: confluence_get_space_permissions
+    description: List all permission assignments for a Confluence space.
+    input_schema:
+      additionalProperties: false
+      properties:
+        space_id: {type: string}
+        limit: {default: 25, minimum: 1, type: integer}
+        cursor: {default: null, type: string}
+      required: [space_id]
+      type: object
