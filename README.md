@@ -7,11 +7,11 @@ The [OpenModels MCP catalog](https://openmodels.run/mcp) uses this community-mai
 | Metric | Count |
 |--------|-------|
 | Servers | 252 |
-| Tools declared by servers | 632 |
+| Tools declared by servers | 633 |
 | Categories | 11 |
 | Transport types | 3 (stdio, sse, http-streaming) |
 
-Counts verified on December 31, 2026. [Live statistics](https://api.openmodels.run/api/v1/mcp/stats) · [Browse the catalog](https://openmodels.run/mcp)
+Counts verified on January 2, 2027. [Live statistics](https://api.openmodels.run/api/v1/mcp/stats) · [Browse the catalog](https://openmodels.run/mcp)
 
 ## What is this?
 

@@ -3,8 +3,10 @@ name: ByteClear
 description: >-
   ByteClear records process, file, clipboard and browser activity on Windows so you can
   compare it with an AI agent’s signed reports. The default configuration connects to
-  the public catalog at https://byteclear.dev/mcp without requiring sign-in. Its six
-  tools cover setup, the Action Event Protocol, downloads, licensing and certification.
+  the public catalog at https://byteclear.dev/mcp without requiring sign-in. Its seven
+  tools cover setup, the Action Event Protocol, downloads, releases, licensing and
+  certification. Use bc_release_info to see what changed in the latest release and
+  review the local security policy.
   Only the local connection exposes ledger events. Start ByteClear Ledger on Windows
   x64 and set the server URL to http://127.0.0.1:8765/mcp in an MCP client on the
   same computer. Use list_recent_events to inspect activity and get_flags to check
@@ -33,9 +35,9 @@ tags:
   - local-first
   - windows
 created_at: "2026-12-31T07:57:24.000Z"
-updated_at: "2027-01-01T08:48:01.000Z"
+updated_at: "2027-01-02T07:57:55.000Z"
 # Both the hosted server's initialize response and https://byteclear.dev/server.json report this version.
-version: "0.2.7"
+version: "0.2.14"
 install:
   url: https://byteclear.dev/mcp
 # Only the public server's tools/list schemas belong to this install URL.
@@ -61,6 +63,12 @@ tools:
       additionalProperties: false
   - name: bc_download_info
     description: Get the latest ByteClear Ledger version, supported platform and download URL.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: bc_release_info
+    description: Get the current release version, feature highlights and local security policy.
     input_schema:
       type: object
       properties: {}
