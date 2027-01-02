@@ -1,0 +1,19 @@
+id: taskade
+name: Taskade MCP Server
+description: >-
+  Official hosted server for Taskade, a workspace for projects, AI agents and
+  automations. An MCP client can list and update projects and tasks, ask an AI
+  agent a question, run an automation, and ask Taskade EVE to build a Taskade
+  Genesis app. The user signs in with a Taskade account through OAuth and needs
+  no API key. It works on every Taskade plan, Free included. The linked
+  repository holds the local stdio package and the agent plugin, not the source
+  of the hosted server. Tool list: https://www.taskade.com/.well-known/mcp/tools.json
+author: {name: Taskade, github: taskade}
+repository: https://github.com/taskade/mcp
+transport: [http-streaming]
+category: Productivity
+tags: [taskade, project-management, tasks, ai-agents, automations, app-builder, oauth]
+install:
+  url: https://www.taskade.com/mcp
+created_at: "2026-12-23T00:00:00.000Z"
+updated_at: "2026-12-23T00:00:00.000Z"
