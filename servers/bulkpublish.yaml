@@ -1,0 +1,28 @@
+id: bulkpublish
+name: BulkPublish
+description: >-
+  BulkPublish (https://www.bulkpublish.com) provides a hosted MCP server for
+  social media work. It lets an agent list connected accounts, create, schedule
+  and publish posts, upload media, set up recurring posts, answer comments and
+  messages, and read analytics across 15 social networks. Use it when an agent
+  needs to plan, publish or measure social content. A BulkPublish account is
+  required, and there is a free plan. The linked repository contains the public
+  plugin and agent skills under the MIT licence. BulkPublish hosts the server
+  separately and its implementation isn't included.
+author:
+  name: BulkPublish
+  github: bulkpublish
+repository: https://github.com/bulkpublish/bulkpublish-ai-toolkit
+install:
+  url: https://mcp.bulkpublish.com/mcp
+transport:
+  - http-streaming
+category: Productivity
+tags:
+  - social-media
+  - content-scheduling
+  - publishing
+  - analytics
+  - remote-mcp
+created_at: "2026-12-30T00:00:00.000Z"
+updated_at: "2026-12-30T00:00:00.000Z"
