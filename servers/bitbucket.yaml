@@ -1,9 +1,9 @@
 id: bitbucket
 name: Bitbucket MCP Server
 description: >
-  MCP server for Atlassian Bitbucket that connects AI tools to repositories, pull requests,
-  branches, and pipelines. Enables agents to review and create pull requests, read file
-  contents and diffs, leave comments, and inspect build status on Bitbucket Cloud and Server.
+  MCP server for Atlassian Bitbucket that connects AI tools to repositories, pull requests, branches, and pipelines.
+  Enables agents to review and create pull requests, read file contents and diffs, leave comments, and inspect build
+  status on Bitbucket Cloud and Server.
 author:
   name: Atlassian Community
   github: MatanYemini
@@ -18,86 +18,607 @@ tags:
   - pull-requests
   - atlassian
   - code-review
-created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-06-24T00:00:00.000Z"
-tools:
-  - name: list_pull_requests
-    description: List pull requests for a repository with optional state filter.
-    input_schema:
-      type: object
-      properties:
-        workspace:
-          type: string
-          description: Bitbucket workspace ID
-        repo_slug:
-          type: string
-          description: Repository slug
-        state:
-          type: string
-          description: PR state (OPEN, MERGED, DECLINED)
-      required:
-        - workspace
-        - repo_slug
-  - name: create_pull_request
-    description: Create a pull request between two branches.
-    input_schema:
-      type: object
-      properties:
-        workspace:
-          type: string
-          description: Bitbucket workspace ID
-        repo_slug:
-          type: string
-          description: Repository slug
-        source_branch:
-          type: string
-          description: Source branch
-        destination_branch:
-          type: string
-          description: Destination branch
-        title:
-          type: string
-          description: Pull request title
-      required:
-        - workspace
-        - repo_slug
-        - source_branch
-        - destination_branch
-        - title
-  - name: get_file
-    description: Read the contents of a file at a given ref.
-    input_schema:
-      type: object
-      properties:
-        workspace:
-          type: string
-          description: Bitbucket workspace ID
-        repo_slug:
-          type: string
-          description: Repository slug
-        path:
-          type: string
-          description: File path
-        ref:
-          type: string
-          description: Branch, tag, or commit
-      required:
-        - workspace
-        - repo_slug
-        - path
+created_at: '2026-06-24T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "bitbucket-mcp"
   command: npx
   args:
-    - "-y"
-    - "bitbucket-mcp"
+    - -y
+    - bitbucket-mcp@5.0.6
+  npm: bitbucket-mcp
 env_vars:
-  - name: BITBUCKET_USERNAME
-    description: Bitbucket username
-    required: true
-  - name: BITBUCKET_APP_PASSWORD
-    description: Bitbucket app password with repository scopes
+  - name: BITBUCKET_TOKEN
+    description: Bitbucket access token with permissions for the target repositories
     required: true
 license: MIT
-version: "1.0.0"
+version: 5.0.6
 stars: 410
+tools:
+  - name: listRepositories
+    description: List Bitbucket repositories.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        name: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+        limit: {type: number}
+  - name: getRepository
+    description: Get repository details.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+      required: [workspace, repo_slug]
+  - name: getPullRequests
+    description: Get pull requests for a repository.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        state:
+          type: string
+          enum: [OPEN, MERGED, DECLINED, SUPERSEDED]
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+        limit: {type: number}
+      required: [workspace, repo_slug]
+  - name: createPullRequest
+    description: Create a new pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        title: {type: string}
+        description: {type: string}
+        sourceBranch: {type: string}
+        targetBranch: {type: string}
+        reviewers:
+          type: array
+          items: {type: string}
+        draft: {type: boolean}
+      required:
+        - workspace
+        - repo_slug
+        - title
+        - description
+        - sourceBranch
+        - targetBranch
+  - name: getPullRequest
+    description: Get details for a specific pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: updatePullRequest
+    description: Update a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        title: {type: string}
+        description: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getPullRequestActivity
+    description: Get activity log for a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: approvePullRequest
+    description: Approve a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: unapprovePullRequest
+    description: Remove approval from a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: declinePullRequest
+    description: Decline a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        message: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: mergePullRequest
+    description: Merge a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        message: {type: string}
+        strategy:
+          type: string
+          enum: [merge-commit, squash, fast-forward]
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getPullRequestComments
+    description: List comments on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getPullRequestDiff
+    description: Get diff for a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getPullRequestCommits
+    description: Get commits on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: addPullRequestComment
+    description: Add a comment to a pull request (general or inline).
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        content: {type: string}
+        pending: {type: boolean}
+        inline:
+          type: object
+          properties:
+            path: {type: string}
+            from: {type: number}
+            to: {type: number}
+          required: [path]
+      required: [workspace, repo_slug, pull_request_id, content]
+  - name: addPendingPullRequestComment
+    description: Add a pending (draft) comment to a pull request that can be published later.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        content: {type: string}
+        inline:
+          type: object
+          properties:
+            path: {type: string}
+            from: {type: number}
+            to: {type: number}
+          required: [path]
+      required: [workspace, repo_slug, pull_request_id, content]
+  - name: publishPendingComments
+    description: Publish all pending comments for a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getRepositoryBranchingModel
+    description: Get the branching model for a repository.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+      required: [workspace, repo_slug]
+  - name: getRepositoryBranchingModelSettings
+    description: Get the branching model config for a repository.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+      required: [workspace, repo_slug]
+  - name: updateRepositoryBranchingModelSettings
+    description: Update the branching model config for a repository.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        development:
+          type: object
+          properties:
+            name: {type: string}
+            use_mainbranch: {type: boolean}
+        production:
+          type: object
+          properties:
+            name: {type: string}
+            use_mainbranch: {type: boolean}
+            enabled: {type: boolean}
+        branch_types:
+          type: array
+          items:
+            type: object
+            properties:
+              kind: {type: string}
+              prefix: {type: string}
+              enabled: {type: boolean}
+            required: [kind]
+      required: [workspace, repo_slug]
+  - name: getEffectiveRepositoryBranchingModel
+    description: Get the effective branching model for a repository.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+      required: [workspace, repo_slug]
+  - name: getProjectBranchingModel
+    description: Get the branching model for a project.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        project_key: {type: string}
+      required: [workspace, project_key]
+  - name: getProjectBranchingModelSettings
+    description: Get the branching model config for a project.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        project_key: {type: string}
+      required: [workspace, project_key]
+  - name: updateProjectBranchingModelSettings
+    description: Update the branching model config for a project.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        project_key: {type: string}
+        development:
+          type: object
+          properties:
+            name: {type: string}
+            use_mainbranch: {type: boolean}
+        production:
+          type: object
+          properties:
+            name: {type: string}
+            use_mainbranch: {type: boolean}
+            enabled: {type: boolean}
+        branch_types:
+          type: array
+          items:
+            type: object
+            properties:
+              kind: {type: string}
+              prefix: {type: string}
+              enabled: {type: boolean}
+            required: [kind]
+      required: [workspace, project_key]
+  - name: createDraftPullRequest
+    description: Create a new draft pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        title: {type: string}
+        description: {type: string}
+        sourceBranch: {type: string}
+        targetBranch: {type: string}
+        reviewers:
+          type: array
+          items: {type: string}
+      required:
+        - workspace
+        - repo_slug
+        - title
+        - description
+        - sourceBranch
+        - targetBranch
+  - name: publishDraftPullRequest
+    description: Publish a draft pull request to make it ready for review.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: convertTodraft
+    description: Convert a regular pull request to draft status.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getPendingReviewPRs
+    description: List all open pull requests in the workspace where the authenticated user is a reviewer and has
+      not yet approved.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        limit: {type: number}
+        repositoryList:
+          type: array
+          items: {type: string}
+  - name: listPipelineRuns
+    description: List pipeline runs for a repository.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+        limit: {type: number}
+        status:
+          type: string
+          enum: [PENDING, IN_PROGRESS, SUCCESSFUL, FAILED, ERROR, STOPPED]
+        target_branch: {type: string}
+        trigger_type:
+          type: string
+          enum: [manual, push, pullrequest, schedule]
+      required: [workspace, repo_slug]
+  - name: getPipelineRun
+    description: Get details for a specific pipeline run.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pipeline_uuid: {type: string}
+        pagelen: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1}
+        all: {type: boolean}
+      required: [workspace, repo_slug, pipeline_uuid]
+  - name: runPipeline
+    description: Trigger a new pipeline run.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        target:
+          type: object
+          properties:
+            ref_type:
+              type: string
+              enum: [branch, tag, bookmark, named_branch]
+            ref_name: {type: string}
+            commit_hash: {type: string}
+            selector_type:
+              type: string
+              enum: [default, custom, pull-requests]
+            selector_pattern: {type: string}
+          required: [ref_type, ref_name]
+        variables:
+          type: array
+          items:
+            type: object
+            properties:
+              key: {type: string}
+              value: {type: string}
+              secured: {type: boolean}
+            required: [key, value]
+      required: [workspace, repo_slug, target]
+  - name: stopPipeline
+    description: Stop a running pipeline.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pipeline_uuid: {type: string}
+      required: [workspace, repo_slug, pipeline_uuid]
+  - name: getPipelineSteps
+    description: List steps for a pipeline run.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pipeline_uuid: {type: string}
+      required: [workspace, repo_slug, pipeline_uuid]
+  - name: getPipelineStep
+    description: Get details for a specific pipeline step.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pipeline_uuid: {type: string}
+        step_uuid: {type: string}
+      required: [workspace, repo_slug, pipeline_uuid, step_uuid]
+  - name: getPipelineStepLogs
+    description: Get logs for a specific pipeline step.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pipeline_uuid: {type: string}
+        step_uuid: {type: string}
+        max_lines: {type: number, minimum: 1, maximum: 5000}
+        tail: {type: boolean}
+        errors_only: {type: boolean}
+        search_term: {type: string}
+        save_to_file: {type: boolean}
+      required: [workspace, repo_slug, pipeline_uuid, step_uuid]
+  - name: getPullRequestComment
+    description: Get a specific comment on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        comment_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id, comment_id]
+  - name: updatePullRequestComment
+    description: Update a comment on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        comment_id: {type: string}
+        content: {type: string}
+      required: [workspace, repo_slug, pull_request_id, comment_id, content]
+  - name: resolveComment
+    description: Resolve a comment thread on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        comment_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id, comment_id]
+  - name: reopenComment
+    description: Reopen a resolved comment thread on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        comment_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id, comment_id]
+  - name: getPullRequestDiffStat
+    description: Get diff statistics for a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getPullRequestPatch
+    description: Get patch for a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getPullRequestTasks
+    description: List tasks on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: createPullRequestTask
+    description: Create a task on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        content: {type: string}
+        comment: {type: number}
+        state:
+          type: string
+          enum: [OPEN, RESOLVED]
+      required: [workspace, repo_slug, pull_request_id, content]
+  - name: getPullRequestTask
+    description: Get a specific task on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        task_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id, task_id]
+  - name: updatePullRequestTask
+    description: Update a task on a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+        task_id: {type: string}
+        content: {type: string}
+        state:
+          type: string
+          enum: [OPEN, RESOLVED]
+      required: [workspace, repo_slug, pull_request_id, task_id]
+  - name: getPullRequestStatuses
+    description: List commit statuses associated with a pull request.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+        pull_request_id: {type: string}
+      required: [workspace, repo_slug, pull_request_id]
+  - name: getEffectiveDefaultReviewers
+    description: Get effective default reviewers for a repository.
+    input_schema:
+      type: object
+      properties:
+        workspace: {type: string}
+        repo_slug: {type: string}
+      required: [workspace, repo_slug]

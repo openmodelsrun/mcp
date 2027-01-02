@@ -1,16 +1,17 @@
 id: monday
 name: monday.com MCP Server
 description: >
-  Official monday.com MCP server. Lets AI agents read and update boards, items, and columns,
-  create new items, and run queries against the monday.com Work OS so teams can manage work
-  directly from AI-powered tools.
+  Official monday.com MCP server. Lets AI agents read and update boards, items, and columns, create new items, and
+  run queries against the monday.com Work OS so teams can manage work directly from AI-powered tools. Use the hosted
+  endpoint for OAuth. The local CLI requires a token argument, which may be visible in process listings. The tool
+  list reflects the local CLI.
 author:
   name: monday.com
   github: mondaycom
 repository: https://github.com/mondaycom/mcp
 transport:
-  - stdio
   - http-streaming
+  - stdio
 category: Productivity
 tags:
   - monday
@@ -18,51 +19,2805 @@ tags:
   - work-os
   - tasks
   - productivity
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-12-26T10:56:19.000Z"
-tools:
-  - name: create_item
-    description: Create a new item on a monday.com board with column values.
-    input_schema:
-      type: object
-      properties:
-        board_id:
-          type: string
-          description: ID of the board
-        item_name:
-          type: string
-          description: Name of the new item
-        column_values:
-          type: object
-          description: Column values keyed by column ID
-      required:
-        - board_id
-        - item_name
-  - name: get_board_items
-    description: Retrieve items and their column values from a monday.com board.
-    input_schema:
-      type: object
-      properties:
-        board_id:
-          type: string
-          description: ID of the board to read
-        limit:
-          type: integer
-          description: Maximum number of items to return
-      required:
-        - board_id
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  # https://developer.monday.com/api-reference/docs/compatible-mcp-clients
-  url: https://mcp.monday.com/mcp
-  npm: "@mondaydotcomorg/monday-api-mcp"
   command: npx
   args:
-    - "-y"
-    - "@mondaydotcomorg/monday-api-mcp"
-env_vars:
-  - name: MONDAY_API_TOKEN
-    description: monday.com API token
-    required: true
+    - -y
+    - '@mondaydotcomorg/monday-api-mcp@3.3.1'
+    - --token
+    - <YOUR_MONDAY_API_TOKEN>
+  npm: '@mondaydotcomorg/monday-api-mcp'
+  url: https://mcp.monday.com/mcp
 license: MIT
-version: "1.0.0"
+version: 3.3.1
 stars: 289
+tools:
+  - name: delete_item
+    description: Delete a monday.com item.
+    input_schema:
+      type: object
+      properties:
+        itemId: {type: number}
+      required: [itemId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_board_items_page
+    description: Get all items from a monday.com board with pagination support and optional column values and item
+      descriptions.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        itemIds:
+          type: array
+          items: {type: number}
+        searchTerm: {type: string}
+        limit: {type: number, minimum: 1, maximum: 500, default: 25}
+        cursor: {type: string}
+        includeColumns: {type: boolean, default: false}
+        includeGroup: {type: boolean, default: true}
+        includeItemDescription: {type: boolean, default: false}
+        includeSubItems: {type: boolean, default: false}
+        subItemLimit: {type: number, minimum: 1, maximum: 100, default: 25}
+        filters:
+          type: array
+          items:
+            type: object
+            properties:
+              columnId: {type: string}
+              compareAttribute: {type: string}
+              compareValue:
+                anyOf:
+                  - {type: string}
+                  - {type: number}
+                  - {type: boolean}
+                  - type: array
+                    items:
+                      type: [string, number]
+              operator:
+                type: string
+                enum:
+                  - any_of
+                  - between
+                  - contains_terms
+                  - contains_text
+                  - ends_with
+                  - greater_than
+                  - greater_than_or_equals
+                  - is_empty
+                  - is_not_empty
+                  - lower_than
+                  - lower_than_or_equal
+                  - not_any_of
+                  - not_contains_text
+                  - starts_with
+                  - within_the_last
+                  - within_the_next
+                default: any_of
+            required: [columnId, compareValue]
+            additionalProperties: false
+        filtersOperator:
+          type: string
+          enum: [and, or]
+          default: and
+        columnIds:
+          type: array
+          items: {type: string}
+        orderBy:
+          type: array
+          items:
+            type: object
+            properties:
+              columnId: {type: string}
+              direction:
+                type: string
+                enum: [asc, desc]
+                default: asc
+            required: [columnId]
+            additionalProperties: false
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_item
+    description: Create a single item or subitem on a monday.com board, or duplicate an existing item.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        name: {type: string, minLength: 1, maxLength: 255}
+        groupId: {type: string}
+        columnValues: {type: string}
+        createLabelsIfMissing: {type: boolean}
+        parentItemId: {type: number}
+        duplicateFromItemId: {type: number}
+      required: [boardId, name, columnValues]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_items
+    description: Create up to 20 new items in a single call.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string, minLength: 1, maxLength: 255}
+              columnValues: {type: string, default: '{}'}
+              groupId: {type: string}
+              parentItemId: {type: number}
+              duplicateFromItemId: {type: number}
+              createLabelsIfMissing: {type: boolean}
+            additionalProperties: false
+          minItems: 1
+          maxItems: 20
+      required: [boardId, items]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_update
+    description: Create a new update (comment/post) on a monday.com item.
+    input_schema:
+      type: object
+      properties:
+        itemId: {type: number}
+        body: {type: string}
+        mentionsList: {type: string}
+        parentId: {type: number}
+      required: [itemId, body]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_updates
+    description: Create up to 40 updates (comments/posts) in a single call.
+    input_schema:
+      type: object
+      properties:
+        updates:
+          type: array
+          items:
+            type: object
+            properties:
+              itemId: {type: number}
+              body: {type: string}
+              mentionsList: {type: string}
+              parentId: {type: number}
+            required: [itemId, body]
+            additionalProperties: false
+          minItems: 1
+          maxItems: 40
+      required: [updates]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_update
+    description: Delete an update (comment/post) from a monday.com item.
+    input_schema:
+      type: object
+      properties:
+        id: {type: number}
+      required: [id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_updates
+    description: Get updates (comments/posts) from monday.com items or a board.
+    input_schema:
+      type: object
+      properties:
+        objectIds:
+          type: array
+          items: {type: string}
+          minItems: 1
+          maxItems: 25
+        objectId: {type: string}
+        objectType:
+          type: string
+          enum: [Item, Board]
+        limit: {type: number, minimum: 1, maximum: 100}
+        page: {type: number, minimum: 1, default: 1}
+        includeReplies: {type: boolean, default: false}
+        includeAssets: {type: boolean, default: false}
+        includeFullText: {type: boolean, default: false}
+        fromDate: {type: string}
+        toDate: {type: string}
+        includeItemUpdates: {type: boolean, default: false}
+      required: [objectType]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_update_in_monday
+    description: Create a new update (comment/post) on a monday.com item.
+    input_schema:
+      type: object
+      properties:
+        itemId: {type: number}
+        body: {type: string}
+        mentionsList: {type: string}
+      required: [itemId, body]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_board_schema
+    description: Get board schema (columns and groups) by board id.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_board_activity
+    description: Get board activity logs for a specified time range (defaults to last 30 days, up to the last 90
+      days).
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        itemIds:
+          type: array
+          items: {type: number}
+        userIds:
+          type: array
+          items: {type: number}
+        fromDate: {type: string}
+        toDate: {type: string}
+        includeData: {type: boolean, default: false}
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_board_info
+    description: Get comprehensive board information including metadata, structure, owners, and configuration.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        includeKnowledge: {type: boolean}
+        includeSubscribers: {type: boolean}
+        filters:
+          type: object
+          properties:
+            views:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  items: {type: string}
+                names:
+                  type: array
+                  items: {type: string}
+                only: {type: boolean}
+              additionalProperties: false
+            columns:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  items: {type: string}
+                only: {type: boolean}
+              additionalProperties: false
+          additionalProperties: false
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_full_board_data
+    description: Get full board data.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: string}
+        filters:
+          type: array
+          items:
+            type: object
+            properties:
+              columnId: {type: string}
+              compareAttribute: {type: string}
+              compareValue:
+                anyOf:
+                  - {type: string}
+                  - {type: number}
+                  - {type: boolean}
+                  - type: array
+                    items:
+                      type: [string, number]
+              operator:
+                type: string
+                enum:
+                  - any_of
+                  - between
+                  - contains_terms
+                  - contains_text
+                  - ends_with
+                  - greater_than
+                  - greater_than_or_equals
+                  - is_empty
+                  - is_not_empty
+                  - lower_than
+                  - lower_than_or_equal
+                  - not_any_of
+                  - not_contains_text
+                  - starts_with
+                  - within_the_last
+                  - within_the_next
+                default: any_of
+            required: [columnId, compareValue]
+            additionalProperties: false
+        filtersOperator:
+          type: string
+          enum: [and, or]
+          default: and
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_users_and_teams
+    description: Tool to fetch users and/or teams data.
+    input_schema:
+      type: object
+      properties:
+        userIds:
+          type: array
+          items: {type: string}
+          maxItems: 500
+        teamIds:
+          type: array
+          items: {type: string}
+          maxItems: 500
+        name: {type: string}
+        getMe: {type: boolean}
+        includeTeams: {type: boolean}
+        teamsOnly: {type: boolean}
+        includeTeamMembers: {type: boolean}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: change_item_column_values
+    description: Change the column values of a single item on a monday.com board.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        itemId: {type: number}
+        columnValues: {type: string}
+        createLabelsIfMissing: {type: boolean}
+      required: [boardId, itemId, columnValues]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_items
+    description: Update column values for up to 40 items in a single call.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        updates:
+          type: array
+          items:
+            type: object
+            properties:
+              itemId: {type: number}
+              columnValues: {type: string, default: '{}'}
+              boardId: {type: number}
+              createLabelsIfMissing: {type: boolean}
+            additionalProperties: false
+          minItems: 1
+          maxItems: 40
+      required: [updates]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: move_item_to_group
+    description: Move an item to another group on the same monday.com board.
+    input_schema:
+      type: object
+      properties:
+        itemId: {type: number}
+        groupId: {type: string}
+      required: [itemId, groupId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_board
+    description: Create a monday.com board.
+    input_schema:
+      type: object
+      properties:
+        boardName: {type: string}
+        boardKind:
+          type: string
+          enum: [private, public, share]
+          default: public
+        boardDescription: {type: string}
+        workspaceId: {type: string}
+        boardOwnerIds:
+          type: array
+          items: {type: string}
+        useMlsTemplate: {type: boolean}
+        useDatasetTemplate: {type: boolean}
+      required: [boardName]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: use_template
+    description: Apply a monday.com template to create boards in a workspace.
+    input_schema:
+      type: object
+      properties:
+        templateId: {type: integer, exclusiveMinimum: 0}
+        destinationWorkspaceId: {type: integer, exclusiveMinimum: 0}
+        destinationName: {type: string}
+        boardKind:
+          type: string
+          enum: [private, public, share]
+      required: [templateId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: check_template_status
+    description: Check the status of a use_template operation.
+    input_schema:
+      type: object
+      properties:
+        processId: {type: string}
+      required: [processId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_form
+    description: Create a monday.com form.
+    input_schema:
+      type: object
+      properties:
+        destination_workspace_id: {type: string}
+        destination_folder_id: {type: string}
+        destination_folder_name: {type: string}
+        board_kind:
+          type: string
+          enum: [private, public, share]
+        destination_name: {type: string}
+        board_owner_ids:
+          type: array
+          items: {type: string}
+        board_owner_team_ids:
+          type: array
+          items: {type: string}
+        board_subscriber_ids:
+          type: array
+          items: {type: string}
+        board_subscriber_teams_ids:
+          type: array
+          items: {type: string}
+      required: [destination_workspace_id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_form
+    description: Update a monday.com form.
+    input_schema:
+      type: object
+      properties:
+        formToken: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+        action:
+          type: string
+          enum:
+            - activate
+            - deactivate
+            - shortenFormUrl
+            - createTag
+            - deleteTag
+            - updateAppearance
+            - updateAccessibility
+            - updateFeatures
+            - updateQuestionOrder
+            - updateFormHeader
+        tag:
+          type: object
+          properties:
+            id: {type: string}
+            name: {type: string}
+            columnId: {type: string}
+          additionalProperties: false
+        form:
+          type: object
+          properties:
+            appearance:
+              type: object
+              properties:
+                background:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum: [Image, Color, None]
+                    value: {type: string}
+                  additionalProperties: false
+                hideBranding: {type: boolean}
+                layout:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum: [CARD, FLAT]
+                    alignment:
+                      type: string
+                      enum: [FullLeft, Left, Center, Right, FullRight]
+                    direction:
+                      type: string
+                      enum: [LtR, Rtl]
+                  additionalProperties: false
+                logo:
+                  type: object
+                  properties:
+                    position:
+                      type: string
+                      enum: [Auto, Left, Center, Right]
+                    size:
+                      type: string
+                      enum: [Small, Medium, Large, ExtraLarge]
+                  additionalProperties: false
+                primaryColor: {type: string}
+                showProgressBar: {type: boolean}
+                submitButton:
+                  type: object
+                  properties:
+                    text: {type: string}
+                  additionalProperties: false
+                text:
+                  type: object
+                  properties:
+                    font: {type: string}
+                    color: {type: string}
+                    size:
+                      type: string
+                      enum: [Small, Medium, Large]
+                  additionalProperties: false
+              additionalProperties: false
+            accessibility:
+              type: object
+              properties:
+                language: {type: string}
+                logoAltText: {type: string}
+              additionalProperties: false
+            features:
+              type: object
+              properties:
+                afterSubmissionView:
+                  type: object
+                  properties:
+                    allowEditSubmission: {type: boolean}
+                    allowResubmit: {type: boolean}
+                    allowViewSubmission: {type: boolean}
+                    description: {type: string}
+                    redirectAfterSubmission:
+                      type: object
+                      properties:
+                        enabled: {type: boolean}
+                        redirectUrl: {type: string, format: uri, pattern: '^https:\/\/\S+$'}
+                      additionalProperties: false
+                    showSuccessImage: {type: boolean}
+                    title: {type: string}
+                  additionalProperties: false
+                ai_translate:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                  additionalProperties: false
+                closeDate:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                    date: {type: string}
+                  additionalProperties: false
+                draftSubmission:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                  additionalProperties: false
+                monday:
+                  type: object
+                  properties:
+                    itemGroupId: {type: string}
+                    includeNameQuestion: {type: boolean}
+                    includeUpdateQuestion: {type: boolean}
+                    syncQuestionAndColumnsTitles: {type: boolean}
+                    allow_create_item: {type: boolean}
+                  additionalProperties: false
+                password:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                  additionalProperties: false
+                preSubmissionView:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                    title: {type: string}
+                    description: {type: string}
+                    startButton:
+                      type: object
+                      properties:
+                        text: {type: string}
+                      additionalProperties: false
+                  additionalProperties: false
+                reCaptchaChallenge: {type: boolean}
+                requireLogin:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                    redirectToLogin: {type: boolean}
+                  additionalProperties: false
+                responseLimit:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                    limit: {type: number}
+                  additionalProperties: false
+                is_anonymous: {type: boolean}
+              additionalProperties: false
+            title: {type: string}
+            description: {type: string}
+            questions:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: {type: string}
+                  page_block_id: {type: string}
+                required: [id]
+                additionalProperties: false
+          additionalProperties: false
+      required: [formToken, action]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_form
+    description: Get a monday.com form by its form token, including its pages, questions, question ids, settings,
+      and conditional showIfRules.
+    input_schema:
+      type: object
+      properties:
+        formToken: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+      required: [formToken]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: form_questions_editor
+    description: Create, update, or delete a question in a monday.com form.
+    input_schema:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [delete, update, create]
+        formToken: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+        questionId: {type: string}
+        question:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - Boolean
+                - ConnectedBoards
+                - Country
+                - DISPLAY_TEXT
+                - Date
+                - DateRange
+                - Email
+                - File
+                - HOUR
+                - Link
+                - Location
+                - LongText
+                - MultiSelect
+                - Name
+                - Number
+                - PAGE_BLOCK
+                - People
+                - Phone
+                - Rating
+                - ShortText
+                - Signature
+                - SingleSelect
+                - Subitems
+                - Updates
+            title: {type: string}
+            description: {type: string}
+            visible: {type: boolean}
+            required: {type: boolean}
+            insert_after_question_id:
+              type: [string, 'null']
+            page_block_id:
+              type: [string, 'null']
+            show_if_rules:
+              type: object
+              properties:
+                operator:
+                  type: string
+                  enum: [OR]
+                rules:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      operator:
+                        type: string
+                        enum: [OR]
+                      conditions:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            building_block_id: {type: string}
+                            operator:
+                              type: string
+                              enum: [OR]
+                            values:
+                              type: array
+                              items: {type: string}
+                          required: [building_block_id, operator, values]
+                          additionalProperties: false
+                    required: [operator, conditions]
+                    additionalProperties: false
+              required: [operator, rules]
+              additionalProperties: false
+            options:
+              type: array
+              items:
+                type: object
+                properties:
+                  label: {type: string}
+                  value: {type: string}
+                  visible: {type: boolean}
+                required: [label]
+                additionalProperties: false
+            settings:
+              type: object
+              properties:
+                checkedByDefault: {type: boolean}
+                defaultCurrentDate: {type: boolean}
+                display:
+                  type: string
+                  enum: [Dropdown, Horizontal, Vertical]
+                includeTime: {type: boolean}
+                locationAutofilled: {type: boolean}
+                optionsOrder:
+                  type: string
+                  enum: [Alphabetical, Custom, Random]
+                prefixAutofilled: {type: boolean}
+                prefixPredefined:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                    prefix: {type: string}
+                  required: [enabled]
+                  additionalProperties: false
+                skipValidation: {type: boolean}
+                labelLimitCount: {type: integer}
+                label_limit_count_enabled: {type: boolean}
+                default_answer: {type: string}
+                prefill:
+                  type: object
+                  properties:
+                    enabled: {type: boolean}
+                    lookup: {type: string}
+                    source:
+                      type: string
+                      enum: [Account, QueryParam]
+                  required: [enabled]
+                  additionalProperties: false
+              additionalProperties: false
+          required: [type]
+          additionalProperties: false
+      required: [action, formToken]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_form_submission
+    description: Submit a response to a monday.com WorkForm.
+    input_schema:
+      type: object
+      properties:
+        form_token: {type: string}
+        answers:
+          type: array
+          items:
+            type: object
+            properties:
+              question_id: {type: string}
+              name: {type: string}
+              email: {type: string}
+              short_text: {type: string}
+              long_text: {type: string}
+              link: {type: string}
+              updates: {type: string}
+              boolean: {type: boolean}
+              number: {type: number}
+              rating: {type: number, minimum: 1}
+              single_select: {type: string}
+              multi_select:
+                type: array
+                items: {type: number}
+              people:
+                type: array
+                items: {type: string}
+              connected_boards:
+                type: array
+                items: {type: string}
+              phone:
+                type: object
+                properties:
+                  phone: {type: string}
+                  country_short_name: {type: string}
+                required: [phone, country_short_name]
+                additionalProperties: false
+              country:
+                type: object
+                properties:
+                  country_name: {type: string}
+                  country_code: {type: string}
+                required: [country_name, country_code]
+                additionalProperties: false
+              date:
+                type: object
+                properties:
+                  date: {type: string}
+                  zone_diff: {type: integer}
+                required: [date]
+                additionalProperties: false
+              date_range:
+                type: object
+                properties:
+                  from: {type: string}
+                  to: {type: string}
+                required: [from, to]
+                additionalProperties: false
+              location:
+                type: object
+                properties:
+                  lat: {type: number}
+                  lng: {type: number}
+                  place_id: {type: string}
+                  address: {type: string}
+                  country:
+                    type: object
+                    properties:
+                      long_name: {type: string}
+                      short_name: {type: string}
+                    required: [long_name, short_name]
+                    additionalProperties: false
+                  city:
+                    type: object
+                    properties:
+                      long_name: {type: string}
+                      short_name: {type: string}
+                    required: [long_name, short_name]
+                    additionalProperties: false
+                  street:
+                    type: object
+                    properties:
+                      long_name: {type: string}
+                      short_name: {type: string}
+                    required: [long_name, short_name]
+                    additionalProperties: false
+                  street_number:
+                    type: object
+                    properties:
+                      long_name: {type: string}
+                      short_name: {type: string}
+                    required: [long_name, short_name]
+                    additionalProperties: false
+                required:
+                  - lat
+                  - lng
+                  - place_id
+                  - address
+                  - country
+                  - city
+                  - street
+                  - street_number
+                additionalProperties: false
+              file:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: {type: string}
+                    name: {type: string}
+                    extension: {type: string}
+                    is_image: {type: boolean}
+                  required: [id, name]
+                  additionalProperties: false
+              signature: {$ref: '#/properties/answers/items/properties/file/items'}
+            required: [question_id]
+            additionalProperties: false
+        form_timezone_offset: {type: integer, minimum: -840, maximum: 840}
+        tags:
+          type: array
+          items:
+            type: object
+            properties:
+              column_id: {type: string}
+              value: {type: string}
+            required: [column_id, value]
+            additionalProperties: false
+      required: [form_token, answers, form_timezone_offset]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_column
+    description: Create a new column in a monday.com board.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        columnType:
+          type: string
+          enum:
+            - auto_number
+            - board_relation
+            - button
+            - checkbox
+            - color_picker
+            - country
+            - creation_log
+            - date
+            - dependency
+            - direct_doc
+            - doc
+            - dropdown
+            - email
+            - file
+            - formula
+            - group
+            - hour
+            - integration
+            - item_assignees
+            - item_id
+            - last_updated
+            - link
+            - location
+            - long_text
+            - mirror
+            - name
+            - numbers
+            - people
+            - phone
+            - progress
+            - rating
+            - status
+            - subtasks
+            - tags
+            - team
+            - text
+            - time_tracking
+            - timeline
+            - unsupported
+            - vote
+            - week
+            - world_clock
+        columnTitle: {type: string}
+        columnDescription: {type: string}
+        columnSettings: {type: string}
+      required: [boardId, columnType, columnTitle]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_column
+    description: Update properties of an existing monday.com column (title, description, settings).
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        columnId: {type: string}
+        columnType:
+          type: string
+          enum:
+            - auto_number
+            - board_relation
+            - button
+            - checkbox
+            - color_picker
+            - country
+            - creation_log
+            - date
+            - dependency
+            - direct_doc
+            - doc
+            - dropdown
+            - email
+            - file
+            - formula
+            - group
+            - hour
+            - integration
+            - item_assignees
+            - item_id
+            - last_updated
+            - link
+            - location
+            - long_text
+            - mirror
+            - name
+            - numbers
+            - people
+            - phone
+            - progress
+            - rating
+            - status
+            - subtasks
+            - tags
+            - team
+            - text
+            - time_tracking
+            - timeline
+            - unsupported
+            - vote
+            - week
+            - world_clock
+        revision: {type: string}
+        columnTitle: {type: string}
+        columnDescription: {type: string}
+        columnSettings: {type: string}
+        rollupFunction:
+          anyOf:
+            - type: string
+              enum: [MIN, MAX, SUM, MIN_MAX, COUNT_KEYS, NONE]
+            - {type: 'null'}
+      required: [boardId, columnId, columnType, revision]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_group
+    description: Create a new group in a monday.com board.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: string}
+        groupName: {type: string, maxLength: 255}
+        groupColor:
+          type: string
+          enum:
+            - '#037f4c'
+            - '#00c875'
+            - '#9cd326'
+            - '#cab641'
+            - '#ffcb00'
+            - '#784bd1'
+            - '#9d50dd'
+            - '#007eb5'
+            - '#579bfc'
+            - '#66ccff'
+            - '#bb3354'
+            - '#df2f4a'
+            - '#ff007f'
+            - '#ff5ac4'
+            - '#ff642e'
+            - '#fdab3d'
+            - '#7f5347'
+            - '#c4c4c4'
+            - '#757575'
+        relativeTo: {type: string}
+        positionRelativeMethod:
+          type: string
+          enum: [after_at, before_at]
+      required: [boardId, groupName]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_column
+    description: Delete a column from a monday.com board.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        columnId: {type: string}
+      required: [boardId, columnId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: all_api_read
+    description: Execute read-only GraphQL queries against the monday.com API.
+    input_schema:
+      type: object
+      properties:
+        query: {type: string}
+        variables: {type: string, default: '{}'}
+      required: [query]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: all_api_write
+    description: Execute GraphQL mutations against the monday.com API to create, update, or delete data.
+    input_schema:
+      type: object
+      properties:
+        query: {type: string}
+        variables: {type: string, default: '{}'}
+      required: [query]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_column_type_info
+    description: Retrieves comprehensive information about a specific column type.
+    input_schema:
+      type: object
+      properties:
+        columnType:
+          type: string
+          enum:
+            - auto_number
+            - board_relation
+            - button
+            - checkbox
+            - color_picker
+            - country
+            - creation_log
+            - date
+            - dependency
+            - direct_doc
+            - doc
+            - dropdown
+            - email
+            - file
+            - formula
+            - group
+            - hour
+            - integration
+            - item_assignees
+            - item_id
+            - last_updated
+            - link
+            - location
+            - long_text
+            - mirror
+            - name
+            - numbers
+            - people
+            - phone
+            - progress
+            - rating
+            - status
+            - subtasks
+            - tags
+            - team
+            - text
+            - time_tracking
+            - timeline
+            - unsupported
+            - vote
+            - week
+            - world_clock
+        fetchMode:
+          type: string
+          enum: [schema, guidelines]
+          default: schema
+      required: [columnType]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_custom_activity
+    description: Create a new custom activity in the E&A app.
+    input_schema:
+      type: object
+      properties:
+        color:
+          type: string
+          enum:
+            - BRINK_PINK
+            - CELTIC_BLUE
+            - CORNFLOWER_BLUE
+            - DINGY_DUNGEON
+            - GO_GREEN
+            - GRAY
+            - LIGHT_DEEP_PINK
+            - LIGHT_HOT_PINK
+            - MAYA_BLUE
+            - MEDIUM_TURQUOISE
+            - PARADISE_PINK
+            - PHILIPPINE_GREEN
+            - PHILIPPINE_YELLOW
+            - SLATE_BLUE
+            - VIVID_CERULEAN
+            - YANKEES_BLUE
+            - YELLOW_GREEN
+            - YELLOW_ORANGE
+        icon_id:
+          type: string
+          enum:
+            - ASCENDING
+            - CAMERA
+            - CONFERENCE
+            - FLAG
+            - GIFT
+            - HEADPHONES
+            - HOMEKEYS
+            - LOCATION
+            - NOTEBOOK
+            - PAPERPLANE
+            - PLANE
+            - PLIERS
+            - TRIPOD
+            - TWOFLAGS
+            - UTENCILS
+        name: {type: string}
+      required: [color, icon_id, name]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_notification
+    description: Send a notification to a user via the bell icon and optionally by email.
+    input_schema:
+      type: object
+      properties:
+        user_id: {type: string}
+        target_id: {type: string}
+        text: {type: string}
+        target_type:
+          type: string
+          enum: [Post, Project]
+      required: [user_id, target_id, text, target_type]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_timeline_item
+    description: Create a new timeline item in the E&A app.
+    input_schema:
+      type: object
+      properties:
+        item_id: {type: number}
+        custom_activity_id: {type: string}
+        title: {type: string}
+        summary: {type: string}
+        content: {type: string}
+        timestamp: {type: string}
+        start_timestamp: {type: string}
+        end_timestamp: {type: string}
+        location: {type: string}
+        phone: {type: string}
+        url: {type: string}
+      required: [item_id, custom_activity_id, title, timestamp]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: fetch_custom_activity
+    description: Get custom activities from the E&A app.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: read_docs
+    description: Get information about monday.com documents.
+    input_schema:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [content, version_history]
+          default: content
+        type:
+          type: string
+          enum: [ids, object_ids, workspace_ids]
+        board_id: {type: string, minLength: 1}
+        view_id: {type: string, minLength: 1}
+        ids:
+          type: array
+          items: {type: string}
+        limit: {type: number}
+        order_by:
+          type: string
+          enum: [created_at, used_at]
+        page: {type: number}
+        include_blocks: {type: boolean, default: false}
+        blocks_limit: {type: number}
+        blocks_page: {type: number}
+        include_comments: {type: boolean, default: false}
+        comments_limit: {type: number, default: 50}
+        version_history_limit: {type: number}
+        since: {type: string}
+        until: {type: string}
+        include_diff: {type: boolean, default: false}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: workspace_info
+    description: Returns the boards, docs and folders in a workspace and which folder they are in.
+    input_schema:
+      type: object
+      properties:
+        workspace_id: {type: number}
+      required: [workspace_id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_workspaces
+    description: List all workspaces available to the user, ordered by membership (user's workspaces first).
+    input_schema:
+      type: object
+      properties:
+        limit: {type: number, minimum: 1, maximum: 100, default: 100}
+        page: {type: number, minimum: 1, default: 1}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_doc
+    description: Create a new monday.com doc either inside a workspace or attached to an item (via a doc column).
+    input_schema:
+      type: object
+      properties:
+        doc_name: {type: string}
+        markdown: {type: string}
+        location:
+          type: string
+          enum: [workspace, item]
+        docOwnerIds:
+          type: array
+          items: {type: string}
+          minItems: 1
+          maxItems: 50
+        workspace_id: {type: number}
+        doc_kind:
+          type: string
+          enum: [private, public, share]
+        folder_id: {type: number}
+        item_id: {type: number}
+        column_id: {type: string}
+      required: [doc_name, markdown, location]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: add_content_to_doc
+    description: Add markdown content to an existing monday.com document.
+    input_schema:
+      type: object
+      properties:
+        doc_id: {type: string, minLength: 1}
+        object_id: {type: string, minLength: 1}
+        board_id: {type: string, minLength: 1}
+        view_id: {type: string, minLength: 1}
+        markdown: {type: string}
+        after_block_id: {type: string}
+      required: [markdown]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_doc
+    description: Update an existing monday.com document.
+    input_schema:
+      type: object
+      properties:
+        doc_id: {type: string, minLength: 1}
+        object_id: {type: string, minLength: 1}
+        board_id: {type: string, minLength: 1}
+        view_id: {type: string, minLength: 1}
+        operations:
+          type: array
+          items:
+            anyOf:
+              - type: object
+                properties:
+                  operation_type: {type: string, const: set_name}
+                  name: {type: string, minLength: 1}
+                required: [operation_type, name]
+                additionalProperties: false
+              - type: object
+                properties:
+                  operation_type: {type: string, const: add_markdown_content}
+                  markdown: {type: string}
+                  after_block_id: {type: string}
+                required: [operation_type, markdown]
+                additionalProperties: false
+              - type: object
+                properties:
+                  operation_type: {type: string, const: update_block}
+                  block_id: {type: string}
+                  content:
+                    anyOf:
+                      - type: object
+                        properties:
+                          block_content_type: {type: string, const: text}
+                          delta_format:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                insert:
+                                  anyOf:
+                                    - {type: string}
+                                    - type: object
+                                      properties:
+                                        text: {type: string}
+                                      required: [text]
+                                      additionalProperties: false
+                                    - type: object
+                                      properties:
+                                        mention:
+                                          type: object
+                                          properties:
+                                            id:
+                                              type: [string, number]
+                                            type:
+                                              type: string
+                                              enum: [USER, DOC, BOARD]
+                                              default: USER
+                                          required: [id]
+                                          additionalProperties: false
+                                      required: [mention]
+                                      additionalProperties: false
+                                    - type: object
+                                      properties:
+                                        column_value:
+                                          type: object
+                                          properties:
+                                            item_id:
+                                              type: [string, number]
+                                            column_id: {type: string}
+                                          required: [item_id, column_id]
+                                          additionalProperties: false
+                                      required: [column_value]
+                                      additionalProperties: false
+                                attributes:
+                                  type: object
+                                  properties:
+                                    bold: {type: boolean}
+                                    italic: {type: boolean}
+                                    underline: {type: boolean}
+                                    strike: {type: boolean}
+                                    code: {type: boolean}
+                                    link: {type: string}
+                                    color: {type: string}
+                                    background: {type: string}
+                                  additionalProperties: false
+                              required: [insert]
+                              additionalProperties: false
+                            minItems: 1
+                          alignment:
+                            type: string
+                            enum: [LEFT, RIGHT, CENTER]
+                          direction:
+                            type: string
+                            enum: [LTR, RTL]
+                        required: [block_content_type, delta_format]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_content_type: {type: string, const: code}
+                          delta_format:
+                            type: array
+                            items:
+                              $ref: '#/properties/operations/items/anyOf/2/properties/content/anyOf/0/properties/delta_format/items'
+                            minItems: 1
+                          language: {type: string}
+                        required: [block_content_type, delta_format]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_content_type: {type: string, const: list_item}
+                          delta_format:
+                            type: array
+                            items:
+                              $ref: '#/properties/operations/items/anyOf/2/properties/content/anyOf/0/properties/delta_format/items'
+                            minItems: 1
+                          checked: {type: boolean}
+                          indentation: {type: integer, minimum: 0}
+                        required: [block_content_type, delta_format]
+                        additionalProperties: false
+                required: [operation_type, block_id, content]
+                additionalProperties: false
+              - type: object
+                properties:
+                  operation_type: {type: string, const: create_block}
+                  after_block_id: {type: string}
+                  parent_block_id: {type: string}
+                  block:
+                    anyOf:
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: text}
+                          text_block_type:
+                            type: string
+                            enum: [NORMAL_TEXT, LARGE_TITLE, MEDIUM_TITLE, SMALL_TITLE, QUOTE]
+                          delta_format:
+                            type: array
+                            items:
+                              $ref: '#/properties/operations/items/anyOf/2/properties/content/anyOf/0/properties/delta_format/items'
+                            minItems: 1
+                          alignment:
+                            type: string
+                            enum: [LEFT, RIGHT, CENTER]
+                          direction:
+                            type: string
+                            enum: [LTR, RTL]
+                        required: [block_type, delta_format]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: list_item}
+                          list_block_type:
+                            type: string
+                            enum: [BULLETED_LIST, NUMBERED_LIST, CHECK_LIST]
+                          delta_format:
+                            type: array
+                            items:
+                              $ref: '#/properties/operations/items/anyOf/2/properties/content/anyOf/0/properties/delta_format/items'
+                            minItems: 1
+                          indentation: {type: integer, minimum: 0}
+                        required: [block_type, delta_format]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: code}
+                          delta_format:
+                            type: array
+                            items:
+                              $ref: '#/properties/operations/items/anyOf/2/properties/content/anyOf/0/properties/delta_format/items'
+                            minItems: 1
+                          language: {type: string}
+                        required: [block_type, delta_format]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: divider}
+                        required: [block_type]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: page_break}
+                        required: [block_type]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: image}
+                          public_url: {type: string, format: uri, pattern: '^https:\/\/'}
+                          asset_id:
+                            anyOf:
+                              - {type: integer}
+                              - {type: string, pattern: ^\d+$}
+                          width: {type: integer, minimum: 1}
+                        required: [block_type]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: video}
+                          raw_url: {type: string, format: uri, pattern: '^https:\/\/'}
+                          width: {type: integer, minimum: 1}
+                        required: [block_type, raw_url]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: notice_box}
+                          theme:
+                            type: string
+                            enum: [INFO, TIPS, WARNING, GENERAL]
+                        required: [block_type, theme]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: table}
+                          row_count: {type: integer, minimum: 1, maximum: 25}
+                          column_count: {type: integer, minimum: 1, maximum: 10}
+                          width: {type: integer}
+                          column_style:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                width: {type: integer}
+                              required: [width]
+                              additionalProperties: false
+                        required: [block_type, row_count, column_count]
+                        additionalProperties: false
+                      - type: object
+                        properties:
+                          block_type: {type: string, const: layout}
+                          column_count: {type: integer, minimum: 2, maximum: 6}
+                          column_style:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                width: {type: integer}
+                              required: [width]
+                              additionalProperties: false
+                        required: [block_type, column_count]
+                        additionalProperties: false
+                required: [operation_type, block]
+                additionalProperties: false
+              - type: object
+                properties:
+                  operation_type: {type: string, const: delete_blocks}
+                  block_ids:
+                    type: array
+                    items: {type: string}
+                    minItems: 1
+                    maxItems: 100
+                required: [operation_type, block_ids]
+                additionalProperties: false
+              - type: object
+                properties:
+                  operation_type: {type: string, const: replace_block}
+                  block_id: {type: string}
+                  after_block_id: {type: string}
+                  parent_block_id: {type: string}
+                  block:
+                    anyOf:
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/0'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/1'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/2'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/3'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/4'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/5'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/6'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/7'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/8'}
+                      - {$ref: '#/properties/operations/items/anyOf/3/properties/block/anyOf/9'}
+                required: [operation_type, block_id, block]
+                additionalProperties: false
+              - type: object
+                properties:
+                  operation_type: {type: string, const: add_comment}
+                  body: {type: string, minLength: 1}
+                  parent_update_id: {type: number}
+                  mentions_list: {type: string}
+                  block_id:
+                    anyOf:
+                      - {type: string}
+                      - type: array
+                        items: {type: string}
+                        minItems: 1
+                  selection_from: {type: integer, minimum: 0}
+                  selection_length: {type: integer, minimum: 1}
+                required: [operation_type, body]
+                additionalProperties: false
+          minItems: 1
+          maxItems: 25
+      required: [operations]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_workspace
+    description: Update an existing workspace in monday.com.
+    input_schema:
+      type: object
+      properties:
+        id: {type: string}
+        attributeAccountProductId: {type: number}
+        attributeDescription: {type: string}
+        attributeKind:
+          type: string
+          enum: [closed, open, template]
+        attributeName: {type: string}
+      required: [id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_folder
+    description: Update an existing folder in monday.com.
+    input_schema:
+      type: object
+      properties:
+        folderId: {type: string}
+        name: {type: string}
+        color:
+          type: string
+          enum:
+            - AQUAMARINE
+            - BRIGHT_BLUE
+            - BRIGHT_GREEN
+            - CHILI_BLUE
+            - DARK_ORANGE
+            - DARK_PURPLE
+            - DARK_RED
+            - DONE_GREEN
+            - INDIGO
+            - LIPSTICK
+            - 'NULL'
+            - PURPLE
+            - SOFIA_PINK
+            - STUCK_RED
+            - SUNSET
+            - WORKING_ORANGE
+        fontWeight:
+          type: string
+          enum:
+            - FONT_WEIGHT_BOLD
+            - FONT_WEIGHT_LIGHT
+            - FONT_WEIGHT_NORMAL
+            - FONT_WEIGHT_VERY_LIGHT
+            - 'NULL'
+        customIcon:
+          type: string
+          enum: [FOLDER, MOREBELOW, MOREBELOWFILLED, 'NULL', WORK]
+        parentFolderId: {type: string}
+        workspaceId: {type: string}
+        accountProductId: {type: string}
+        position_object_id: {type: string}
+        position_object_type:
+          type: string
+          enum: [Board, Folder, Overview]
+        position_is_after: {type: boolean}
+      required: [folderId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_workspace
+    description: Create a new workspace in monday.com.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        workspaceKind:
+          type: string
+          enum: [closed, open, template]
+        description: {type: string}
+        accountProductId: {type: string}
+      required: [name, workspaceKind]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_folder
+    description: Create a new folder in a monday.com workspace.
+    input_schema:
+      type: object
+      properties:
+        workspaceId: {type: string}
+        name: {type: string}
+        color:
+          type: string
+          enum:
+            - AQUAMARINE
+            - BRIGHT_BLUE
+            - BRIGHT_GREEN
+            - CHILI_BLUE
+            - DARK_ORANGE
+            - DARK_PURPLE
+            - DARK_RED
+            - DONE_GREEN
+            - INDIGO
+            - LIPSTICK
+            - 'NULL'
+            - PURPLE
+            - SOFIA_PINK
+            - STUCK_RED
+            - SUNSET
+            - WORKING_ORANGE
+        fontWeight:
+          type: string
+          enum:
+            - FONT_WEIGHT_BOLD
+            - FONT_WEIGHT_LIGHT
+            - FONT_WEIGHT_NORMAL
+            - FONT_WEIGHT_VERY_LIGHT
+            - 'NULL'
+        customIcon:
+          type: string
+          enum: [FOLDER, MOREBELOW, MOREBELOWFILLED, 'NULL', WORK]
+        parentFolderId: {type: string}
+      required: [workspaceId, name]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: move_object
+    description: Move a folder, board, or overview in monday.com.
+    input_schema:
+      type: object
+      properties:
+        objectType:
+          type: string
+          enum: [Board, Folder, Overview]
+        id: {type: string}
+        position_object_id: {type: string}
+        position_object_type:
+          type: string
+          enum: [Board, Folder, Overview]
+        position_is_after: {type: boolean}
+        parentFolderId: {type: string}
+        workspaceId: {type: string}
+        accountProductId: {type: string}
+      required: [objectType, id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_dashboard
+    description: Create a new monday.com dashboard that aggregates data from one or more boards.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string, minLength: 1}
+        workspace_id: {type: string}
+        board_ids:
+          type: array
+          items: {type: string}
+          minItems: 1
+          maxItems: 50
+        kind:
+          type: string
+          enum: [PRIVATE, PUBLIC]
+          default: PUBLIC
+        board_folder_id: {type: string}
+      required: [name, workspace_id, board_ids]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: all_widgets_schema
+    description: Fetch complete JSON Schema 7 definitions for all available widget types in monday.com.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_widget
+    description: Create a new widget in a dashboard or board view with specific configuration settings.
+    input_schema:
+      type: object
+      properties:
+        parent_container_id: {type: string}
+        parent_container_type:
+          type: string
+          enum: [BOARD_VIEW, DASHBOARD]
+        widget_kind:
+          type: string
+          enum: [APP_FEATURE, BATTERY, CALENDAR, CHART, GANTT, LISTVIEW, NUMBER]
+        widget_name: {type: string, minLength: 1, maxLength: 255}
+        settings:
+          type: object
+          additionalProperties: {}
+      required: [parent_container_id, parent_container_type, widget_kind, widget_name]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: board_insights
+    description: Board insights.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        aggregations:
+          type: array
+          items:
+            type: object
+            properties:
+              function:
+                type: string
+                enum:
+                  - AVERAGE
+                  - COLOR
+                  - COUNT
+                  - COUNT_DISTINCT
+                  - COUNT_ITEMS
+                  - COUNT_SUBITEMS
+                  - DATE
+                  - DATE_TRUNC_DAY
+                  - DATE_TRUNC_MONTH
+                  - DATE_TRUNC_QUARTER
+                  - DATE_TRUNC_WEEK
+                  - DATE_TRUNC_YEAR
+                  - DURATION_RUNNING
+                  - END_DATE
+                  - EQUALS
+                  - FIRST
+                  - FLATTEN
+                  - HOUR
+                  - ID
+                  - IS_DONE
+                  - LABEL
+                  - LENGTH
+                  - LOWER
+                  - MAX
+                  - MEDIAN
+                  - MIN
+                  - MIN_MAX
+                  - ORDER
+                  - PERSON
+                  - PHONE_COUNTRY_SHORT_NAME
+                  - START_DATE
+                  - SUM
+                  - TRIM
+                  - UPPER
+              columnId: {type: string}
+            additionalProperties: false
+        groupBy:
+          type: array
+          items: {type: string}
+        limit: {type: number, maximum: 1000, default: 1000}
+        filters:
+          type: array
+          items:
+            type: object
+            properties:
+              columnId: {type: string}
+              compareAttribute: {type: string}
+              compareValue:
+                anyOf:
+                  - {type: string}
+                  - {type: number}
+                  - {type: boolean}
+                  - type: array
+                    items:
+                      type: [string, number]
+              operator:
+                type: string
+                enum:
+                  - any_of
+                  - between
+                  - contains_terms
+                  - contains_text
+                  - ends_with
+                  - greater_than
+                  - greater_than_or_equals
+                  - is_empty
+                  - is_not_empty
+                  - lower_than
+                  - lower_than_or_equal
+                  - not_any_of
+                  - not_contains_text
+                  - starts_with
+                  - within_the_last
+                  - within_the_next
+                default: any_of
+            required: [columnId, compareValue]
+            additionalProperties: false
+        filtersOperator:
+          type: string
+          enum: [and, or]
+          default: and
+        orderBy:
+          type: array
+          items:
+            type: object
+            properties:
+              columnId: {type: string}
+              direction:
+                type: string
+                enum: [asc, desc]
+                default: asc
+            required: [columnId]
+            additionalProperties: false
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: search
+    description: Search within monday.com platform.
+    input_schema:
+      type: object
+      properties:
+        searchTerm: {type: string, minLength: 1}
+        searchType:
+          type: string
+          enum:
+            - BOARD
+            - DOCUMENTS
+            - FOLDERS
+            - WORKSPACES
+            - UPDATES
+            - ITEMS
+            - TIMELINE_ITEMS
+            - DASHBOARDS
+        limit: {type: number, default: 20}
+        workspaceIds:
+          type: array
+          items: {type: number}
+        boardIds:
+          type: array
+          items: {type: number}
+        creatorIds:
+          type: array
+          items: {type: number}
+        docIds:
+          type: array
+          items: {type: number}
+      required: [searchType]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_user_context
+    description: Fetch current user information, account information, and their relevant items (boards, docs, folders,
+      workspaces, dashboards).
+    input_schema: {type: object}
+  - name: update_assets_on_item
+    description: Update a file or doc column value on an item using existing assets, docs, or links.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: string}
+        itemId: {type: string}
+        columnId: {type: string}
+        files:
+          type: array
+          items:
+            type: object
+            properties:
+              fileType:
+                type: string
+                enum: [google_drive, dropbox, box, onedrive, link, asset, doc]
+              name: {type: string}
+              linkToFile: {type: string}
+              assetId: {type: number}
+              objectId: {type: number}
+            required: [fileType, name]
+            additionalProperties: false
+      required: [boardId, itemId, columnId, files]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_assets
+    description: Get assets (files) by their IDs.
+    input_schema:
+      type: object
+      properties:
+        ids:
+          type: array
+          items: {type: string}
+          minItems: 1
+      required: [ids]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_view
+    description: Create a new board view (tab) with optional filters and sorting.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: string}
+        type:
+          type: string
+          enum: [APP, DASHBOARD, FORM, TABLE]
+          default: TABLE
+        name: {type: string}
+        filter:
+          type: object
+          properties:
+            rules:
+              type: array
+              items:
+                type: object
+                properties:
+                  column_id: {type: string}
+                  compare_value:
+                    default: []
+                  operator:
+                    type: string
+                    enum:
+                      - any_of
+                      - between
+                      - contains_terms
+                      - contains_text
+                      - ends_with
+                      - greater_than
+                      - greater_than_or_equals
+                      - is_empty
+                      - is_not_empty
+                      - lower_than
+                      - lower_than_or_equal
+                      - not_any_of
+                      - not_contains_text
+                      - starts_with
+                      - within_the_last
+                      - within_the_next
+                required: [column_id]
+                additionalProperties: false
+            operator:
+              type: string
+              enum: [and, or]
+          additionalProperties: false
+        sort:
+          type: array
+          items:
+            type: object
+            properties:
+              column_id: {type: string}
+              direction:
+                type: string
+                enum: [asc, desc]
+            required: [column_id]
+            additionalProperties: false
+        settings: {}
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_view
+    description: Update an existing board view (tab) — change its name, filter rules, or sort order.
+    input_schema:
+      type: object
+      properties:
+        viewId: {type: string}
+        boardId: {type: string}
+        type:
+          type: string
+          enum: [APP, DASHBOARD, FORM, TABLE]
+          default: TABLE
+        name: {type: string}
+        filter:
+          type: object
+          properties:
+            rules:
+              type: array
+              items:
+                type: object
+                properties:
+                  column_id: {type: string}
+                  compare_value:
+                    default: []
+                  operator:
+                    type: string
+                    enum:
+                      - any_of
+                      - between
+                      - contains_terms
+                      - contains_text
+                      - ends_with
+                      - greater_than
+                      - greater_than_or_equals
+                      - is_empty
+                      - is_not_empty
+                      - lower_than
+                      - lower_than_or_equal
+                      - not_any_of
+                      - not_contains_text
+                      - starts_with
+                      - within_the_last
+                      - within_the_next
+                required: [column_id]
+                additionalProperties: false
+            operator:
+              type: string
+              enum: [and, or]
+          additionalProperties: false
+        sort:
+          type: array
+          items:
+            type: object
+            properties:
+              column_id: {type: string}
+              direction:
+                type: string
+                enum: [asc, desc]
+            required: [column_id]
+            additionalProperties: false
+        settings: {}
+      required: [viewId, boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_view_table
+    description: Create a new table-type board view with optional filters, sort, tags, and table-specific settings
+      (column visibility/order and group-by).
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: string}
+        name: {type: string}
+        filter:
+          type: object
+          properties:
+            rules:
+              type: array
+              items:
+                type: object
+                properties:
+                  column_id: {type: string}
+                  compare_value:
+                    default: []
+                  operator:
+                    type: string
+                    enum:
+                      - any_of
+                      - between
+                      - contains_terms
+                      - contains_text
+                      - ends_with
+                      - greater_than
+                      - greater_than_or_equals
+                      - is_empty
+                      - is_not_empty
+                      - lower_than
+                      - lower_than_or_equal
+                      - not_any_of
+                      - not_contains_text
+                      - starts_with
+                      - within_the_last
+                      - within_the_next
+                required: [column_id]
+                additionalProperties: false
+            operator:
+              type: string
+              enum: [and, or]
+          additionalProperties: false
+        sort:
+          type: array
+          items:
+            type: object
+            properties:
+              column_id: {type: string}
+              direction:
+                type: string
+                enum: [asc, desc]
+            required: [column_id]
+            additionalProperties: false
+        tags:
+          type: array
+          items: {type: string}
+        settings:
+          type: object
+          properties:
+            columns:
+              type: object
+              properties:
+                column_properties:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      column_id: {type: string}
+                      visible: {type: boolean}
+                    required: [column_id, visible]
+                    additionalProperties: false
+                subitems_column_properties:
+                  type: array
+                  items:
+                    $ref: '#/properties/settings/properties/columns/properties/column_properties/items'
+                floating_columns_count: {type: integer}
+                column_order:
+                  type: array
+                  items: {type: string}
+              additionalProperties: false
+            group_by:
+              type: object
+              properties:
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      columnId: {type: string}
+                      config:
+                        type: object
+                        properties:
+                          sortSettings:
+                            type: object
+                            properties:
+                              direction:
+                                type: string
+                                enum: [ASC, DESC]
+                              type: {type: string}
+                            required: [direction]
+                            additionalProperties: false
+                        additionalProperties: false
+                    required: [columnId]
+                    additionalProperties: false
+                hideEmptyGroups: {type: boolean}
+              required: [conditions]
+              additionalProperties: false
+          additionalProperties: false
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_view_table
+    description: Update an existing table-type board view — change its name, filters, sort, tags, or table-specific
+      settings (column visibility/order and group-by).
+    input_schema:
+      type: object
+      properties:
+        viewId: {type: string}
+        boardId: {type: string}
+        name: {type: string}
+        filter:
+          type: object
+          properties:
+            rules:
+              type: array
+              items:
+                type: object
+                properties:
+                  column_id: {type: string}
+                  compare_value:
+                    default: []
+                  operator:
+                    type: string
+                    enum:
+                      - any_of
+                      - between
+                      - contains_terms
+                      - contains_text
+                      - ends_with
+                      - greater_than
+                      - greater_than_or_equals
+                      - is_empty
+                      - is_not_empty
+                      - lower_than
+                      - lower_than_or_equal
+                      - not_any_of
+                      - not_contains_text
+                      - starts_with
+                      - within_the_last
+                      - within_the_next
+                required: [column_id]
+                additionalProperties: false
+            operator:
+              type: string
+              enum: [and, or]
+          additionalProperties: false
+        sort:
+          type: array
+          items:
+            type: object
+            properties:
+              column_id: {type: string}
+              direction:
+                type: string
+                enum: [asc, desc]
+            required: [column_id]
+            additionalProperties: false
+        tags:
+          type: array
+          items: {type: string}
+        settings:
+          type: object
+          properties:
+            columns:
+              type: object
+              properties:
+                column_properties:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      column_id: {type: string}
+                      visible: {type: boolean}
+                    required: [column_id, visible]
+                    additionalProperties: false
+                subitems_column_properties:
+                  type: array
+                  items:
+                    $ref: '#/properties/settings/properties/columns/properties/column_properties/items'
+                floating_columns_count: {type: integer}
+                column_order:
+                  type: array
+                  items: {type: string}
+              additionalProperties: false
+            group_by:
+              type: object
+              properties:
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      columnId: {type: string}
+                      config:
+                        type: object
+                        properties:
+                          sortSettings:
+                            type: object
+                            properties:
+                              direction:
+                                type: string
+                                enum: [ASC, DESC]
+                              type: {type: string}
+                            required: [direction]
+                            additionalProperties: false
+                        additionalProperties: false
+                    required: [columnId]
+                    additionalProperties: false
+                hideEmptyGroups: {type: boolean}
+              required: [conditions]
+              additionalProperties: false
+          additionalProperties: false
+      required: [viewId, boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: undo_action
+    description: Undo a previous action on a board using its action_record_uuid.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: number}
+        undoRecordId: {type: string}
+      required: [boardId, undoRecordId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_object_schemas
+    description: Retrieve account-level object schemas by their IDs or names.
+    input_schema:
+      type: object
+      properties:
+        ids:
+          type: array
+          items: {type: string}
+        names:
+          type: array
+          items: {type: string}
+        limit: {type: number}
+        page: {type: number}
+        excludeCreatedByMonday: {type: boolean}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_object_schema
+    description: Create a new account-level object schema.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        parentId: {type: string}
+        description: {type: string}
+      required: [name]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: update_object_schema
+    description: Update an account-level object schema.
+    input_schema:
+      type: object
+      properties:
+        id: {type: string}
+        revision: {type: number}
+        parentId: {type: string}
+        description: {type: string}
+      required: [id, revision]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_object_schema
+    description: Delete an account-level object schema.
+    input_schema:
+      type: object
+      properties:
+        id: {type: string}
+        name: {type: string}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_object_schema_columns
+    description: Permanently delete columns from an account-level object schema.
+    input_schema:
+      type: object
+      properties:
+        objectSchemaId: {type: string}
+        objectSchemaName: {type: string}
+        columnIds:
+          type: array
+          items: {type: string}
+      required: [columnIds]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: manage_object_schema_board_connection
+    description: Connect or detach a board from an account-level object schema.
+    input_schema:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [connect, detach]
+        boardId: {type: string}
+        boardIds:
+          type: array
+          items: {type: string}
+        objectSchemaId: {type: string}
+        objectSchemaName: {type: string}
+      required: [action]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: manage_object_schema_columns
+    description: Create or update columns on an account-level object schema.
+    input_schema:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [create, update]
+        objectSchemaId: {type: string}
+        objectSchemaName: {type: string}
+        columns:
+          type: array
+          items:
+            anyOf:
+              - type: object
+                properties:
+                  type: {type: string}
+                  title: {type: string}
+                  description: {type: string}
+                  defaults:
+                    type: object
+                    additionalProperties: {}
+                  policy:
+                    type: object
+                    properties:
+                      can_override:
+                        type: array
+                        items:
+                          type: string
+                          enum: [title, description, settings]
+                      cannot_delete: {type: boolean}
+                    additionalProperties: false
+                  opt_out_by_default: {type: boolean}
+                required: [type, title]
+                additionalProperties: false
+              - type: object
+                properties:
+                  column_id: {type: string}
+                  title: {type: string}
+                  description: {type: string}
+                  defaults:
+                    type: object
+                    additionalProperties: {}
+                  opt_out_by_default: {type: boolean}
+                  policy: {$ref: '#/properties/columns/items/anyOf/0/properties/policy'}
+                required: [column_id]
+                additionalProperties: false
+      required: [action, columns]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: set_object_schema_column_active_state
+    description: Set the active state of a column on an account-level object schema.
+    input_schema:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [deactivate, reactivate]
+        objectSchemaId: {type: string}
+        objectSchemaName: {type: string}
+        columnId: {type: string}
+      required: [action, columnId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_asset_upload_url
+    description: Get a presigned URL to upload a file to monday.com.
+    input_schema:
+      type: object
+      properties:
+        fileName: {type: string}
+        contentType: {type: string}
+        fileSize: {type: integer, minimum: 1, maximum: 524288000}
+      required: [fileName, contentType, fileSize]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: finalize_asset_upload
+    description: Finalize a file upload and create the asset on monday.com.
+    input_schema:
+      type: object
+      properties:
+        uploadId: {type: string}
+        etag: {type: string}
+        boardId: {type: string}
+        itemId: {type: string}
+        columnId: {type: string}
+      required: [uploadId, etag, boardId, itemId, columnId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: link_board_items_workflow
+    description: Get the required playbook for linking items across boards via board-relation columns.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: fetch_file_content
+    description: Fetch and extract the text content from a file stored in a monday.com files column.
+    input_schema:
+      type: object
+      properties:
+        item_id: {type: string}
+        column_id: {type: string}
+        file_name: {type: string}
+        offset: {type: integer, minimum: 0}
+      required: [item_id, column_id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_automations
+    description: List all automations on a specific monday.com board, including their ids, titles, active state,
+      and configuration.
+    input_schema:
+      type: object
+      properties:
+        boardId: {type: string, minLength: 1}
+        limit: {type: integer, minimum: 1, maximum: 100}
+        cursor: {type: string}
+      required: [boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: manage_automations
+    description: Activate, deactivate, or delete an existing monday.com automation.
+    input_schema:
+      type: object
+      properties:
+        action:
+          type: string
+          enum: [activate, deactivate, delete]
+        workflowId: {type: string, minLength: 1}
+      required: [action, workflowId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_automation
+    description: Creates an automation on a monday board from a structured natural-language description.
+    input_schema:
+      type: object
+      properties:
+        userPrompt: {type: string, minLength: 1}
+        boardId: {type: string, minLength: 1}
+      required: [userPrompt, boardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_automation_runs
+    description: Read automation/workflow run history.
+    input_schema:
+      type: object
+      properties:
+        mode:
+          type: string
+          enum: [history, detail]
+        boardId: {type: string, minLength: 1}
+        accountWide: {type: boolean}
+        nextPageOffset: {type: integer, minimum: 0}
+        filters:
+          type: object
+          properties:
+            dateRange:
+              type: object
+              properties:
+                startDate: {type: string, minLength: 1}
+                endDate: {type: string, minLength: 1}
+              required: [startDate, endDate]
+              additionalProperties: false
+            stateFilter:
+              type: array
+              items: {type: string}
+            automationIds:
+              type: array
+              items: {type: integer}
+            workflowEntityIds:
+              type: array
+              items: {type: integer}
+            itemId: {type: string}
+            entityKind: {type: string}
+            hostType: {type: string}
+          additionalProperties: false
+        triggerUuid: {type: string}
+        includeToolEvents: {type: boolean}
+        blockEventsOffset: {type: integer, minimum: 0}
+        toolEventsOffset: {type: integer, minimum: 0}
+      required: [mode]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_automation_statistics
+    description: Aggregate automation run statistics.
+    input_schema:
+      type: object
+      properties:
+        breakdown:
+          type: string
+          enum: [totals, by_entity]
+        boardId: {type: string, minLength: 1}
+        accountWide: {type: boolean}
+        userIds:
+          type: array
+          items: {type: integer}
+        runStatus:
+          type: string
+          enum: [success, failure, exhausted]
+        excludeAutomationIds:
+          type: array
+          items: {type: integer}
+      required: [breakdown]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: configure_ai_column
+    description: Add AI to a column or set up an AI column on a monday.com board.
+    input_schema:
+      type: object
+      properties:
+        board_id: {type: number}
+        column_id: {type: string}
+        block_type:
+          type: string
+          enum:
+            - categorize
+            - summarize
+            - translate
+            - improve_text
+            - extract
+            - open_block
+            - write_me
+            - person_assignment
+        source_type:
+          type: string
+          enum: [item_name, thread, column, emails_and_activities]
+        source_column_id: {type: string}
+        additional_instructions: {type: string, maxLength: 3000}
+        target_language:
+          type: string
+          enum:
+            - english
+            - spanish
+            - french
+            - german
+            - hebrew
+            - chinese
+            - korean
+            - arabic
+            - bengali
+            - danish
+            - dutch
+            - hindi
+            - indonesian
+            - italian
+            - japanese
+            - norwegian
+            - polish
+            - portuguese
+            - russian
+            - swedish
+            - thai
+            - turkish
+            - vietnamese
+        tone:
+          type: string
+          enum:
+            - empathic
+            - promotional
+            - confident
+            - professional
+            - natural
+            - casual
+            - friendly
+            - same
+        output_length:
+          type: string
+          enum: [sentence, paragraph, brief, in_depth]
+        improver_length:
+          type: string
+          enum: [same, shorter, longer]
+        refinement_type:
+          type: string
+          enum: [minimal_changes, moderate_changes, high_creativity]
+        entity_type:
+          type: string
+          enum:
+            - email_address
+            - first_name
+            - last_name
+            - phone_number
+            - company_name
+            - domain_name
+            - url
+            - date
+            - time
+            - year
+            - custom
+        custom_instructions: {type: string, maxLength: 3000}
+        ai_query: {type: string, maxLength: 3000}
+        groups:
+          type: array
+          items:
+            type: object
+            properties:
+              user_ids:
+                type: array
+                items: {type: number}
+              description: {type: string}
+            required: [user_ids, description]
+            additionalProperties: false
+        run_backfill: {type: boolean}
+      required: [board_id, column_id, block_type]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: remove_ai_from_column
+    description: Remove AI from a column on a monday.com board.
+    input_schema:
+      type: object
+      properties:
+        board_id: {type: number}
+        column_id: {type: string}
+      required: [board_id, column_id]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: submit_bug_or_feature_request
+    description: Report a bug, submit a feature request, or share feedback about the monday.com product or this
+      integration.
+    input_schema:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [feedback, feature_request, bug]
+        title: {type: string}
+        description: {type: string}
+        tool_name: {type: string}
+      required: [kind, title, description]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_monday_knowledge
+    description: Ask a question about monday.com and get an AI-generated answer from the official knowledge base.
+    input_schema:
+      type: object
+      properties:
+        query: {type: string}
+        kind:
+          type: string
+          enum: [developer_docs, general]
+      required: [query, kind]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_monday_dev_sprints_boards
+    description: Get monday dev sprints boards.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_sprints_metadata
+    description: List the sprints of a monday-dev sprints board with their metadata.
+    input_schema:
+      type: object
+      properties:
+        sprintsBoardId: {type: number}
+        limit: {type: number, minimum: 1, maximum: 100, default: 25}
+      required: [sprintsBoardId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_sprint_summary
+    description: Get the complete summary and analysis of a sprint.
+    input_schema:
+      type: object
+      properties:
+        sprintId: {type: number}
+      required: [sprintId]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#

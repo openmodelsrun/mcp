@@ -1,10 +1,9 @@
 id: twilio
 name: Twilio MCP Server
 description: >
-  Integrates Twilio communication APIs with AI agents through the Model Context
-  Protocol. Enables sending SMS messages, making voice calls, managing phone numbers,
-  and querying message history. Supports programmable messaging, conversation management,
-  and webhook configuration for real-time communication workflows.
+  Twilio’s alpha MCP server exposes communication APIs to local MCP clients. Supply an account SID and a dedicated
+  API key and secret in the single argument shown. Process arguments can be visible to other local users. Limit
+  key permissions and review actions that can incur charges.
 author:
   name: Twilio
   github: twilio
@@ -19,70 +18,2886 @@ tags:
   - messaging
   - communication
   - phone
-created_at: "2026-04-01T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
-tools:
-  - name: send_sms
-    description: Send an SMS message using Twilio's Programmable SMS API.
-    input_schema:
-      type: object
-      properties:
-        to:
-          type: string
-          description: Recipient phone number in E.164 format
-        body:
-          type: string
-          description: Message content (max 1600 characters)
-        from:
-          type: string
-          description: Twilio phone number to send from (E.164 format)
-      required:
-        - to
-        - body
-  - name: list_messages
-    description: List recent messages sent or received on the account.
-    input_schema:
-      type: object
-      properties:
-        to:
-          type: string
-          description: Filter by recipient number
-        from:
-          type: string
-          description: Filter by sender number
-        limit:
-          type: integer
-          description: Maximum messages to return (default 20)
-        date_sent_after:
-          type: string
-          description: Filter messages sent after this ISO 8601 datetime
-  - name: lookup_phone
-    description: Look up information about a phone number including carrier and type.
-    input_schema:
-      type: object
-      properties:
-        phone_number:
-          type: string
-          description: Phone number to look up in E.164 format
-        fields:
-          type: array
-          items:
-            type: string
-          description: Information fields to retrieve (carrier, caller_name, line_type)
-      required:
-        - phone_number
+created_at: '2026-04-01T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   command: npx
   args:
-    - "-y"
-    - "@twilio/mcp-server"
-env_vars:
-  - name: TWILIO_ACCOUNT_SID
-    description: Twilio Account SID
-    required: true
-  - name: TWILIO_AUTH_TOKEN
-    description: Twilio Auth Token
-    required: true
+    - -y
+    - '@twilio-alpha/mcp@0.7.0'
+    - <YOUR_ACCOUNT_SID>/<YOUR_API_KEY>:<YOUR_API_SECRET>
+  npm: '@twilio-alpha/mcp'
 license: MIT
-version: "0.3.5"
+version: 0.7.0
 stars: 890
+tools:
+  - name: TwilioApiV2010--CreateAccount
+    description: Create account.
+    input_schema:
+      type: object
+      properties:
+        FriendlyName: {type: string}
+      required: []
+  - name: TwilioApiV2010--ListAccount
+    description: List account.
+    input_schema:
+      type: object
+      properties:
+        FriendlyName: {type: string}
+        Status: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: []
+  - name: TwilioApiV2010--FetchAccount
+    description: Fetch account.
+    input_schema:
+      type: object
+      properties:
+        Sid: {type: string}
+      required: [Sid]
+  - name: TwilioApiV2010--UpdateAccount
+    description: Update account.
+    input_schema:
+      type: object
+      properties:
+        Sid: {type: string}
+        FriendlyName: {type: string}
+        Status: {type: string}
+      required: [Sid]
+  - name: TwilioApiV2010--CreateAddress
+    description: Create address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CustomerName: {type: string}
+        Street: {type: string}
+        City: {type: string}
+        Region: {type: string}
+        PostalCode: {type: string}
+        IsoCountry: {type: string}
+        FriendlyName: {type: string}
+        EmergencyEnabled: {type: boolean}
+        AutoCorrectAddress: {type: boolean}
+        StreetSecondary: {type: string}
+      required:
+        - AccountSid
+        - CustomerName
+        - Street
+        - City
+        - Region
+        - PostalCode
+        - IsoCountry
+  - name: TwilioApiV2010--ListAddress
+    description: List address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CustomerName: {type: string}
+        FriendlyName: {type: string}
+        EmergencyEnabled: {type: boolean}
+        IsoCountry: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--DeleteAddress
+    description: Delete address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--FetchAddress
+    description: Fetch address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateAddress
+    description: Update address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+        CustomerName: {type: string}
+        Street: {type: string}
+        City: {type: string}
+        Region: {type: string}
+        PostalCode: {type: string}
+        EmergencyEnabled: {type: boolean}
+        AutoCorrectAddress: {type: boolean}
+        StreetSecondary: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--CreateApplication
+    description: Create application.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ApiVersion: {type: string}
+        VoiceUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceFallbackMethod: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        VoiceCallerIdLookup: {type: boolean}
+        SmsUrl: {type: string}
+        SmsMethod: {type: string}
+        SmsFallbackUrl: {type: string}
+        SmsFallbackMethod: {type: string}
+        SmsStatusCallback: {type: string}
+        MessageStatusCallback: {type: string}
+        FriendlyName: {type: string}
+        PublicApplicationConnectEnabled: {type: boolean}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListApplication
+    description: List application.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        FriendlyName: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--DeleteApplication
+    description: Delete application.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--FetchApplication
+    description: Fetch application.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateApplication
+    description: Update application.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+        ApiVersion: {type: string}
+        VoiceUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceFallbackMethod: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        VoiceCallerIdLookup: {type: boolean}
+        SmsUrl: {type: string}
+        SmsMethod: {type: string}
+        SmsFallbackUrl: {type: string}
+        SmsFallbackMethod: {type: string}
+        SmsStatusCallback: {type: string}
+        MessageStatusCallback: {type: string}
+        PublicApplicationConnectEnabled: {type: boolean}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--FetchAuthorizedConnectApp
+    description: Fetch authorized connect app.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConnectAppSid: {type: string}
+      required: [AccountSid, ConnectAppSid]
+  - name: TwilioApiV2010--ListAuthorizedConnectApp
+    description: List authorized connect app.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListAvailablePhoneNumberCountry
+    description: List available phone number country.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--FetchAvailablePhoneNumberCountry
+    description: Fetch available phone number country.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CountryCode: {type: string}
+      required: [AccountSid, CountryCode]
+  - name: TwilioApiV2010--ListAvailablePhoneNumberLocal
+    description: List available phone number local.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CountryCode: {type: string}
+        AreaCode: {type: integer}
+        Contains: {type: string}
+        SmsEnabled: {type: boolean}
+        MmsEnabled: {type: boolean}
+        VoiceEnabled: {type: boolean}
+        ExcludeAllAddressRequired: {type: boolean}
+        ExcludeLocalAddressRequired: {type: boolean}
+        ExcludeForeignAddressRequired: {type: boolean}
+        Beta: {type: boolean}
+        NearNumber: {type: string}
+        NearLatLong: {type: string}
+        Distance: {type: integer}
+        InPostalCode: {type: string}
+        InRegion: {type: string}
+        InRateCenter: {type: string}
+        InLata: {type: string}
+        InLocality: {type: string}
+        FaxEnabled: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CountryCode]
+  - name: TwilioApiV2010--ListAvailablePhoneNumberMachineToMachine
+    description: List available phone number machine to machine.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CountryCode: {type: string}
+        AreaCode: {type: integer}
+        Contains: {type: string}
+        SmsEnabled: {type: boolean}
+        MmsEnabled: {type: boolean}
+        VoiceEnabled: {type: boolean}
+        ExcludeAllAddressRequired: {type: boolean}
+        ExcludeLocalAddressRequired: {type: boolean}
+        ExcludeForeignAddressRequired: {type: boolean}
+        Beta: {type: boolean}
+        NearNumber: {type: string}
+        NearLatLong: {type: string}
+        Distance: {type: integer}
+        InPostalCode: {type: string}
+        InRegion: {type: string}
+        InRateCenter: {type: string}
+        InLata: {type: string}
+        InLocality: {type: string}
+        FaxEnabled: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CountryCode]
+  - name: TwilioApiV2010--ListAvailablePhoneNumberMobile
+    description: List available phone number mobile.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CountryCode: {type: string}
+        AreaCode: {type: integer}
+        Contains: {type: string}
+        SmsEnabled: {type: boolean}
+        MmsEnabled: {type: boolean}
+        VoiceEnabled: {type: boolean}
+        ExcludeAllAddressRequired: {type: boolean}
+        ExcludeLocalAddressRequired: {type: boolean}
+        ExcludeForeignAddressRequired: {type: boolean}
+        Beta: {type: boolean}
+        NearNumber: {type: string}
+        NearLatLong: {type: string}
+        Distance: {type: integer}
+        InPostalCode: {type: string}
+        InRegion: {type: string}
+        InRateCenter: {type: string}
+        InLata: {type: string}
+        InLocality: {type: string}
+        FaxEnabled: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CountryCode]
+  - name: TwilioApiV2010--ListAvailablePhoneNumberNational
+    description: List available phone number national.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CountryCode: {type: string}
+        AreaCode: {type: integer}
+        Contains: {type: string}
+        SmsEnabled: {type: boolean}
+        MmsEnabled: {type: boolean}
+        VoiceEnabled: {type: boolean}
+        ExcludeAllAddressRequired: {type: boolean}
+        ExcludeLocalAddressRequired: {type: boolean}
+        ExcludeForeignAddressRequired: {type: boolean}
+        Beta: {type: boolean}
+        NearNumber: {type: string}
+        NearLatLong: {type: string}
+        Distance: {type: integer}
+        InPostalCode: {type: string}
+        InRegion: {type: string}
+        InRateCenter: {type: string}
+        InLata: {type: string}
+        InLocality: {type: string}
+        FaxEnabled: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CountryCode]
+  - name: TwilioApiV2010--ListAvailablePhoneNumberSharedCost
+    description: List available phone number shared cost.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CountryCode: {type: string}
+        AreaCode: {type: integer}
+        Contains: {type: string}
+        SmsEnabled: {type: boolean}
+        MmsEnabled: {type: boolean}
+        VoiceEnabled: {type: boolean}
+        ExcludeAllAddressRequired: {type: boolean}
+        ExcludeLocalAddressRequired: {type: boolean}
+        ExcludeForeignAddressRequired: {type: boolean}
+        Beta: {type: boolean}
+        NearNumber: {type: string}
+        NearLatLong: {type: string}
+        Distance: {type: integer}
+        InPostalCode: {type: string}
+        InRegion: {type: string}
+        InRateCenter: {type: string}
+        InLata: {type: string}
+        InLocality: {type: string}
+        FaxEnabled: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CountryCode]
+  - name: TwilioApiV2010--ListAvailablePhoneNumberTollFree
+    description: List available phone number toll free.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CountryCode: {type: string}
+        AreaCode: {type: integer}
+        Contains: {type: string}
+        SmsEnabled: {type: boolean}
+        MmsEnabled: {type: boolean}
+        VoiceEnabled: {type: boolean}
+        ExcludeAllAddressRequired: {type: boolean}
+        ExcludeLocalAddressRequired: {type: boolean}
+        ExcludeForeignAddressRequired: {type: boolean}
+        Beta: {type: boolean}
+        NearNumber: {type: string}
+        NearLatLong: {type: string}
+        Distance: {type: integer}
+        InPostalCode: {type: string}
+        InRegion: {type: string}
+        InRateCenter: {type: string}
+        InLata: {type: string}
+        InLocality: {type: string}
+        FaxEnabled: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CountryCode]
+  - name: TwilioApiV2010--ListAvailablePhoneNumberVoip
+    description: List available phone number voip.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CountryCode: {type: string}
+        AreaCode: {type: integer}
+        Contains: {type: string}
+        SmsEnabled: {type: boolean}
+        MmsEnabled: {type: boolean}
+        VoiceEnabled: {type: boolean}
+        ExcludeAllAddressRequired: {type: boolean}
+        ExcludeLocalAddressRequired: {type: boolean}
+        ExcludeForeignAddressRequired: {type: boolean}
+        Beta: {type: boolean}
+        NearNumber: {type: string}
+        NearLatLong: {type: string}
+        Distance: {type: integer}
+        InPostalCode: {type: string}
+        InRegion: {type: string}
+        InRateCenter: {type: string}
+        InLata: {type: string}
+        InLocality: {type: string}
+        FaxEnabled: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CountryCode]
+  - name: TwilioApiV2010--FetchBalance
+    description: Fetch balance.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateCall
+    description: Create call.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        To: {type: string}
+        From: {type: string}
+        Method: {type: string}
+        FallbackUrl: {type: string}
+        FallbackMethod: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackEvent:
+          type: array
+          items: {type: string}
+        StatusCallbackMethod: {type: string}
+        SendDigits: {type: string}
+        Timeout: {type: integer}
+        Record: {type: boolean}
+        RecordingChannels: {type: string}
+        RecordingStatusCallback: {type: string}
+        RecordingStatusCallbackMethod: {type: string}
+        SipAuthUsername: {type: string}
+        SipAuthPassword: {type: string}
+        MachineDetection: {type: string}
+        MachineDetectionTimeout: {type: integer}
+        RecordingStatusCallbackEvent:
+          type: array
+          items: {type: string}
+        Trim: {type: string}
+        CallerId: {type: string}
+        MachineDetectionSpeechThreshold: {type: integer}
+        MachineDetectionSpeechEndThreshold: {type: integer}
+        MachineDetectionSilenceTimeout: {type: integer}
+        AsyncAmd: {type: string}
+        AsyncAmdStatusCallback: {type: string}
+        AsyncAmdStatusCallbackMethod: {type: string}
+        Byoc: {type: string}
+        CallReason: {type: string}
+        CallToken: {type: string}
+        RecordingTrack: {type: string}
+        TimeLimit: {type: integer}
+        Url: {type: string}
+        Twiml: {type: string}
+        ApplicationSid: {type: string}
+      required: [AccountSid, To, From]
+  - name: TwilioApiV2010--ListCall
+    description: List call.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        To: {type: string}
+        From: {type: string}
+        ParentCallSid: {type: string}
+        Status: {type: string}
+        StartTime: {type: string}
+        StartTime<: {type: string}
+        StartTime>: {type: string}
+        EndTime: {type: string}
+        EndTime<: {type: string}
+        EndTime>: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--DeleteCall
+    description: Delete call.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--FetchCall
+    description: Fetch call.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateCall
+    description: Update call.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        Url: {type: string}
+        Method: {type: string}
+        Status: {type: string}
+        FallbackUrl: {type: string}
+        FallbackMethod: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        Twiml: {type: string}
+        TimeLimit: {type: integer}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListCallEvent
+    description: List call event.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CallSid]
+  - name: TwilioApiV2010--FetchCallNotification
+    description: Fetch call notification.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, CallSid, Sid]
+  - name: TwilioApiV2010--ListCallNotification
+    description: List call notification.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Log: {type: integer}
+        MessageDate: {type: string}
+        MessageDate<: {type: string}
+        MessageDate>: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CallSid]
+  - name: TwilioApiV2010--CreateCallRecording
+    description: Create call recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        RecordingStatusCallbackEvent:
+          type: array
+          items: {type: string}
+        RecordingStatusCallback: {type: string}
+        RecordingStatusCallbackMethod: {type: string}
+        Trim: {type: string}
+        RecordingChannels: {type: string}
+        RecordingTrack: {type: string}
+      required: [AccountSid, CallSid]
+  - name: TwilioApiV2010--ListCallRecording
+    description: List call recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        DateCreated: {type: string}
+        DateCreated<: {type: string}
+        DateCreated>: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CallSid]
+  - name: TwilioApiV2010--UpdateCallRecording
+    description: Update call recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+        Status: {type: string}
+        PauseBehavior: {type: string}
+      required: [AccountSid, CallSid, Sid, Status]
+  - name: TwilioApiV2010--FetchCallRecording
+    description: Fetch call recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, CallSid, Sid]
+  - name: TwilioApiV2010--DeleteCallRecording
+    description: Delete call recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, CallSid, Sid]
+  - name: TwilioApiV2010--FetchConference
+    description: Fetch conference.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateConference
+    description: Update conference.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        Status: {type: string}
+        AnnounceUrl: {type: string}
+        AnnounceMethod: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListConference
+    description: List conference.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DateCreated: {type: string}
+        DateCreated<: {type: string}
+        DateCreated>: {type: string}
+        DateUpdated: {type: string}
+        DateUpdated<: {type: string}
+        DateUpdated>: {type: string}
+        FriendlyName: {type: string}
+        Status: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListConferenceRecording
+    description: List conference recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        DateCreated: {type: string}
+        DateCreated<: {type: string}
+        DateCreated>: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, ConferenceSid]
+  - name: TwilioApiV2010--UpdateConferenceRecording
+    description: Update conference recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        Sid: {type: string}
+        Status: {type: string}
+        PauseBehavior: {type: string}
+      required: [AccountSid, ConferenceSid, Sid, Status]
+  - name: TwilioApiV2010--FetchConferenceRecording
+    description: Fetch conference recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ConferenceSid, Sid]
+  - name: TwilioApiV2010--DeleteConferenceRecording
+    description: Delete conference recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ConferenceSid, Sid]
+  - name: TwilioApiV2010--FetchConnectApp
+    description: Fetch connect app.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateConnectApp
+    description: Update connect app.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        AuthorizeRedirectUrl: {type: string}
+        CompanyName: {type: string}
+        DeauthorizeCallbackMethod: {type: string}
+        DeauthorizeCallbackUrl: {type: string}
+        Description: {type: string}
+        FriendlyName: {type: string}
+        HomepageUrl: {type: string}
+        Permissions:
+          type: array
+          items: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteConnectApp
+    description: Delete connect app.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListConnectApp
+    description: List connect app.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListDependentPhoneNumber
+    description: List dependent phone number.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        AddressSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, AddressSid]
+  - name: TwilioApiV2010--UpdateIncomingPhoneNumber
+    description: Update incoming phone number.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        ApiVersion: {type: string}
+        FriendlyName: {type: string}
+        SmsApplicationSid: {type: string}
+        SmsFallbackMethod: {type: string}
+        SmsFallbackUrl: {type: string}
+        SmsMethod: {type: string}
+        SmsUrl: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        VoiceApplicationSid: {type: string}
+        VoiceCallerIdLookup: {type: boolean}
+        VoiceFallbackMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceUrl: {type: string}
+        EmergencyStatus: {type: string}
+        EmergencyAddressSid: {type: string}
+        TrunkSid: {type: string}
+        VoiceReceiveMode: {type: string}
+        IdentitySid: {type: string}
+        AddressSid: {type: string}
+        BundleSid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--FetchIncomingPhoneNumber
+    description: Fetch incoming phone number.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteIncomingPhoneNumber
+    description: Delete incoming phone number.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListIncomingPhoneNumber
+    description: List incoming phone number.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Beta: {type: boolean}
+        FriendlyName: {type: string}
+        PhoneNumber: {type: string}
+        Origin: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateIncomingPhoneNumber
+    description: Create incoming phone number.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ApiVersion: {type: string}
+        FriendlyName: {type: string}
+        SmsApplicationSid: {type: string}
+        SmsFallbackMethod: {type: string}
+        SmsFallbackUrl: {type: string}
+        SmsMethod: {type: string}
+        SmsUrl: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        VoiceApplicationSid: {type: string}
+        VoiceCallerIdLookup: {type: boolean}
+        VoiceFallbackMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceUrl: {type: string}
+        EmergencyStatus: {type: string}
+        EmergencyAddressSid: {type: string}
+        TrunkSid: {type: string}
+        IdentitySid: {type: string}
+        AddressSid: {type: string}
+        VoiceReceiveMode: {type: string}
+        BundleSid: {type: string}
+        PhoneNumber: {type: string}
+        AreaCode: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--FetchIncomingPhoneNumberAssignedAddOn
+    description: Fetch incoming phone number assigned add on.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ResourceSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ResourceSid, Sid]
+  - name: TwilioApiV2010--DeleteIncomingPhoneNumberAssignedAddOn
+    description: Delete incoming phone number assigned add on.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ResourceSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ResourceSid, Sid]
+  - name: TwilioApiV2010--ListIncomingPhoneNumberAssignedAddOn
+    description: List incoming phone number assigned add on.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ResourceSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, ResourceSid]
+  - name: TwilioApiV2010--CreateIncomingPhoneNumberAssignedAddOn
+    description: Create incoming phone number assigned add on.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ResourceSid: {type: string}
+        InstalledAddOnSid: {type: string}
+      required: [AccountSid, ResourceSid, InstalledAddOnSid]
+  - name: TwilioApiV2010--FetchIncomingPhoneNumberAssignedAddOnExtension
+    description: Fetch incoming phone number assigned add on extension.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ResourceSid: {type: string}
+        AssignedAddOnSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ResourceSid, AssignedAddOnSid, Sid]
+  - name: TwilioApiV2010--ListIncomingPhoneNumberAssignedAddOnExtension
+    description: List incoming phone number assigned add on extension.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ResourceSid: {type: string}
+        AssignedAddOnSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, ResourceSid, AssignedAddOnSid]
+  - name: TwilioApiV2010--ListIncomingPhoneNumberLocal
+    description: List incoming phone number local.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Beta: {type: boolean}
+        FriendlyName: {type: string}
+        PhoneNumber: {type: string}
+        Origin: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateIncomingPhoneNumberLocal
+    description: Create incoming phone number local.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PhoneNumber: {type: string}
+        ApiVersion: {type: string}
+        FriendlyName: {type: string}
+        SmsApplicationSid: {type: string}
+        SmsFallbackMethod: {type: string}
+        SmsFallbackUrl: {type: string}
+        SmsMethod: {type: string}
+        SmsUrl: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        VoiceApplicationSid: {type: string}
+        VoiceCallerIdLookup: {type: boolean}
+        VoiceFallbackMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceUrl: {type: string}
+        IdentitySid: {type: string}
+        AddressSid: {type: string}
+        EmergencyStatus: {type: string}
+        EmergencyAddressSid: {type: string}
+        TrunkSid: {type: string}
+        VoiceReceiveMode: {type: string}
+        BundleSid: {type: string}
+      required: [AccountSid, PhoneNumber]
+  - name: TwilioApiV2010--ListIncomingPhoneNumberMobile
+    description: List incoming phone number mobile.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Beta: {type: boolean}
+        FriendlyName: {type: string}
+        PhoneNumber: {type: string}
+        Origin: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateIncomingPhoneNumberMobile
+    description: Create incoming phone number mobile.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PhoneNumber: {type: string}
+        ApiVersion: {type: string}
+        FriendlyName: {type: string}
+        SmsApplicationSid: {type: string}
+        SmsFallbackMethod: {type: string}
+        SmsFallbackUrl: {type: string}
+        SmsMethod: {type: string}
+        SmsUrl: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        VoiceApplicationSid: {type: string}
+        VoiceCallerIdLookup: {type: boolean}
+        VoiceFallbackMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceUrl: {type: string}
+        IdentitySid: {type: string}
+        AddressSid: {type: string}
+        EmergencyStatus: {type: string}
+        EmergencyAddressSid: {type: string}
+        TrunkSid: {type: string}
+        VoiceReceiveMode: {type: string}
+        BundleSid: {type: string}
+      required: [AccountSid, PhoneNumber]
+  - name: TwilioApiV2010--ListIncomingPhoneNumberTollFree
+    description: List incoming phone number toll free.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Beta: {type: boolean}
+        FriendlyName: {type: string}
+        PhoneNumber: {type: string}
+        Origin: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateIncomingPhoneNumberTollFree
+    description: Create incoming phone number toll free.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PhoneNumber: {type: string}
+        ApiVersion: {type: string}
+        FriendlyName: {type: string}
+        SmsApplicationSid: {type: string}
+        SmsFallbackMethod: {type: string}
+        SmsFallbackUrl: {type: string}
+        SmsMethod: {type: string}
+        SmsUrl: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        VoiceApplicationSid: {type: string}
+        VoiceCallerIdLookup: {type: boolean}
+        VoiceFallbackMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceUrl: {type: string}
+        IdentitySid: {type: string}
+        AddressSid: {type: string}
+        EmergencyStatus: {type: string}
+        EmergencyAddressSid: {type: string}
+        TrunkSid: {type: string}
+        VoiceReceiveMode: {type: string}
+        BundleSid: {type: string}
+      required: [AccountSid, PhoneNumber]
+  - name: TwilioApiV2010--FetchKey
+    description: Fetch key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateKey
+    description: Update key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteKey
+    description: Delete key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListKey
+    description: List Twilio API keys.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateNewKey
+    description: Create new key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--DeleteMedia
+    description: Delete media.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        MessageSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, MessageSid, Sid]
+  - name: TwilioApiV2010--FetchMedia
+    description: Fetch media.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        MessageSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, MessageSid, Sid]
+  - name: TwilioApiV2010--ListMedia
+    description: List media.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        MessageSid: {type: string}
+        DateCreated: {type: string}
+        DateCreated<: {type: string}
+        DateCreated>: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, MessageSid]
+  - name: TwilioApiV2010--FetchMember
+    description: Fetch member.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        QueueSid: {type: string}
+        CallSid: {type: string}
+      required: [AccountSid, QueueSid, CallSid]
+  - name: TwilioApiV2010--UpdateMember
+    description: Update member.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        QueueSid: {type: string}
+        CallSid: {type: string}
+        Url: {type: string}
+        Method: {type: string}
+      required: [AccountSid, QueueSid, CallSid, Url]
+  - name: TwilioApiV2010--ListMember
+    description: List member.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        QueueSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, QueueSid]
+  - name: TwilioApiV2010--CreateMessage
+    description: Create message.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        To: {type: string}
+        StatusCallback: {type: string}
+        ApplicationSid: {type: string}
+        MaxPrice: {type: number}
+        ProvideFeedback: {type: boolean}
+        Attempt: {type: integer}
+        ValidityPeriod: {type: integer}
+        ForceDelivery: {type: boolean}
+        ContentRetention: {type: string}
+        AddressRetention: {type: string}
+        SmartEncoded: {type: boolean}
+        PersistentAction:
+          type: array
+          items: {type: string}
+        TrafficType: {type: string}
+        ShortenUrls: {type: boolean}
+        ScheduleType: {type: string}
+        SendAt: {type: string}
+        SendAsMms: {type: boolean}
+        ContentVariables: {type: string}
+        RiskCheck: {type: string}
+        From: {type: string}
+        MessagingServiceSid: {type: string}
+        Body: {type: string}
+        MediaUrl:
+          type: array
+          items: {type: string}
+        ContentSid: {type: string}
+      required: [AccountSid, To]
+  - name: TwilioApiV2010--ListMessage
+    description: List message.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        To: {type: string}
+        From: {type: string}
+        DateSent: {type: string}
+        DateSent<: {type: string}
+        DateSent>: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--DeleteMessage
+    description: Delete message.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--FetchMessage
+    description: Fetch message.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateMessage
+    description: Update message.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        Body: {type: string}
+        Status: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--CreateMessageFeedback
+    description: Create message feedback.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        MessageSid: {type: string}
+        Outcome: {type: string}
+      required: [AccountSid, MessageSid]
+  - name: TwilioApiV2010--CreateNewSigningKey
+    description: Create new signing key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListSigningKey
+    description: List signing key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--FetchNotification
+    description: Fetch notification.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListNotification
+    description: List notification.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Log: {type: integer}
+        MessageDate: {type: string}
+        MessageDate<: {type: string}
+        MessageDate>: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--FetchOutgoingCallerId
+    description: Fetch outgoing caller ID.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateOutgoingCallerId
+    description: Update outgoing caller ID.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteOutgoingCallerId
+    description: Delete outgoing caller ID.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListOutgoingCallerId
+    description: List outgoing caller ID.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PhoneNumber: {type: string}
+        FriendlyName: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateValidationRequest
+    description: Create validation request.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PhoneNumber: {type: string}
+        FriendlyName: {type: string}
+        CallDelay: {type: integer}
+        Extension: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+      required: [AccountSid, PhoneNumber]
+  - name: TwilioApiV2010--FetchParticipant
+    description: Fetch participant.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        CallSid: {type: string}
+      required: [AccountSid, ConferenceSid, CallSid]
+  - name: TwilioApiV2010--UpdateParticipant
+    description: Update participant.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        CallSid: {type: string}
+        Muted: {type: boolean}
+        Hold: {type: boolean}
+        HoldUrl: {type: string}
+        HoldMethod: {type: string}
+        AnnounceUrl: {type: string}
+        AnnounceMethod: {type: string}
+        WaitUrl: {type: string}
+        WaitMethod: {type: string}
+        BeepOnExit: {type: boolean}
+        EndConferenceOnExit: {type: boolean}
+        Coaching: {type: boolean}
+        CallSidToCoach: {type: string}
+      required: [AccountSid, ConferenceSid, CallSid]
+  - name: TwilioApiV2010--DeleteParticipant
+    description: Delete participant.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        CallSid: {type: string}
+      required: [AccountSid, ConferenceSid, CallSid]
+  - name: TwilioApiV2010--CreateParticipant
+    description: Create participant.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        From: {type: string}
+        To: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        StatusCallbackEvent:
+          type: array
+          items: {type: string}
+        Label: {type: string}
+        Timeout: {type: integer}
+        Record: {type: boolean}
+        Muted: {type: boolean}
+        Beep: {type: string}
+        StartConferenceOnEnter: {type: boolean}
+        EndConferenceOnExit: {type: boolean}
+        WaitUrl: {type: string}
+        WaitMethod: {type: string}
+        EarlyMedia: {type: boolean}
+        MaxParticipants: {type: integer}
+        ConferenceRecord: {type: string}
+        ConferenceTrim: {type: string}
+        ConferenceStatusCallback: {type: string}
+        ConferenceStatusCallbackMethod: {type: string}
+        ConferenceStatusCallbackEvent:
+          type: array
+          items: {type: string}
+        RecordingChannels: {type: string}
+        RecordingStatusCallback: {type: string}
+        RecordingStatusCallbackMethod: {type: string}
+        SipAuthUsername: {type: string}
+        SipAuthPassword: {type: string}
+        Region: {type: string}
+        ConferenceRecordingStatusCallback: {type: string}
+        ConferenceRecordingStatusCallbackMethod: {type: string}
+        RecordingStatusCallbackEvent:
+          type: array
+          items: {type: string}
+        ConferenceRecordingStatusCallbackEvent:
+          type: array
+          items: {type: string}
+        Coaching: {type: boolean}
+        CallSidToCoach: {type: string}
+        JitterBufferSize: {type: string}
+        Byoc: {type: string}
+        CallerId: {type: string}
+        CallReason: {type: string}
+        RecordingTrack: {type: string}
+        TimeLimit: {type: integer}
+        MachineDetection: {type: string}
+        MachineDetectionTimeout: {type: integer}
+        MachineDetectionSpeechThreshold: {type: integer}
+        MachineDetectionSpeechEndThreshold: {type: integer}
+        MachineDetectionSilenceTimeout: {type: integer}
+        AmdStatusCallback: {type: string}
+        AmdStatusCallbackMethod: {type: string}
+        Trim: {type: string}
+        CallToken: {type: string}
+      required: [AccountSid, ConferenceSid, From, To]
+  - name: TwilioApiV2010--ListParticipant
+    description: List participant.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ConferenceSid: {type: string}
+        Muted: {type: boolean}
+        Hold: {type: boolean}
+        Coaching: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, ConferenceSid]
+  - name: TwilioApiV2010--CreatePayments
+    description: Create payments.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        IdempotencyKey: {type: string}
+        StatusCallback: {type: string}
+        BankAccountType: {type: string}
+        ChargeAmount: {type: number}
+        Currency: {type: string}
+        Description: {type: string}
+        Input: {type: string}
+        MinPostalCodeLength: {type: integer}
+        Parameter: {type: string}
+        PaymentConnector: {type: string}
+        PaymentMethod: {type: string}
+        PostalCode: {type: boolean}
+        SecurityCode: {type: boolean}
+        Timeout: {type: integer}
+        TokenType: {type: string}
+        ValidCardTypes: {type: string}
+      required: [AccountSid, CallSid, IdempotencyKey, StatusCallback]
+  - name: TwilioApiV2010--UpdatePayments
+    description: Update payments.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+        IdempotencyKey: {type: string}
+        StatusCallback: {type: string}
+        Capture: {type: string}
+        Status: {type: string}
+      required: [AccountSid, CallSid, Sid, IdempotencyKey, StatusCallback]
+  - name: TwilioApiV2010--FetchQueue
+    description: Fetch queue.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateQueue
+    description: Update queue.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+        MaxSize: {type: integer}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteQueue
+    description: Delete queue.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListQueue
+    description: List queue.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateQueue
+    description: Create queue.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        FriendlyName: {type: string}
+        MaxSize: {type: integer}
+      required: [AccountSid, FriendlyName]
+  - name: TwilioApiV2010--CreateRealtimeTranscription
+    description: Create realtime transcription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Name: {type: string}
+        Track: {type: string}
+        StatusCallbackUrl: {type: string}
+        StatusCallbackMethod: {type: string}
+        InboundTrackLabel: {type: string}
+        OutboundTrackLabel: {type: string}
+        PartialResults: {type: boolean}
+        LanguageCode: {type: string}
+        TranscriptionEngine: {type: string}
+        ProfanityFilter: {type: boolean}
+        SpeechModel: {type: string}
+        Hints: {type: string}
+        EnableAutomaticPunctuation: {type: boolean}
+        IntelligenceService: {type: string}
+      required: [AccountSid, CallSid]
+  - name: TwilioApiV2010--UpdateRealtimeTranscription
+    description: Update realtime transcription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+        Status: {type: string}
+      required: [AccountSid, CallSid, Sid, Status]
+  - name: TwilioApiV2010--FetchRecording
+    description: Fetch recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        IncludeSoftDeleted: {type: boolean}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteRecording
+    description: Delete recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListRecording
+    description: List recording.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DateCreated: {type: string}
+        DateCreated<: {type: string}
+        DateCreated>: {type: string}
+        CallSid: {type: string}
+        ConferenceSid: {type: string}
+        IncludeSoftDeleted: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--FetchRecordingAddOnResult
+    description: Fetch recording add on result.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ReferenceSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ReferenceSid, Sid]
+  - name: TwilioApiV2010--DeleteRecordingAddOnResult
+    description: Delete recording add on result.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ReferenceSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ReferenceSid, Sid]
+  - name: TwilioApiV2010--ListRecordingAddOnResult
+    description: List recording add on result.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ReferenceSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, ReferenceSid]
+  - name: TwilioApiV2010--FetchRecordingAddOnResultPayload
+    description: Fetch recording add on result payload.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ReferenceSid: {type: string}
+        AddOnResultSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ReferenceSid, AddOnResultSid, Sid]
+  - name: TwilioApiV2010--DeleteRecordingAddOnResultPayload
+    description: Delete recording add on result payload.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ReferenceSid: {type: string}
+        AddOnResultSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, ReferenceSid, AddOnResultSid, Sid]
+  - name: TwilioApiV2010--ListRecordingAddOnResultPayload
+    description: List recording add on result payload.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ReferenceSid: {type: string}
+        AddOnResultSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, ReferenceSid, AddOnResultSid]
+  - name: TwilioApiV2010--FetchRecordingAddOnResultPayloadData
+    description: Fetch recording add on result payload data.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        ReferenceSid: {type: string}
+        AddOnResultSid: {type: string}
+        PayloadSid: {type: string}
+      required: [AccountSid, ReferenceSid, AddOnResultSid, PayloadSid]
+  - name: TwilioApiV2010--FetchRecordingTranscription
+    description: Fetch recording transcription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        RecordingSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, RecordingSid, Sid]
+  - name: TwilioApiV2010--DeleteRecordingTranscription
+    description: Delete recording transcription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        RecordingSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, RecordingSid, Sid]
+  - name: TwilioApiV2010--ListRecordingTranscription
+    description: List recording transcription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        RecordingSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, RecordingSid]
+  - name: TwilioApiV2010--FetchShortCode
+    description: Fetch short code.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateShortCode
+    description: Update short code.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+        ApiVersion: {type: string}
+        SmsUrl: {type: string}
+        SmsMethod: {type: string}
+        SmsFallbackUrl: {type: string}
+        SmsFallbackMethod: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListShortCode
+    description: List short code.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        FriendlyName: {type: string}
+        ShortCode: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--FetchSigningKey
+    description: Fetch signing key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateSigningKey
+    description: Update signing key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteSigningKey
+    description: Delete signing key.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--CreateSipAuthCallsCredentialListMapping
+    description: Create SIP auth calls credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        CredentialListSid: {type: string}
+      required: [AccountSid, DomainSid, CredentialListSid]
+  - name: TwilioApiV2010--ListSipAuthCallsCredentialListMapping
+    description: List SIP auth calls credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, DomainSid]
+  - name: TwilioApiV2010--FetchSipAuthCallsCredentialListMapping
+    description: Fetch SIP auth calls credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--DeleteSipAuthCallsCredentialListMapping
+    description: Delete SIP auth calls credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--CreateSipAuthCallsIpAccessControlListMapping
+    description: Create SIP auth calls IP access control list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        IpAccessControlListSid: {type: string}
+      required: [AccountSid, DomainSid, IpAccessControlListSid]
+  - name: TwilioApiV2010--ListSipAuthCallsIpAccessControlListMapping
+    description: List SIP auth calls IP access control list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, DomainSid]
+  - name: TwilioApiV2010--FetchSipAuthCallsIpAccessControlListMapping
+    description: Fetch SIP auth calls IP access control list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--DeleteSipAuthCallsIpAccessControlListMapping
+    description: Delete SIP auth calls IP access control list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--CreateSipAuthRegistrationsCredentialListMapping
+    description: Create SIP auth registrations credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        CredentialListSid: {type: string}
+      required: [AccountSid, DomainSid, CredentialListSid]
+  - name: TwilioApiV2010--ListSipAuthRegistrationsCredentialListMapping
+    description: List SIP auth registrations credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, DomainSid]
+  - name: TwilioApiV2010--FetchSipAuthRegistrationsCredentialListMapping
+    description: Fetch SIP auth registrations credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--DeleteSipAuthRegistrationsCredentialListMapping
+    description: Delete SIP auth registrations credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--ListSipCredential
+    description: List SIP credential.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CredentialListSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, CredentialListSid]
+  - name: TwilioApiV2010--CreateSipCredential
+    description: Create SIP credential.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CredentialListSid: {type: string}
+        Username: {type: string}
+        Password: {type: string}
+      required: [AccountSid, CredentialListSid, Username, Password]
+  - name: TwilioApiV2010--FetchSipCredential
+    description: Fetch SIP credential.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CredentialListSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, CredentialListSid, Sid]
+  - name: TwilioApiV2010--UpdateSipCredential
+    description: Update SIP credential.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CredentialListSid: {type: string}
+        Sid: {type: string}
+        Password: {type: string}
+      required: [AccountSid, CredentialListSid, Sid]
+  - name: TwilioApiV2010--DeleteSipCredential
+    description: Delete SIP credential.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CredentialListSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, CredentialListSid, Sid]
+  - name: TwilioApiV2010--ListSipCredentialList
+    description: List SIP credential list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateSipCredentialList
+    description: Create SIP credential list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid, FriendlyName]
+  - name: TwilioApiV2010--FetchSipCredentialList
+    description: Fetch SIP credential list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateSipCredentialList
+    description: Update SIP credential list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid, Sid, FriendlyName]
+  - name: TwilioApiV2010--DeleteSipCredentialList
+    description: Delete SIP credential list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--CreateSipCredentialListMapping
+    description: Create SIP credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        CredentialListSid: {type: string}
+      required: [AccountSid, DomainSid, CredentialListSid]
+  - name: TwilioApiV2010--ListSipCredentialListMapping
+    description: List SIP credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, DomainSid]
+  - name: TwilioApiV2010--FetchSipCredentialListMapping
+    description: Fetch SIP credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--DeleteSipCredentialListMapping
+    description: Delete SIP credential list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--ListSipDomain
+    description: List SIP domain.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateSipDomain
+    description: Create SIP domain.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainName: {type: string}
+        FriendlyName: {type: string}
+        VoiceUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceFallbackMethod: {type: string}
+        VoiceStatusCallbackUrl: {type: string}
+        VoiceStatusCallbackMethod: {type: string}
+        SipRegistration: {type: boolean}
+        EmergencyCallingEnabled: {type: boolean}
+        Secure: {type: boolean}
+        ByocTrunkSid: {type: string}
+        EmergencyCallerSid: {type: string}
+      required: [AccountSid, DomainName]
+  - name: TwilioApiV2010--FetchSipDomain
+    description: Fetch SIP domain.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateSipDomain
+    description: Update SIP domain.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+        VoiceFallbackMethod: {type: string}
+        VoiceFallbackUrl: {type: string}
+        VoiceMethod: {type: string}
+        VoiceStatusCallbackMethod: {type: string}
+        VoiceStatusCallbackUrl: {type: string}
+        VoiceUrl: {type: string}
+        SipRegistration: {type: boolean}
+        DomainName: {type: string}
+        EmergencyCallingEnabled: {type: boolean}
+        Secure: {type: boolean}
+        ByocTrunkSid: {type: string}
+        EmergencyCallerSid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteSipDomain
+    description: Delete SIP domain.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListSipIpAccessControlList
+    description: List SIP IP access control list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateSipIpAccessControlList
+    description: Create SIP IP access control list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid, FriendlyName]
+  - name: TwilioApiV2010--FetchSipIpAccessControlList
+    description: Fetch SIP IP access control list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateSipIpAccessControlList
+    description: Update SIP IP access control list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid, Sid, FriendlyName]
+  - name: TwilioApiV2010--DeleteSipIpAccessControlList
+    description: Delete SIP IP access control list.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--FetchSipIpAccessControlListMapping
+    description: Fetch SIP IP access control list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--DeleteSipIpAccessControlListMapping
+    description: Delete SIP IP access control list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, DomainSid, Sid]
+  - name: TwilioApiV2010--CreateSipIpAccessControlListMapping
+    description: Create SIP IP access control list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        IpAccessControlListSid: {type: string}
+      required: [AccountSid, DomainSid, IpAccessControlListSid]
+  - name: TwilioApiV2010--ListSipIpAccessControlListMapping
+    description: List SIP IP access control list mapping.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        DomainSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, DomainSid]
+  - name: TwilioApiV2010--ListSipIpAddress
+    description: List SIP IP address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        IpAccessControlListSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid, IpAccessControlListSid]
+  - name: TwilioApiV2010--CreateSipIpAddress
+    description: Create SIP IP address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        IpAccessControlListSid: {type: string}
+        FriendlyName: {type: string}
+        IpAddress: {type: string}
+        CidrPrefixLength: {type: integer}
+      required: [AccountSid, IpAccessControlListSid, FriendlyName, IpAddress]
+  - name: TwilioApiV2010--FetchSipIpAddress
+    description: Fetch SIP IP address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        IpAccessControlListSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, IpAccessControlListSid, Sid]
+  - name: TwilioApiV2010--UpdateSipIpAddress
+    description: Update SIP IP address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        IpAccessControlListSid: {type: string}
+        Sid: {type: string}
+        IpAddress: {type: string}
+        FriendlyName: {type: string}
+        CidrPrefixLength: {type: integer}
+      required: [AccountSid, IpAccessControlListSid, Sid]
+  - name: TwilioApiV2010--DeleteSipIpAddress
+    description: Delete SIP IP address.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        IpAccessControlListSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, IpAccessControlListSid, Sid]
+  - name: TwilioApiV2010--CreateSiprec
+    description: Create siprec.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Name: {type: string}
+        ConnectorName: {type: string}
+        Track: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        Parameter1.Name: {type: string}
+        Parameter1.Value: {type: string}
+        Parameter2.Name: {type: string}
+        Parameter2.Value: {type: string}
+        Parameter3.Name: {type: string}
+        Parameter3.Value: {type: string}
+        Parameter4.Name: {type: string}
+        Parameter4.Value: {type: string}
+        Parameter5.Name: {type: string}
+        Parameter5.Value: {type: string}
+        Parameter6.Name: {type: string}
+        Parameter6.Value: {type: string}
+        Parameter7.Name: {type: string}
+        Parameter7.Value: {type: string}
+        Parameter8.Name: {type: string}
+        Parameter8.Value: {type: string}
+        Parameter9.Name: {type: string}
+        Parameter9.Value: {type: string}
+        Parameter10.Name: {type: string}
+        Parameter10.Value: {type: string}
+        Parameter11.Name: {type: string}
+        Parameter11.Value: {type: string}
+        Parameter12.Name: {type: string}
+        Parameter12.Value: {type: string}
+        Parameter13.Name: {type: string}
+        Parameter13.Value: {type: string}
+        Parameter14.Name: {type: string}
+        Parameter14.Value: {type: string}
+        Parameter15.Name: {type: string}
+        Parameter15.Value: {type: string}
+        Parameter16.Name: {type: string}
+        Parameter16.Value: {type: string}
+        Parameter17.Name: {type: string}
+        Parameter17.Value: {type: string}
+        Parameter18.Name: {type: string}
+        Parameter18.Value: {type: string}
+        Parameter19.Name: {type: string}
+        Parameter19.Value: {type: string}
+        Parameter20.Name: {type: string}
+        Parameter20.Value: {type: string}
+        Parameter21.Name: {type: string}
+        Parameter21.Value: {type: string}
+        Parameter22.Name: {type: string}
+        Parameter22.Value: {type: string}
+        Parameter23.Name: {type: string}
+        Parameter23.Value: {type: string}
+        Parameter24.Name: {type: string}
+        Parameter24.Value: {type: string}
+        Parameter25.Name: {type: string}
+        Parameter25.Value: {type: string}
+        Parameter26.Name: {type: string}
+        Parameter26.Value: {type: string}
+        Parameter27.Name: {type: string}
+        Parameter27.Value: {type: string}
+        Parameter28.Name: {type: string}
+        Parameter28.Value: {type: string}
+        Parameter29.Name: {type: string}
+        Parameter29.Value: {type: string}
+        Parameter30.Name: {type: string}
+        Parameter30.Value: {type: string}
+        Parameter31.Name: {type: string}
+        Parameter31.Value: {type: string}
+        Parameter32.Name: {type: string}
+        Parameter32.Value: {type: string}
+        Parameter33.Name: {type: string}
+        Parameter33.Value: {type: string}
+        Parameter34.Name: {type: string}
+        Parameter34.Value: {type: string}
+        Parameter35.Name: {type: string}
+        Parameter35.Value: {type: string}
+        Parameter36.Name: {type: string}
+        Parameter36.Value: {type: string}
+        Parameter37.Name: {type: string}
+        Parameter37.Value: {type: string}
+        Parameter38.Name: {type: string}
+        Parameter38.Value: {type: string}
+        Parameter39.Name: {type: string}
+        Parameter39.Value: {type: string}
+        Parameter40.Name: {type: string}
+        Parameter40.Value: {type: string}
+        Parameter41.Name: {type: string}
+        Parameter41.Value: {type: string}
+        Parameter42.Name: {type: string}
+        Parameter42.Value: {type: string}
+        Parameter43.Name: {type: string}
+        Parameter43.Value: {type: string}
+        Parameter44.Name: {type: string}
+        Parameter44.Value: {type: string}
+        Parameter45.Name: {type: string}
+        Parameter45.Value: {type: string}
+        Parameter46.Name: {type: string}
+        Parameter46.Value: {type: string}
+        Parameter47.Name: {type: string}
+        Parameter47.Value: {type: string}
+        Parameter48.Name: {type: string}
+        Parameter48.Value: {type: string}
+        Parameter49.Name: {type: string}
+        Parameter49.Value: {type: string}
+        Parameter50.Name: {type: string}
+        Parameter50.Value: {type: string}
+        Parameter51.Name: {type: string}
+        Parameter51.Value: {type: string}
+        Parameter52.Name: {type: string}
+        Parameter52.Value: {type: string}
+        Parameter53.Name: {type: string}
+        Parameter53.Value: {type: string}
+        Parameter54.Name: {type: string}
+        Parameter54.Value: {type: string}
+        Parameter55.Name: {type: string}
+        Parameter55.Value: {type: string}
+        Parameter56.Name: {type: string}
+        Parameter56.Value: {type: string}
+        Parameter57.Name: {type: string}
+        Parameter57.Value: {type: string}
+        Parameter58.Name: {type: string}
+        Parameter58.Value: {type: string}
+        Parameter59.Name: {type: string}
+        Parameter59.Value: {type: string}
+        Parameter60.Name: {type: string}
+        Parameter60.Value: {type: string}
+        Parameter61.Name: {type: string}
+        Parameter61.Value: {type: string}
+        Parameter62.Name: {type: string}
+        Parameter62.Value: {type: string}
+        Parameter63.Name: {type: string}
+        Parameter63.Value: {type: string}
+        Parameter64.Name: {type: string}
+        Parameter64.Value: {type: string}
+        Parameter65.Name: {type: string}
+        Parameter65.Value: {type: string}
+        Parameter66.Name: {type: string}
+        Parameter66.Value: {type: string}
+        Parameter67.Name: {type: string}
+        Parameter67.Value: {type: string}
+        Parameter68.Name: {type: string}
+        Parameter68.Value: {type: string}
+        Parameter69.Name: {type: string}
+        Parameter69.Value: {type: string}
+        Parameter70.Name: {type: string}
+        Parameter70.Value: {type: string}
+        Parameter71.Name: {type: string}
+        Parameter71.Value: {type: string}
+        Parameter72.Name: {type: string}
+        Parameter72.Value: {type: string}
+        Parameter73.Name: {type: string}
+        Parameter73.Value: {type: string}
+        Parameter74.Name: {type: string}
+        Parameter74.Value: {type: string}
+        Parameter75.Name: {type: string}
+        Parameter75.Value: {type: string}
+        Parameter76.Name: {type: string}
+        Parameter76.Value: {type: string}
+        Parameter77.Name: {type: string}
+        Parameter77.Value: {type: string}
+        Parameter78.Name: {type: string}
+        Parameter78.Value: {type: string}
+        Parameter79.Name: {type: string}
+        Parameter79.Value: {type: string}
+        Parameter80.Name: {type: string}
+        Parameter80.Value: {type: string}
+        Parameter81.Name: {type: string}
+        Parameter81.Value: {type: string}
+        Parameter82.Name: {type: string}
+        Parameter82.Value: {type: string}
+        Parameter83.Name: {type: string}
+        Parameter83.Value: {type: string}
+        Parameter84.Name: {type: string}
+        Parameter84.Value: {type: string}
+        Parameter85.Name: {type: string}
+        Parameter85.Value: {type: string}
+        Parameter86.Name: {type: string}
+        Parameter86.Value: {type: string}
+        Parameter87.Name: {type: string}
+        Parameter87.Value: {type: string}
+        Parameter88.Name: {type: string}
+        Parameter88.Value: {type: string}
+        Parameter89.Name: {type: string}
+        Parameter89.Value: {type: string}
+        Parameter90.Name: {type: string}
+        Parameter90.Value: {type: string}
+        Parameter91.Name: {type: string}
+        Parameter91.Value: {type: string}
+        Parameter92.Name: {type: string}
+        Parameter92.Value: {type: string}
+        Parameter93.Name: {type: string}
+        Parameter93.Value: {type: string}
+        Parameter94.Name: {type: string}
+        Parameter94.Value: {type: string}
+        Parameter95.Name: {type: string}
+        Parameter95.Value: {type: string}
+        Parameter96.Name: {type: string}
+        Parameter96.Value: {type: string}
+        Parameter97.Name: {type: string}
+        Parameter97.Value: {type: string}
+        Parameter98.Name: {type: string}
+        Parameter98.Value: {type: string}
+        Parameter99.Name: {type: string}
+        Parameter99.Value: {type: string}
+      required: [AccountSid, CallSid]
+  - name: TwilioApiV2010--UpdateSiprec
+    description: Update siprec.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+        Status: {type: string}
+      required: [AccountSid, CallSid, Sid, Status]
+  - name: TwilioApiV2010--CreateStream
+    description: Create stream.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Url: {type: string}
+        Name: {type: string}
+        Track: {type: string}
+        StatusCallback: {type: string}
+        StatusCallbackMethod: {type: string}
+        Parameter1.Name: {type: string}
+        Parameter1.Value: {type: string}
+        Parameter2.Name: {type: string}
+        Parameter2.Value: {type: string}
+        Parameter3.Name: {type: string}
+        Parameter3.Value: {type: string}
+        Parameter4.Name: {type: string}
+        Parameter4.Value: {type: string}
+        Parameter5.Name: {type: string}
+        Parameter5.Value: {type: string}
+        Parameter6.Name: {type: string}
+        Parameter6.Value: {type: string}
+        Parameter7.Name: {type: string}
+        Parameter7.Value: {type: string}
+        Parameter8.Name: {type: string}
+        Parameter8.Value: {type: string}
+        Parameter9.Name: {type: string}
+        Parameter9.Value: {type: string}
+        Parameter10.Name: {type: string}
+        Parameter10.Value: {type: string}
+        Parameter11.Name: {type: string}
+        Parameter11.Value: {type: string}
+        Parameter12.Name: {type: string}
+        Parameter12.Value: {type: string}
+        Parameter13.Name: {type: string}
+        Parameter13.Value: {type: string}
+        Parameter14.Name: {type: string}
+        Parameter14.Value: {type: string}
+        Parameter15.Name: {type: string}
+        Parameter15.Value: {type: string}
+        Parameter16.Name: {type: string}
+        Parameter16.Value: {type: string}
+        Parameter17.Name: {type: string}
+        Parameter17.Value: {type: string}
+        Parameter18.Name: {type: string}
+        Parameter18.Value: {type: string}
+        Parameter19.Name: {type: string}
+        Parameter19.Value: {type: string}
+        Parameter20.Name: {type: string}
+        Parameter20.Value: {type: string}
+        Parameter21.Name: {type: string}
+        Parameter21.Value: {type: string}
+        Parameter22.Name: {type: string}
+        Parameter22.Value: {type: string}
+        Parameter23.Name: {type: string}
+        Parameter23.Value: {type: string}
+        Parameter24.Name: {type: string}
+        Parameter24.Value: {type: string}
+        Parameter25.Name: {type: string}
+        Parameter25.Value: {type: string}
+        Parameter26.Name: {type: string}
+        Parameter26.Value: {type: string}
+        Parameter27.Name: {type: string}
+        Parameter27.Value: {type: string}
+        Parameter28.Name: {type: string}
+        Parameter28.Value: {type: string}
+        Parameter29.Name: {type: string}
+        Parameter29.Value: {type: string}
+        Parameter30.Name: {type: string}
+        Parameter30.Value: {type: string}
+        Parameter31.Name: {type: string}
+        Parameter31.Value: {type: string}
+        Parameter32.Name: {type: string}
+        Parameter32.Value: {type: string}
+        Parameter33.Name: {type: string}
+        Parameter33.Value: {type: string}
+        Parameter34.Name: {type: string}
+        Parameter34.Value: {type: string}
+        Parameter35.Name: {type: string}
+        Parameter35.Value: {type: string}
+        Parameter36.Name: {type: string}
+        Parameter36.Value: {type: string}
+        Parameter37.Name: {type: string}
+        Parameter37.Value: {type: string}
+        Parameter38.Name: {type: string}
+        Parameter38.Value: {type: string}
+        Parameter39.Name: {type: string}
+        Parameter39.Value: {type: string}
+        Parameter40.Name: {type: string}
+        Parameter40.Value: {type: string}
+        Parameter41.Name: {type: string}
+        Parameter41.Value: {type: string}
+        Parameter42.Name: {type: string}
+        Parameter42.Value: {type: string}
+        Parameter43.Name: {type: string}
+        Parameter43.Value: {type: string}
+        Parameter44.Name: {type: string}
+        Parameter44.Value: {type: string}
+        Parameter45.Name: {type: string}
+        Parameter45.Value: {type: string}
+        Parameter46.Name: {type: string}
+        Parameter46.Value: {type: string}
+        Parameter47.Name: {type: string}
+        Parameter47.Value: {type: string}
+        Parameter48.Name: {type: string}
+        Parameter48.Value: {type: string}
+        Parameter49.Name: {type: string}
+        Parameter49.Value: {type: string}
+        Parameter50.Name: {type: string}
+        Parameter50.Value: {type: string}
+        Parameter51.Name: {type: string}
+        Parameter51.Value: {type: string}
+        Parameter52.Name: {type: string}
+        Parameter52.Value: {type: string}
+        Parameter53.Name: {type: string}
+        Parameter53.Value: {type: string}
+        Parameter54.Name: {type: string}
+        Parameter54.Value: {type: string}
+        Parameter55.Name: {type: string}
+        Parameter55.Value: {type: string}
+        Parameter56.Name: {type: string}
+        Parameter56.Value: {type: string}
+        Parameter57.Name: {type: string}
+        Parameter57.Value: {type: string}
+        Parameter58.Name: {type: string}
+        Parameter58.Value: {type: string}
+        Parameter59.Name: {type: string}
+        Parameter59.Value: {type: string}
+        Parameter60.Name: {type: string}
+        Parameter60.Value: {type: string}
+        Parameter61.Name: {type: string}
+        Parameter61.Value: {type: string}
+        Parameter62.Name: {type: string}
+        Parameter62.Value: {type: string}
+        Parameter63.Name: {type: string}
+        Parameter63.Value: {type: string}
+        Parameter64.Name: {type: string}
+        Parameter64.Value: {type: string}
+        Parameter65.Name: {type: string}
+        Parameter65.Value: {type: string}
+        Parameter66.Name: {type: string}
+        Parameter66.Value: {type: string}
+        Parameter67.Name: {type: string}
+        Parameter67.Value: {type: string}
+        Parameter68.Name: {type: string}
+        Parameter68.Value: {type: string}
+        Parameter69.Name: {type: string}
+        Parameter69.Value: {type: string}
+        Parameter70.Name: {type: string}
+        Parameter70.Value: {type: string}
+        Parameter71.Name: {type: string}
+        Parameter71.Value: {type: string}
+        Parameter72.Name: {type: string}
+        Parameter72.Value: {type: string}
+        Parameter73.Name: {type: string}
+        Parameter73.Value: {type: string}
+        Parameter74.Name: {type: string}
+        Parameter74.Value: {type: string}
+        Parameter75.Name: {type: string}
+        Parameter75.Value: {type: string}
+        Parameter76.Name: {type: string}
+        Parameter76.Value: {type: string}
+        Parameter77.Name: {type: string}
+        Parameter77.Value: {type: string}
+        Parameter78.Name: {type: string}
+        Parameter78.Value: {type: string}
+        Parameter79.Name: {type: string}
+        Parameter79.Value: {type: string}
+        Parameter80.Name: {type: string}
+        Parameter80.Value: {type: string}
+        Parameter81.Name: {type: string}
+        Parameter81.Value: {type: string}
+        Parameter82.Name: {type: string}
+        Parameter82.Value: {type: string}
+        Parameter83.Name: {type: string}
+        Parameter83.Value: {type: string}
+        Parameter84.Name: {type: string}
+        Parameter84.Value: {type: string}
+        Parameter85.Name: {type: string}
+        Parameter85.Value: {type: string}
+        Parameter86.Name: {type: string}
+        Parameter86.Value: {type: string}
+        Parameter87.Name: {type: string}
+        Parameter87.Value: {type: string}
+        Parameter88.Name: {type: string}
+        Parameter88.Value: {type: string}
+        Parameter89.Name: {type: string}
+        Parameter89.Value: {type: string}
+        Parameter90.Name: {type: string}
+        Parameter90.Value: {type: string}
+        Parameter91.Name: {type: string}
+        Parameter91.Value: {type: string}
+        Parameter92.Name: {type: string}
+        Parameter92.Value: {type: string}
+        Parameter93.Name: {type: string}
+        Parameter93.Value: {type: string}
+        Parameter94.Name: {type: string}
+        Parameter94.Value: {type: string}
+        Parameter95.Name: {type: string}
+        Parameter95.Value: {type: string}
+        Parameter96.Name: {type: string}
+        Parameter96.Value: {type: string}
+        Parameter97.Name: {type: string}
+        Parameter97.Value: {type: string}
+        Parameter98.Name: {type: string}
+        Parameter98.Value: {type: string}
+        Parameter99.Name: {type: string}
+        Parameter99.Value: {type: string}
+      required: [AccountSid, CallSid, Url]
+  - name: TwilioApiV2010--UpdateStream
+    description: Update stream.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+        Status: {type: string}
+      required: [AccountSid, CallSid, Sid, Status]
+  - name: TwilioApiV2010--CreateToken
+    description: Create token.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Ttl: {type: integer}
+      required: [AccountSid]
+  - name: TwilioApiV2010--FetchTranscription
+    description: Fetch transcription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteTranscription
+    description: Delete transcription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--ListTranscription
+    description: List transcription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecord
+    description: List usage record.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecordAllTime
+    description: List usage record all time.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecordDaily
+    description: List usage record daily.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecordLastMonth
+    description: List usage record last month.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecordMonthly
+    description: List usage record monthly.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecordThisMonth
+    description: List usage record this month.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecordToday
+    description: List usage record today.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecordYearly
+    description: List usage record yearly.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--ListUsageRecordYesterday
+    description: List usage record yesterday.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Category: {type: string}
+        StartDate: {type: string}
+        EndDate: {type: string}
+        IncludeSubaccounts: {type: boolean}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--FetchUsageTrigger
+    description: Fetch usage trigger.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--UpdateUsageTrigger
+    description: Update usage trigger.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+        CallbackMethod: {type: string}
+        CallbackUrl: {type: string}
+        FriendlyName: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--DeleteUsageTrigger
+    description: Delete usage trigger.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, Sid]
+  - name: TwilioApiV2010--CreateUsageTrigger
+    description: Create usage trigger.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallbackUrl: {type: string}
+        TriggerValue: {type: string}
+        UsageCategory: {type: string}
+        CallbackMethod: {type: string}
+        FriendlyName: {type: string}
+        Recurring: {type: string}
+        TriggerBy: {type: string}
+      required: [AccountSid, CallbackUrl, TriggerValue, UsageCategory]
+  - name: TwilioApiV2010--ListUsageTrigger
+    description: List usage trigger.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        Recurring: {type: string}
+        TriggerBy: {type: string}
+        UsageCategory: {type: string}
+        PageSize: {type: integer}
+        Page: {type: integer}
+        PageToken: {type: string}
+      required: [AccountSid]
+  - name: TwilioApiV2010--CreateUserDefinedMessage
+    description: Create user defined message.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Content: {type: string}
+        IdempotencyKey: {type: string}
+      required: [AccountSid, CallSid, Content]
+  - name: TwilioApiV2010--CreateUserDefinedMessageSubscription
+    description: Create user defined message subscription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Callback: {type: string}
+        IdempotencyKey: {type: string}
+        Method: {type: string}
+      required: [AccountSid, CallSid, Callback]
+  - name: TwilioApiV2010--DeleteUserDefinedMessageSubscription
+    description: Delete user defined message subscription.
+    input_schema:
+      type: object
+      properties:
+        AccountSid: {type: string}
+        CallSid: {type: string}
+        Sid: {type: string}
+      required: [AccountSid, CallSid, Sid]

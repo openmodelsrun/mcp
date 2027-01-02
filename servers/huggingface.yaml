@@ -1,12 +1,10 @@
 id: huggingface
 name: Hugging Face MCP Server
 description: >
-  Official Hugging Face MCP Server that connects AI assistants directly to the Hugging
-  Face Hub ecosystem. Provides tools for searching and retrieving models, datasets, and
-  research papers, running inference on thousands of Gradio-powered AI applications
-  (Spaces), and accessing the full Hub API. Supports remote HTTP-streaming via
-  https://huggingface.co/mcp with OAuth or Bearer token auth, as well as local stdio
-  deployment. Works with Claude, Gemini CLI, VS Code, Cursor, and any MCP-compatible client.
+  Hugging Face’s hosted MCP server provides access to the Hub. Public discovery currently advertises identity, repository
+  details and file access. Signing in with OAuth or a bearer token can expose additional tools according to account
+  settings and permissions. The listed version comes from the public server handshake. The stdio command connects
+  through mcp-remote.
 author:
   name: Hugging Face
   github: huggingface
@@ -25,124 +23,76 @@ tags:
   - nlp
   - spaces
   - hub
-created_at: "2026-05-31T00:00:00.000Z"
-updated_at: "2026-12-26T10:56:19.000Z"
-tools:
-  - name: search_models
-    description: >
-      Search the Hugging Face Hub for models by task, library, language, or
-      free-text query. Returns model IDs, download counts, and metadata.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query (e.g. "text classification", "llama", "whisper")
-        task:
-          type: string
-          description: Filter by ML task (e.g. text-generation, image-classification)
-        library:
-          type: string
-          description: Filter by framework (e.g. transformers, diffusers)
-        language:
-          type: string
-          description: Filter by language code (e.g. en, fr, zh)
-        limit:
-          type: integer
-          description: Maximum number of results (default 10)
-      required:
-        - query
-  - name: get_model
-    description: >
-      Retrieve detailed information about a specific Hugging Face model including
-      its model card, tags, pipeline tag, and download statistics.
-    input_schema:
-      type: object
-      properties:
-        modelId:
-          type: string
-          description: Model ID in the format "owner/model-name" (e.g. "meta-llama/Llama-3.1-8B")
-      required:
-        - modelId
-  - name: search_datasets
-    description: >
-      Search the Hugging Face Hub for datasets by task, modality, or keyword.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query
-        task:
-          type: string
-          description: Filter by task category
-        limit:
-          type: integer
-          description: Maximum number of results (default 10)
-      required:
-        - query
-  - name: search_papers
-    description: >
-      Search Hugging Face Papers (daily ML paper summaries) by keyword or topic.
-      Returns paper titles, abstracts, and links to associated models.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query (e.g. "mixture of experts", "RLHF")
-        limit:
-          type: integer
-          description: Maximum number of results (default 10)
-      required:
-        - query
-  - name: run_inference
-    description: >
-      Run inference on a Hugging Face model using the Inference API. Supports
-      text generation, classification, embeddings, image generation, and more.
-    input_schema:
-      type: object
-      properties:
-        modelId:
-          type: string
-          description: Model ID to run inference on
-        inputs:
-          type: string
-          description: Input text, prompt, or data for the model
-        parameters:
-          type: object
-          description: Optional model-specific parameters (e.g. max_new_tokens, temperature)
-      required:
-        - modelId
-        - inputs
-  - name: list_spaces
-    description: >
-      List or search Hugging Face Spaces (Gradio/Streamlit AI applications)
-      by keyword, SDK, or author.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query for spaces
-        sdk:
-          type: string
-          description: Filter by SDK (gradio, streamlit, docker)
-        limit:
-          type: integer
-          description: Maximum number of results (default 10)
+created_at: '2026-05-31T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  # https://github.com/huggingface/hf-mcp-server/blob/main/README.md
   url: https://huggingface.co/mcp
   command: npx
   args:
-    - "-y"
-    - "mcp-remote"
-    - "https://huggingface.co/mcp"
+    - -y
+    - mcp-remote@0.21.4
+    - https://huggingface.co/mcp
 env_vars:
   - name: HF_TOKEN
     description: Hugging Face access token for authenticated API access and private models
     required: false
 license: Apache-2.0
-version: "1.0.0"
+version: 0.5.12
 stars: 1200
+tools:
+  - name: hf_whoami
+    description: Identify the signed-in Hugging Face user and organizations.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties: {}
+  - name: hub_repo_details
+    description: Retrieve metadata and selected repository details for Hub resources.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        repo_ids:
+          minItems: 1
+          maxItems: 10
+          type: array
+          items: {type: string, minLength: 1}
+        repo_type:
+          type: string
+          enum: [model, dataset, space]
+        operations:
+          type: array
+          items:
+            type: string
+            enum: [overview, dataset_structure, dataset_preview]
+        config: {type: string}
+        split: {type: string}
+        offset: {type: integer, minimum: 0, maximum: 9007199254740991}
+        limit:
+          type: integer
+          minimum: -9007199254740991
+          maximum: 9007199254740991
+      required: [repo_ids]
+  - name: hf_fs
+    description: Access files in Hub repositories with the permissions of the current session.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        operations:
+          minItems: 1
+          maxItems: 30
+          type: array
+          items:
+            type: object
+            properties:
+              cmd:
+                type: string
+                enum: [ls, cat, attach, stat, find, search]
+              args:
+                type: array
+                items: {type: string}
+            required: [cmd, args]
+            additionalProperties: false
+      required: [operations]
+      additionalProperties: false

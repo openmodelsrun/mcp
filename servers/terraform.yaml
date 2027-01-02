@@ -1,10 +1,10 @@
 id: terraform
 name: Terraform MCP Server
 description: >
-  Provides AI agents with the ability to manage Terraform infrastructure through
-  the Model Context Protocol. Supports plan generation, state inspection, resource
-  drift detection, and module discovery. Enables safe infrastructure changes with
-  plan review before apply.
+  HashiCorp’s Terraform MCP server searches the public Terraform Registry for providers, modules and policies. The
+  Docker command starts the stdio server with public registry tools. For HCP Terraform or Terraform Enterprise,
+  pass TFE_TOKEN into the container and set TFE_ADDRESS for a custom host. Available tools depend on enabled toolsets
+  and permissions.
 author:
   name: HashiCorp
   github: hashicorp
@@ -19,70 +19,102 @@ tags:
   - cloud
   - hashicorp
   - hcl
-created_at: "2026-01-15T00:00:00.000Z"
-updated_at: "2026-05-20T00:00:00.000Z"
-tools:
-  - name: terraform_plan
-    description: Run terraform plan in a directory and return the execution plan showing what changes will be made.
-    input_schema:
-      type: object
-      properties:
-        working_dir:
-          type: string
-          description: Path to the Terraform configuration directory
-        var_file:
-          type: string
-          description: Path to a variables file
-        target:
-          type: string
-          description: Resource address to target for partial plans
-      required:
-        - working_dir
-  - name: terraform_show
-    description: Show the current state or a saved plan in human-readable format.
-    input_schema:
-      type: object
-      properties:
-        working_dir:
-          type: string
-          description: Path to the Terraform configuration directory
-        plan_file:
-          type: string
-          description: Path to a saved plan file (optional, shows state if omitted)
-      required:
-        - working_dir
-  - name: terraform_validate
-    description: Validate Terraform configuration files for syntax and consistency errors.
-    input_schema:
-      type: object
-      properties:
-        working_dir:
-          type: string
-          description: Path to the Terraform configuration directory
-      required:
-        - working_dir
-  - name: search_modules
-    description: Search the Terraform Registry for modules matching a query.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query for modules
-        provider:
-          type: string
-          description: Filter by provider (aws, gcp, azure)
-      required:
-        - query
+created_at: '2026-01-15T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  command: npx
+  command: docker
   args:
-    - "-y"
-    - "@hashicorp/terraform-mcp-server"
-env_vars:
-  - name: TF_TOKEN
-    description: Terraform Cloud API token (optional, for remote operations)
-    required: false
+    - run
+    - -i
+    - --rm
+    - hashicorp/terraform-mcp-server:1.4.1
+    - stdio
 license: MPL-2.0
-version: "0.5.0"
+version: 1.4.1
 stars: 3150
+tools:
+  - name: get_latest_module_version
+    description: Fetches the latest version of a Terraform module from the public registry.
+    input_schema:
+      properties:
+        module_name: {type: string}
+        module_provider: {type: string}
+        module_publisher: {type: string}
+      required: [module_publisher, module_name, module_provider]
+      type: object
+  - name: get_latest_provider_version
+    description: Fetches the latest version of a Terraform provider from the public registry.
+    input_schema:
+      properties:
+        name: {type: string}
+        namespace: {type: string}
+      required: [namespace, name]
+      type: object
+  - name: get_module_details
+    description: Fetches up-to-date documentation on how to use a Terraform module.
+    input_schema:
+      properties:
+        module_id: {type: string}
+      required: [module_id]
+      type: object
+  - name: get_policy_details
+    description: Fetches up-to-date documentation for a specific policy from the Terraform registry.
+    input_schema:
+      properties:
+        terraform_policy_id: {type: string}
+      required: [terraform_policy_id]
+      type: object
+  - name: get_provider_capabilities
+    description: Get the capabilities of a Terraform provider including the types of resources, data sources, functions,
+      guides, and other features it supports.
+    input_schema:
+      properties:
+        name: {type: string}
+        namespace: {type: string}
+        version: {type: string}
+      required: [namespace, name]
+      type: object
+  - name: get_provider_details
+    description: Fetches up-to-date documentation for a specific service from a Terraform provider.
+    input_schema:
+      properties:
+        provider_doc_id: {type: string}
+      required: [provider_doc_id]
+      type: object
+  - name: search_modules
+    description: Resolves a Terraform module name to obtain a compatible module_id for the get_module_details tool
+      and returns a list of matching Terraform modules.
+    input_schema:
+      properties:
+        current_offset: {default: 0, minimum: 0, type: number}
+        module_query: {type: string}
+      required: [module_query]
+      type: object
+  - name: search_policies
+    description: Searches for Terraform policies based on a query string.
+    input_schema:
+      properties:
+        policy_query: {type: string}
+      required: [policy_query]
+      type: object
+  - name: search_provider_docs
+    description: Retrieves a list of potential documents based on the 'service_slug' and 'provider_document_type'
+      provided.
+    input_schema:
+      properties:
+        provider_document_type:
+          enum:
+            - resources
+            - data-sources
+            - functions
+            - guides
+            - overview
+            - actions
+            - list-resources
+          type: string
+        provider_name: {type: string}
+        provider_namespace: {type: string}
+        provider_version: {type: string}
+        service_slug: {type: string}
+      required: [provider_name, provider_namespace, service_slug, provider_document_type]
+      type: object

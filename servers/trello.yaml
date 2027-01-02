@@ -1,9 +1,9 @@
 id: trello
 name: Trello MCP Server
 description: >
-  MCP server for Trello that lets AI agents manage boards, lists, and cards. Supports creating
-  and moving cards, updating due dates and labels, adding comments and checklists, and
-  searching across boards, turning Trello into a conversational task and project tracker.
+  MCP server for Trello that lets AI agents manage boards, lists, and cards. Supports creating and moving cards,
+  updating due dates and labels, adding comments and checklists, and searching across boards, turning Trello into
+  a conversational task and project tracker.
 author:
   name: Trello Community
   github: delorenj
@@ -18,62 +18,14 @@ tags:
   - tasks
   - project-management
   - productivity
-created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-06-24T00:00:00.000Z"
-tools:
-  - name: create_card
-    description: Create a card in a Trello list.
-    input_schema:
-      type: object
-      properties:
-        list_id:
-          type: string
-          description: ID of the target list
-        name:
-          type: string
-          description: Card title
-        description:
-          type: string
-          description: Card description
-        due:
-          type: string
-          description: Due date in ISO 8601 format
-      required:
-        - list_id
-        - name
-  - name: move_card
-    description: Move a card to a different list.
-    input_schema:
-      type: object
-      properties:
-        card_id:
-          type: string
-          description: ID of the card to move
-        list_id:
-          type: string
-          description: Destination list ID
-      required:
-        - card_id
-        - list_id
-  - name: list_cards
-    description: List cards on a board or within a specific list.
-    input_schema:
-      type: object
-      properties:
-        board_id:
-          type: string
-          description: Board ID
-        list_id:
-          type: string
-          description: Optional list ID to scope results
-      required:
-        - board_id
+created_at: '2026-06-24T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@delorenj/mcp-server-trello"
   command: npx
   args:
-    - "-y"
-    - "@delorenj/mcp-server-trello"
+    - -y
+    - '@delorenj/mcp-server-trello@1.8.1'
+  npm: '@delorenj/mcp-server-trello'
 env_vars:
   - name: TRELLO_API_KEY
     description: Trello API key
@@ -82,5 +34,588 @@ env_vars:
     description: Trello API token
     required: true
 license: MIT
-version: "1.2.0"
+version: 1.8.1
 stars: 540
+tools:
+  - name: get_cards_by_list_id
+    description: Fetch cards from a specific Trello list on a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        listId: {type: string}
+        fields: {type: string}
+        nameFilter: {type: string, minLength: 1}
+        descMaxLength: {type: integer, minimum: 0, maximum: 9007199254740991}
+        omitDescThresholdBytes: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+      required: [listId]
+  - name: get_lists
+    description: Retrieve all lists from the specified board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+  - name: get_recent_activity
+    description: Fetch recent activity on the Trello board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        limit: {default: 10, type: number}
+        since: {type: string}
+        before: {type: string}
+  - name: add_card_to_list
+    description: Add a new card to a specified list on a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        listId: {type: string}
+        name: {type: string}
+        description: {type: string}
+        dueDate: {type: string}
+        dueReminder:
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - {type: 'null'}
+        start: {type: string}
+        labels:
+          type: array
+          items: {type: string}
+      required: [listId, name]
+  - name: update_card_details
+    description: Update an existing card's details on a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        cardId: {type: string}
+        name: {type: string}
+        description: {type: string}
+        dueDate: {type: string}
+        dueReminder:
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - {type: 'null'}
+        start: {type: string}
+        dueComplete: {type: boolean}
+        labels:
+          type: array
+          items: {type: string}
+        pos:
+          anyOf:
+            - {type: string}
+            - {type: number}
+      required: [cardId]
+  - name: archive_card
+    description: Send a card to the archive on a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        cardId: {type: string}
+      required: [cardId]
+  - name: watch_card
+    description: Subscribe or unsubscribe from watching a card for activity notifications.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        subscribed: {type: boolean}
+      required: [cardId, subscribed]
+  - name: watch_list
+    description: Subscribe or unsubscribe from watching a list for activity notifications.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        listId: {type: string}
+        subscribed: {type: boolean}
+      required: [listId, subscribed]
+  - name: move_card
+    description: Move a card to a different list, potentially on a different board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        cardId: {type: string}
+        listId: {type: string}
+        pos:
+          anyOf:
+            - {type: string}
+            - {type: number}
+      required: [cardId, listId]
+  - name: add_list_to_board
+    description: Add a new list to the specified board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        name: {type: string}
+      required: [name]
+  - name: archive_list
+    description: Send a list to the archive on a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        listId: {type: string}
+      required: [listId]
+  - name: update_list
+    description: Update a list name, archive state, subscription state, or board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        listId: {type: string}
+        name: {type: string}
+        closed: {type: boolean}
+        subscribed: {type: boolean}
+        idBoard: {type: string}
+      required: [listId]
+  - name: update_list_position
+    description: Update the position of a list on the board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        listId: {type: string}
+        position: {type: string}
+      required: [listId, position]
+  - name: get_my_cards
+    description: Fetch all cards assigned to the current user.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: attach_image_to_card
+    description: Attach an image to a card from a URL on a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        cardId: {type: string}
+        imageUrl: {type: string}
+        name: {default: Image Attachment, type: string}
+      required: [cardId, imageUrl]
+  - name: attach_file_to_card
+    description: Attach any file to a card from a URL on a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        cardId: {type: string}
+        fileUrl: {type: string}
+        name: {default: File Attachment, type: string}
+        mimeType: {type: string}
+      required: [cardId, fileUrl]
+  - name: attach_data_to_card
+    description: Attach binary data (image, markdown, PDF, text, etc.) to a card from base64-encoded data or a data
+      URL.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        cardId: {type: string}
+        data: {type: string}
+        name: {type: string}
+        mimeType: {type: string}
+      required: [cardId, data]
+  - name: attach_image_data_to_card
+    description: Attach an image to a card from base64 data or a data URL.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        cardId: {type: string}
+        imageData: {type: string}
+        name: {type: string}
+        mimeType: {default: image/png, type: string}
+      required: [cardId, imageData]
+  - name: list_boards
+    description: List all boards the user has access to.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: set_active_board
+    description: Set the active board for future operations.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+      required: [boardId]
+  - name: list_workspaces
+    description: List workspaces the user has access to.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: create_board
+    description: Create a new Trello board optionally within a workspace.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        name: {type: string}
+        desc: {type: string}
+        idOrganization: {type: string, minLength: 1}
+        defaultLabels: {default: true, type: boolean}
+        defaultLists: {default: true, type: boolean}
+      required: [name]
+  - name: set_active_workspace
+    description: Set the active workspace for future operations.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        workspaceId: {type: string}
+      required: [workspaceId]
+  - name: list_boards_in_workspace
+    description: List all boards in a specific workspace.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        workspaceId: {type: string}
+      required: [workspaceId]
+  - name: get_active_board_info
+    description: Get information about the currently active board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: get_card
+    description: Get detailed information about a specific Trello card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        includeMarkdown: {default: false, type: boolean}
+      required: [cardId]
+  - name: add_comment
+    description: Add the given text as a new comment to the given card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        text: {type: string}
+      required: [cardId, text]
+  - name: update_comment
+    description: Update the given comment with the new text.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        commentId: {type: string}
+        text: {type: string}
+      required: [commentId, text]
+  - name: delete_comment
+    description: Delete a comment from a Trello card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        commentId: {type: string}
+      required: [commentId]
+  - name: get_card_comments
+    description: Retrieve all comments from a specific Trello card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        limit: {default: 100, type: number}
+      required: [cardId]
+  - name: create_checklist
+    description: Create a new checklist.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        name: {type: string}
+        cardId: {type: string}
+      required: [name, cardId]
+  - name: get_checklist_items
+    description: Get all items from a checklist by name.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        name: {type: string}
+        cardId: {type: string}
+        boardId: {type: string}
+      required: [name]
+  - name: add_checklist_item
+    description: Add a new item to a checklist.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        text: {type: string}
+        checkListName: {type: string}
+        cardId: {type: string}
+        boardId: {type: string}
+      required: [text, checkListName]
+  - name: find_checklist_items_by_description
+    description: Search for checklist items containing specific text in their description.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        description: {type: string}
+        cardId: {type: string}
+        boardId: {type: string}
+      required: [description]
+  - name: get_acceptance_criteria
+    description: Get all items from the "Acceptance Criteria" checklist.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        boardId: {type: string}
+  - name: get_checklist_by_name
+    description: Get a complete checklist with all its items and completion percentage.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        name: {type: string}
+        cardId: {type: string}
+        boardId: {type: string}
+      required: [name]
+  - name: update_checklist_item
+    description: Update a checklist item name, state, position, due date, reminder, or assigned member.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        checkItemId: {type: string}
+        state:
+          type: string
+          enum: [complete, incomplete]
+        name: {type: string}
+        pos:
+          anyOf:
+            - {type: number}
+            - type: string
+              enum: [top, bottom]
+        due:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+        dueReminder:
+          anyOf:
+            - {type: number}
+            - {type: 'null'}
+        idMember:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+      required: [cardId, checkItemId]
+  - name: delete_checklist_item
+    description: Delete a checklist item from a card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        checkItemId: {type: string}
+      required: [cardId, checkItemId]
+  - name: get_board_members
+    description: Get all members of a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+  - name: assign_member_to_card
+    description: Assign a member to a specific card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        memberId: {type: string}
+      required: [cardId, memberId]
+  - name: remove_member_from_card
+    description: Remove a member from a specific card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        memberId: {type: string}
+      required: [cardId, memberId]
+  - name: get_board_labels
+    description: Get all labels of a specific board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+  - name: create_label
+    description: Create a new label on a board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+        name: {type: string}
+        color: {type: string}
+      required: [name]
+  - name: update_label
+    description: Update an existing label.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        labelId: {type: string}
+        name: {type: string}
+        color: {type: string}
+      required: [labelId]
+  - name: delete_label
+    description: Delete a label from a board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        labelId: {type: string}
+      required: [labelId]
+  - name: copy_card
+    description: Copy/duplicate a Trello card to any list (even on a different board).
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        sourceCardId: {type: string}
+        listId: {type: string}
+        name: {type: string}
+        description: {type: string}
+        keepFromSource: {type: string}
+        pos: {type: string}
+      required: [sourceCardId, listId]
+  - name: copy_checklist
+    description: Copy a checklist (with all its items) from one card to another.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        sourceChecklistId: {type: string}
+        cardId: {type: string}
+        name: {type: string}
+        pos: {type: string}
+      required: [sourceChecklistId, cardId]
+  - name: add_cards_to_list
+    description: Add multiple cards to a list in one operation.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        listId: {type: string}
+        cards:
+          type: array
+          items:
+            type: object
+            properties:
+              name: {type: string}
+              description: {type: string}
+              dueDate: {type: string}
+              start: {type: string}
+              labels:
+                type: array
+                items: {type: string}
+            required: [name]
+      required: [listId, cards]
+  - name: get_board_custom_fields
+    description: Get all custom field definitions on a board.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        boardId: {type: string}
+  - name: update_card_custom_field
+    description: Set or clear a custom field value on a card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        customFieldId: {type: string}
+        type:
+          type: string
+          enum: [text, number, checkbox, date, list, clear]
+        value: {type: string}
+      required: [cardId, customFieldId, type]
+  - name: get_card_history
+    description: Get the history/actions of a specific card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        filter: {type: string}
+        limit: {type: number}
+      required: [cardId]
+  - name: download_attachment
+    description: Download an attachment from a card.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        cardId: {type: string}
+        attachmentId: {type: string}
+      required: [cardId, attachmentId]
+  - name: get_health
+    description: Get quick system health status for monitoring and load balancing.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: get_health_detailed
+    description: Get comprehensive system health diagnostic with all subsystem checks.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: get_health_metadata
+    description: Verify metadata consistency between boards, lists, cards, and checklists.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: get_health_performance
+    description: Get detailed performance metrics and analysis.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: perform_system_repair
+    description: Attempt to automatically repair common system issues.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}

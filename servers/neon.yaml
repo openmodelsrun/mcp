@@ -1,16 +1,15 @@
 id: neon
 name: Neon MCP Server
 description: >
-  MCP server for Neon's serverless PostgreSQL platform. Enables AI agents to manage
-  Neon projects, branches, databases, and roles. Supports creating database branches
-  for development and testing, running SQL queries, managing connection strings, and
-  performing schema migrations. Leverages Neon's instant branching for safe experimentation
-  without affecting production data.
+  Connect to Neon over Streamable HTTP with OAuth to manage PostgreSQL projects, branches and SQL queries. Neon
+  has deprecated its local npm package. The version and tools here describe the last local release, which takes
+  an API key after the start argument. Prefer the hosted connection to avoid exposing keys in process arguments.
 author:
   name: Neon
   github: neondatabase
 repository: https://github.com/neondatabase/mcp-server-neon
 transport:
+  - http-streaming
   - stdio
 category: Database
 tags:
@@ -20,76 +19,398 @@ tags:
   - branching
   - sql
   - migrations
-created_at: "2025-03-01T00:00:00.000Z"
-updated_at: "2026-05-26T00:00:00.000Z"
-tools:
-  - name: list_projects
-    description: List all Neon projects in the account.
-    input_schema:
-      type: object
-      properties: {}
-  - name: create_branch
-    description: Create a new database branch from an existing one for safe development.
-    input_schema:
-      type: object
-      properties:
-        project_id:
-          type: string
-          description: Neon project ID
-        parent_branch_id:
-          type: string
-          description: Branch to create from (defaults to main)
-        name:
-          type: string
-          description: Name for the new branch
-      required:
-        - project_id
-  - name: run_sql
-    description: Execute a SQL query against a Neon database branch.
-    input_schema:
-      type: object
-      properties:
-        project_id:
-          type: string
-          description: Neon project ID
-        branch_id:
-          type: string
-          description: Branch to run the query on
-        query:
-          type: string
-          description: SQL query to execute
-        database:
-          type: string
-          description: Database name (defaults to neondb)
-      required:
-        - project_id
-        - query
-  - name: get_connection_string
-    description: Get the connection string for a Neon database branch.
-    input_schema:
-      type: object
-      properties:
-        project_id:
-          type: string
-          description: Neon project ID
-        branch_id:
-          type: string
-          description: Branch ID
-        database:
-          type: string
-          description: Database name
-      required:
-        - project_id
+created_at: '2025-03-01T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@neondatabase/mcp-server-neon"
   command: npx
   args:
-    - "-y"
-    - "@neondatabase/mcp-server-neon"
-env_vars:
-  - name: NEON_API_KEY
-    description: Neon API key for authentication
-    required: true
+    - -y
+    - '@neondatabase/mcp-server-neon@0.6.5'
+    - start
+    - <YOUR_NEON_API_KEY>
+  npm: '@neondatabase/mcp-server-neon'
+  url: https://mcp.neon.tech/mcp
 license: MIT
-version: "0.3.0"
+version: 0.6.5
 stars: 1540
+tools:
+  - name: list_projects
+    description: List projects.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            cursor: {type: string}
+            limit: {type: number, default: 10}
+            search: {type: string}
+            org_id: {type: string}
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_organizations
+    description: Lists all organizations that the current user has access to.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            search: {type: string}
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_shared_projects
+    description: Lists projects that have been shared with the current user.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            cursor: {type: string}
+            limit: {type: number, default: 10}
+            search: {type: string}
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_project
+    description: Create a new Neon project.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            name: {type: string}
+            org_id: {type: string}
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_project
+    description: Delete a Neon project.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+          required: [projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: describe_project
+    description: Describes a Neon project.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+          required: [projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: run_sql
+    description: Execute a SQL statement in the selected Neon database.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            sql: {type: string}
+            projectId: {type: string}
+            branchId: {type: string}
+            databaseName: {type: string}
+          required: [sql, projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: run_sql_transaction
+    description: Run SQL transaction.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            sqlStatements:
+              type: array
+              items: {type: string}
+            projectId: {type: string}
+            branchId: {type: string}
+            databaseName: {type: string}
+          required: [sqlStatements, projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: describe_table_schema
+    description: Describe the schema of a table in a Neon database.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            tableName: {type: string}
+            projectId: {type: string}
+            branchId: {type: string}
+            databaseName: {type: string}
+          required: [tableName, projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_database_tables
+    description: Get all tables in a Neon database.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            branchId: {type: string}
+            databaseName: {type: string}
+          required: [projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: create_branch
+    description: Create a branch in a Neon project.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            branchName: {type: string}
+          required: [projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: prepare_database_migration
+    description: Prepare database migration.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            migrationSql: {type: string}
+            projectId: {type: string}
+            databaseName: {type: string}
+          required: [migrationSql, projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: complete_database_migration
+    description: Complete database migration.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            migrationId: {type: string}
+          required: [migrationId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: describe_branch
+    description: Get a tree view of all objects in a branch, including databases, schemas, tables, views, and functions.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            branchId: {type: string}
+            databaseName: {type: string}
+          required: [projectId, branchId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: delete_branch
+    description: Delete a branch from a Neon project.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            branchId: {type: string}
+          required: [projectId, branchId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: reset_from_parent
+    description: Resets a branch to match its parent's current state, effectively discarding all changes made on
+      the branch.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            branchIdOrName: {type: string}
+            preserveUnderName: {type: string}
+          required: [projectId, branchIdOrName]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: get_connection_string
+    description: Get a PostgreSQL connection string for a Neon database with all parameters being optional.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            branchId: {type: string}
+            computeId: {type: string}
+            databaseName: {type: string}
+            roleName: {type: string}
+          required: [projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: provision_neon_auth
+    description: Provisions authentication for a Neon project.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            database: {type: string}
+          required: [projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: explain_sql_statement
+    description: Describe the PostgreSQL query execution plan for a query of SQL statement by running EXPLAIN (ANAYLZE...)
+      in the database.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            sql: {type: string}
+            projectId: {type: string}
+            branchId: {type: string}
+            databaseName: {type: string}
+            analyze: {type: boolean, default: true}
+          required: [sql, projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: prepare_query_tuning
+    description: Prepare query tuning.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            sql: {type: string}
+            databaseName: {type: string}
+            projectId: {type: string}
+            roleName: {type: string}
+          required: [sql, databaseName, projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: complete_query_tuning
+    description: Complete a query tuning session by either applying the changes to the main branch or discarding
+      them.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            suggestedSqlStatements:
+              type: array
+              items: {type: string}
+            applyChanges: {type: boolean, default: false}
+            tuningId: {type: string}
+            databaseName: {type: string}
+            projectId: {type: string}
+            roleName: {type: string}
+            shouldDeleteTemporaryBranch: {type: boolean, default: true}
+            temporaryBranchId: {type: string}
+            branchId: {type: string}
+          required:
+            - suggestedSqlStatements
+            - tuningId
+            - databaseName
+            - projectId
+            - temporaryBranchId
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_slow_queries
+    description: List slow queries.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            branchId: {type: string}
+            databaseName: {type: string}
+            computeId: {type: string}
+            limit: {type: number, default: 10}
+            minExecutionTime: {type: number, default: 1000}
+          required: [projectId]
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#
+  - name: list_branch_computes
+    description: Lists compute endpoints for a project or specific branch.
+    input_schema:
+      type: object
+      properties:
+        params:
+          type: object
+          properties:
+            projectId: {type: string}
+            branchId: {type: string}
+          additionalProperties: false
+      required: [params]
+      additionalProperties: false
+      $schema: http://json-schema.org/draft-07/schema#

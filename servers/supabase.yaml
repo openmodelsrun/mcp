@@ -1,10 +1,9 @@
 id: supabase
 name: Supabase MCP Server
 description: >
-  Official Supabase MCP server for database and backend integration. Enables AI agents
-  to query PostgreSQL databases, manage tables and schemas, handle authentication users,
-  interact with storage buckets, and invoke edge functions. Provides full access to
-  Supabase project management including migrations and type generation.
+  Supabase’s MCP server lists projects, inspects Postgres tables and migrations, runs read-only SQL and retrieves
+  logs. This launch enables --read-only. To limit access to one project, append --project-ref followed by its reference.
+  Tool availability varies with the selected project and feature groups.
 author:
   name: Supabase
   github: supabase
@@ -19,73 +18,274 @@ tags:
   - backend
   - authentication
   - storage
-created_at: "2025-03-20T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
-tools:
-  - name: execute_sql
-    description: Execute a SQL query against the Supabase PostgreSQL database.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: SQL query to execute
-        params:
-          type: array
-          description: Query parameters for parameterized queries
-      required:
-        - query
-  - name: list_tables
-    description: List all tables in the database with their schemas and row counts.
-    input_schema:
-      type: object
-      properties:
-        schema:
-          type: string
-          description: Schema name (default public)
-  - name: get_table_schema
-    description: Get the column definitions and constraints for a specific table.
-    input_schema:
-      type: object
-      properties:
-        table:
-          type: string
-          description: Table name
-        schema:
-          type: string
-          description: Schema name (default public)
-      required:
-        - table
-  - name: manage_storage
-    description: Upload, download, or list files in Supabase Storage buckets.
-    input_schema:
-      type: object
-      properties:
-        action:
-          type: string
-          description: Action to perform (list, upload, download, delete)
-        bucket:
-          type: string
-          description: Storage bucket name
-        path:
-          type: string
-          description: File path within the bucket
-      required:
-        - action
-        - bucket
+created_at: '2025-03-20T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@supabase/mcp-server"
   command: npx
   args:
-    - "-y"
-    - "@supabase/mcp-server"
+    - -y
+    - '@supabase/mcp-server-supabase@0.23.0'
+    - --read-only
+  npm: '@supabase/mcp-server-supabase'
 env_vars:
-  - name: SUPABASE_URL
-    description: Supabase project URL
-    required: true
-  - name: SUPABASE_SERVICE_ROLE_KEY
-    description: Supabase service role key for admin access
+  - name: SUPABASE_ACCESS_TOKEN
+    description: Supabase personal access token for the management API
     required: true
 license: Apache-2.0
-version: "0.3.0"
+version: 0.23.0
 stars: 2706
+tools:
+  - name: search_docs
+    description: Search the Supabase documentation using GraphQL.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        graphql_query: {type: string}
+      required: [graphql_query]
+      additionalProperties: false
+  - name: list_organizations
+    description: Lists all organizations that the user is a member of.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: get_organization
+    description: Gets details for an organization.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+      required: [id]
+      additionalProperties: false
+  - name: list_projects
+    description: Lists all Supabase projects for the user.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: get_project
+    description: Gets details for a Supabase project.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+      required: [id]
+      additionalProperties: false
+  - name: get_cost
+    description: Gets the cost of creating a new project or branch.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [project, branch]
+        organization_id: {type: string}
+      required: [type, organization_id]
+      additionalProperties: false
+  - name: confirm_cost
+    description: Returns a confirmation ID for the cost of a new project or branch returned by get_cost.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [project, branch]
+        recurrence:
+          type: string
+          enum: [hourly, monthly]
+        amount: {type: number}
+      required: [type, recurrence, amount]
+      additionalProperties: false
+  - name: list_tables
+    description: Lists all tables in one or more schemas.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        schemas:
+          default: [public]
+          type: array
+          items: {type: string}
+        verbose: {default: false, type: boolean}
+      required: [project_id, schemas, verbose]
+      additionalProperties: false
+  - name: list_extensions
+    description: Lists all extensions in the database.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+      required: [project_id]
+      additionalProperties: false
+  - name: list_migrations
+    description: Lists all migrations in the database.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+      required: [project_id]
+      additionalProperties: false
+  - name: execute_sql
+    description: Executes raw SQL in the Postgres database.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        query: {type: string}
+      required: [project_id, query]
+      additionalProperties: false
+  - name: query_logs
+    description: Query logs.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        sql: {type: string, minLength: 1}
+        iso_timestamp_start:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+        iso_timestamp_end:
+          type: string
+          format: date-time
+          pattern: ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))T(?:(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|([+-](?:[01]\d|2[0-3]):[0-5]\d)))$
+      required: [project_id, sql]
+      additionalProperties: false
+  - name: get_issues
+    description: Get issues.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        type:
+          default: all
+          type: string
+          enum: [all, security, performance, health]
+        severity:
+          default: info
+          type: string
+          enum: [info, warning, critical]
+        issue_ids:
+          minItems: 1
+          type: array
+          items: {type: string}
+      required: [project_id, type, severity]
+      additionalProperties: false
+  - name: get_advisors
+    description: Planned for future deprecation.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        type:
+          type: string
+          enum: [security, performance, health]
+      required: [project_id, type]
+      additionalProperties: false
+  - name: get_project_url
+    description: Gets the API URL for a project.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+      required: [project_id]
+      additionalProperties: false
+  - name: get_publishable_keys
+    description: Get publishable keys.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+      required: [project_id]
+      additionalProperties: false
+  - name: generate_typescript_types
+    description: Generates TypeScript types for a project.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        schemas:
+          minItems: 1
+          type: array
+          items: {type: string, minLength: 1}
+      required: [project_id]
+      additionalProperties: false
+  - name: list_edge_functions
+    description: Lists all Edge Functions in a Supabase project.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+      required: [project_id]
+      additionalProperties: false
+  - name: get_edge_function
+    description: Retrieves file contents for an Edge Function in a Supabase project.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        function_slug: {type: string}
+      required: [project_id, function_slug]
+      additionalProperties: false
+  - name: list_branches
+    description: Lists all development branches of a Supabase project.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+      required: [project_id]
+      additionalProperties: false
+  - name: list_notebooks
+    description: Lists the notebooks in a Supabase project.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+      required: [project_id]
+      additionalProperties: false
+  - name: get_notebook
+    description: Gets a notebook from a Supabase project, including its cells.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        notebook_id: {type: string}
+      required: [project_id, notebook_id]
+      additionalProperties: false
+  - name: run_notebook
+    description: Runs up to 50 database and log query cells in a notebook, in notebook order, and returns each cell's
+      rows, error, or skipped reason with its cell_id.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        project_id: {type: string}
+        notebook_id: {type: string}
+        cells:
+          type: array
+          items: {type: string}
+        expected_updated_at: {type: string}
+      required: [project_id, notebook_id, expected_updated_at]
+      additionalProperties: false

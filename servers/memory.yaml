@@ -1,10 +1,9 @@
 id: memory
 name: Memory MCP Server
 description: >
-  Provides persistent memory capabilities through a knowledge graph stored in a local
-  JSON file. Enables AI agents to create, read, update, and delete entities and their
-  relationships. Useful for maintaining context across conversations, storing user
-  preferences, and building structured knowledge bases that persist between sessions.
+  Provides persistent memory capabilities through a knowledge graph stored in a local JSON file. Enables AI agents
+  to create, read, update, and delete entities and their relationships. Useful for maintaining context across conversations,
+  storing user preferences, and building structured knowledge bases that persist between sessions.
 author:
   name: Anthropic
   github: modelcontextprotocol
@@ -18,90 +17,144 @@ tags:
   - persistence
   - context
   - entities
-created_at: "2024-11-25T00:00:00.000Z"
-updated_at: "2026-01-27T00:00:00.000Z"
+created_at: '2024-11-25T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
+install:
+  command: npx
+  args:
+    - -y
+    - '@modelcontextprotocol/server-memory@2.2.5'
+  npm: '@modelcontextprotocol/server-memory'
+env_vars: []
+license: Apache-2.0
+version: 2.2.5
+stars: 86206
 tools:
   - name: create_entities
-    description: Create multiple new entities in the knowledge graph with their types and observations.
+    description: Create multiple new entities in the knowledge graph.
     input_schema:
       type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
       properties:
         entities:
           type: array
           items:
             type: object
             properties:
-              name:
-                type: string
-              entityType:
-                type: string
+              name: {type: string}
+              entityType: {type: string}
               observations:
                 type: array
-                items:
-                  type: string
-          description: Array of entities to create
-      required:
-        - entities
+                items: {type: string}
+            required: [name, entityType, observations]
+      required: [entities]
   - name: create_relations
-    description: Create relationships between existing entities in the knowledge graph.
+    description: Create multiple new relations between entities in the knowledge graph.
     input_schema:
       type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
       properties:
         relations:
           type: array
           items:
             type: object
             properties:
-              from:
-                type: string
-              to:
-                type: string
-              relationType:
-                type: string
-          description: Array of relations to create
-      required:
-        - relations
-  - name: search_nodes
-    description: Search for entities in the knowledge graph by name or observation content.
+              from: {type: string}
+              to: {type: string}
+              relationType: {type: string}
+            required: [from, to, relationType]
+      required: [relations]
+  - name: add_observations
+    description: Add new observations to existing entities in the knowledge graph.
     input_schema:
       type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
       properties:
-        query:
-          type: string
-          description: Search query to match against entity names and observations
-      required:
-        - query
-  - name: open_nodes
-    description: Retrieve specific entities by their exact names from the knowledge graph.
-    input_schema:
-      type: object
-      properties:
-        names:
+        observations:
           type: array
           items:
-            type: string
-          description: Array of entity names to retrieve
-      required:
-        - names
+            type: object
+            properties:
+              entityName: {type: string}
+              contents:
+                type: array
+                items: {type: string}
+            required: [entityName, contents]
+      required: [observations]
   - name: delete_entities
-    description: Remove entities and their associated relations from the knowledge graph.
+    description: Delete whole entities from the knowledge graph, together with every relation that points to or
+      from them and all their observations.
     input_schema:
       type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
       properties:
         entityNames:
           type: array
+          items: {type: string}
+      required: [entityNames]
+  - name: delete_observations
+    description: Delete specific observations from entities in the knowledge graph.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        deletions:
+          type: array
           items:
-            type: string
-          description: Names of entities to delete
-      required:
-        - entityNames
-install:
-  npm: "@modelcontextprotocol/server-memory"
-  command: npx
-  args:
-    - "-y"
-    - "@modelcontextprotocol/server-memory"
-env_vars: []
-license: Apache-2.0
-version: "2026.1.26"
-stars: 86206
+            type: object
+            properties:
+              entityName: {type: string}
+              observations:
+                type: array
+                items: {type: string}
+            required: [entityName, observations]
+      required: [deletions]
+  - name: delete_relations
+    description: Delete specific relations (from, to, relationType) from the knowledge graph and keep the entities
+      they connect.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        relations:
+          type: array
+          items:
+            type: object
+            properties:
+              from: {type: string}
+              to: {type: string}
+              relationType: {type: string}
+            required: [from, to, relationType]
+      required: [relations]
+  - name: read_graph
+    description: Read the knowledge graph.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        entityTypes:
+          minItems: 1
+          type: array
+          items: {type: string}
+        observationLimit: {type: integer, minimum: 0, maximum: 9007199254740991}
+  - name: search_nodes
+    description: Search the knowledge graph for entities whose name, type or observations contain the query (case-insensitive).
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        query: {type: string, maxLength: 2048}
+        limit: {type: integer, minimum: 1, maximum: 9007199254740991}
+        observationLimit: {type: integer, minimum: 0, maximum: 9007199254740991}
+      required: [query]
+  - name: open_nodes
+    description: Retrieve specific entities by their exact names, with every relation that touches one of them.
+    input_schema:
+      type: object
+      $schema: https://json-schema.org/draft/2020-12/schema
+      properties:
+        names:
+          type: array
+          items: {type: string}
+        observationLimit: {type: integer, minimum: 0, maximum: 9007199254740991}
+      required: [names]

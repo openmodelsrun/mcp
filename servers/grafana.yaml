@@ -1,11 +1,10 @@
 id: grafana
 name: Grafana MCP Server
 description: >
-  MCP server for Grafana's observability platform. Enables AI agents to query metrics
-  from Prometheus, search and analyze logs from Loki, query traces, list and manage
-  dashboards, and investigate incidents. Useful for debugging production issues,
-  building monitoring dashboards, and performing root cause analysis with AI assistance
-  across the full Grafana LGTM stack.
+  MCP server for Grafana's observability platform. Enables AI agents to query metrics from Prometheus, search and
+  analyze logs from Loki, query traces, list and manage dashboards, and investigate incidents. Useful for debugging
+  production issues, building monitoring dashboards, and performing root cause analysis with AI assistance across
+  the full Grafana LGTM stack.
 author:
   name: Grafana Labs
   github: grafana
@@ -23,79 +22,1315 @@ tags:
   - metrics
   - logs
   - alerting
-created_at: "2025-03-15T00:00:00.000Z"
-updated_at: "2026-05-26T00:00:00.000Z"
-tools:
-  - name: query_prometheus
-    description: Execute a PromQL query against Prometheus datasource.
-    input_schema:
-      type: object
-      properties:
-        expr:
-          type: string
-          description: PromQL expression to evaluate
-        start:
-          type: string
-          description: Start time (ISO 8601 or relative like 'now-1h')
-        end:
-          type: string
-          description: End time (ISO 8601 or 'now')
-        step:
-          type: string
-          description: Query resolution step (e.g., '15s', '1m')
-      required:
-        - expr
-  - name: query_loki
-    description: Execute a LogQL query against Loki datasource.
-    input_schema:
-      type: object
-      properties:
-        expr:
-          type: string
-          description: LogQL expression to query logs
-        start:
-          type: string
-          description: Start time for the query range
-        end:
-          type: string
-          description: End time for the query range
-        limit:
-          type: integer
-          description: Maximum number of log lines to return
-      required:
-        - expr
-  - name: list_dashboards
-    description: List all Grafana dashboards with optional search filter.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Search query to filter dashboards
-        tag:
-          type: string
-          description: Filter by dashboard tag
-  - name: list_alerts
-    description: List active and pending alert rules.
-    input_schema:
-      type: object
-      properties:
-        state:
-          type: string
-          enum: ["firing", "pending", "inactive"]
-          description: Filter alerts by state
+created_at: '2025-03-15T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  command: go
+  command: uvx
   args:
-    - "run"
-    - "github.com/grafana/mcp-grafana@latest"
+    - mcp-grafana==2.10.0
+  pip: mcp-grafana
 env_vars:
   - name: GRAFANA_URL
-    description: Grafana instance URL (e.g., http://localhost:3000)
+    description: Base URL of the Grafana instance
     required: true
-  - name: GRAFANA_API_KEY
-    description: Grafana API key or service account token
+  - name: GRAFANA_SERVICE_ACCOUNT_TOKEN
+    description: Grafana service account token with the required permissions
     required: true
 license: Apache-2.0
-version: "0.4.2"
+version: 2.10.0
 stars: 2100
+tools:
+  - name: add_activity_to_incident
+    description: Add a note (userNote activity) to an existing incident's timeline using its ID.
+    input_schema:
+      type: object
+      properties:
+        body: {type: string}
+        eventTime: {type: string}
+        incidentId: {type: string}
+      required: [incidentId, body]
+      additionalProperties: false
+  - name: alerting_manage_routing
+    description: Manage Grafana alerting routing configuration, including notification policies, contact points
+      and time intervals.
+    input_schema:
+      type: object
+      properties:
+        contact_point_title: {type: string}
+        datasource_uid: {type: string}
+        limit: {type: integer}
+        name: {type: string}
+        operation:
+          type: string
+          enum:
+            - get_notification_policies
+            - get_contact_points
+            - get_contact_point
+            - get_time_intervals
+            - get_time_interval
+        time_interval_name: {type: string}
+      required: [operation]
+      additionalProperties: false
+  - name: alerting_routing_write
+    description: Create Grafana-managed contact points for alert notifications using operation 'create_contact_point'.
+    input_schema:
+      type: object
+      properties:
+        datasource_uid: {type: string}
+        disable_provenance: {type: boolean}
+        disable_resolve_message: {type: boolean}
+        managed_by:
+          type: string
+          enum: [grafana, datasource]
+          default: grafana
+        name: {type: string}
+        operation:
+          type: string
+          enum: [create_contact_point]
+        settings: {type: object}
+        type: {type: string}
+        uid: {type: string}
+      required: [operation, name, type, settings]
+      additionalProperties: false
+  - name: alerting_rules_read
+    description: List and inspect Grafana alert rules with filtering capabilities.
+    input_schema:
+      type: object
+      properties:
+        cursor: {type: string}
+        datasource_uid: {type: string}
+        folder_uid: {type: string}
+        label_selectors:
+          items: {type: string}
+          type: array
+        limit_alerts: {type: integer}
+        matchers:
+          items: {type: string}
+          type: array
+        operation:
+          type: string
+          enum: [list, get, versions]
+        rule_group: {type: string}
+        rule_limit: {type: integer, default: 200}
+        rule_type:
+          type: string
+          enum: [alerting, recording]
+        rule_uid: {type: string}
+        search_folder: {type: string}
+        search_rule_name: {type: string}
+        states:
+          items: {type: string}
+          type: array
+      required: [operation]
+      additionalProperties: false
+  - name: alerting_rules_write
+    description: Create, update, and delete Grafana alert rules.
+    input_schema:
+      type: object
+      properties:
+        annotations:
+          additionalProperties: {type: string}
+          type: object
+        condition: {type: string}
+        data:
+          items: {type: object}
+          type: array
+        datasource_uid: {type: string}
+        disable_provenance: {type: boolean}
+        evaluation_interval: {type: string}
+        exec_err_state:
+          type: string
+          enum: [OK, Alerting, Error]
+        expression: {type: string}
+        folder_uid: {type: string}
+        for: {type: string}
+        is_paused: {type: boolean}
+        keep_firing_for: {type: string}
+        labels:
+          additionalProperties: {type: string}
+          type: object
+        managed_by:
+          type: string
+          enum: [grafana, datasource]
+          default: grafana
+        missing_series_evals_to_resolve: {type: integer}
+        namespace: {type: string}
+        no_data_state:
+          type: string
+          enum: [Alerting, NoData, OK]
+        notification_settings: {type: object}
+        operation:
+          type: string
+          enum: [create, update, delete]
+        org_id: {type: integer}
+        record: {type: object}
+        rule_group: {type: string}
+        rule_uid: {type: string}
+        title: {type: string}
+      required: [operation]
+      additionalProperties: false
+  - name: alerting_silences_read
+    description: List and inspect Grafana alerting silences and notification groups from the built-in Alertmanager.
+    input_schema:
+      type: object
+      properties:
+        active: {type: boolean}
+        filter:
+          items: {type: string}
+          type: array
+        group_limit: {type: integer}
+        inhibited: {type: boolean}
+        limit_alerts: {type: integer}
+        matchers:
+          items:
+            properties:
+              name: {type: string}
+              value: {type: string}
+              isRegex: {type: boolean}
+              isEqual: {type: boolean}
+            type: object
+            required: [name, value]
+          type: array
+        operation:
+          type: string
+          enum: [list_notification_groups, list, get]
+        receiver: {type: string}
+        rule_uid: {type: string}
+        silence_id: {type: string}
+        silenced: {type: boolean}
+      required: [operation]
+      additionalProperties: false
+  - name: alerting_silences_write
+    description: Create, update, and delete Grafana alerting silences.
+    input_schema:
+      type: object
+      properties:
+        comment: {type: string}
+        created_by: {type: string}
+        ends_at: {type: string}
+        matchers:
+          items:
+            properties:
+              name: {type: string}
+              value: {type: string}
+              isRegex: {type: boolean}
+              isEqual: {type: boolean}
+            type: object
+            required: [name, value]
+          type: array
+        operation:
+          type: string
+          enum: [create, update, delete]
+        silence_id: {type: string}
+        starts_at: {type: string}
+      required: [operation]
+      additionalProperties: false
+  - name: analyze_loki_labels
+    description: Audits a Loki label strategy and optionally diagnoses query performance.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endRfc3339: {type: string}
+        expectedBaseLabels:
+          items: {type: string}
+          type: array
+        labels:
+          items:
+            properties:
+              name: {type: string}
+              uniqueValues: {type: integer}
+              sampleValues:
+                items: {type: string}
+                type: array
+              unbounded: {type: boolean}
+              usedInQueries: {type: string}
+              valueKind: {type: string}
+            type: object
+            required: [name]
+          type: array
+        maxLabels: {type: integer}
+        perfMetrics:
+          properties:
+            queueTimeSec: {type: number}
+            chunkRefsFetchTimeSec: {type: number}
+            storeChunksDownloadTimeSec: {type: number}
+            executionTimeSec: {type: number}
+            totalBytes: {type: integer}
+            cacheChunkReqs: {type: integer}
+            totalLines: {type: integer}
+            postFilterLines: {type: integer}
+          type: object
+        selector: {type: string}
+        startRfc3339: {type: string}
+      additionalProperties: false
+  - name: check_datasources_health
+    description: Check datasource health.
+    input_schema:
+      type: object
+      properties:
+        offset: {type: integer, default: 0}
+        type: {type: string}
+        uids:
+          items: {type: string}
+          type: array
+      additionalProperties: false
+  - name: create_annotation
+    description: Create a new annotation on a dashboard or panel.
+    input_schema:
+      type: object
+      properties:
+        dashboardUid: {type: string}
+        data: {type: object}
+        format:
+          type: string
+          enum: [graphite]
+        graphiteData: {type: string}
+        panelId: {type: integer}
+        tags:
+          items: {type: string}
+          type: array
+        text: {type: string}
+        time: {type: integer}
+        timeEnd: {type: integer}
+        what: {type: string}
+        when: {type: integer}
+      additionalProperties: false
+  - name: create_datasource
+    description: Create a datasource in two steps.
+    input_schema:
+      type: object
+      properties:
+        access: {type: string}
+        basicAuth: {type: boolean}
+        database: {type: string}
+        fields: {type: object}
+        isDefault: {type: boolean}
+        name: {type: string}
+        schemaReviewed: {type: boolean}
+        type: {type: string}
+        url: {type: string}
+        withCredentials: {type: boolean}
+      required: [type]
+      additionalProperties: false
+  - name: create_folder
+    description: Create a Grafana folder.
+    input_schema:
+      type: object
+      properties:
+        parentUid: {type: string}
+        title: {type: string}
+        uid: {type: string}
+      required: [title]
+      additionalProperties: false
+  - name: create_incident
+    description: Create a new Grafana incident.
+    input_schema:
+      type: object
+      properties:
+        attachCaption: {type: string}
+        attachUrl: {type: string}
+        customFields:
+          items:
+            properties:
+              field: {type: string}
+              values:
+                items: {type: string}
+                type: array
+            type: object
+            required: [field]
+          type: array
+        isDrill: {type: boolean}
+        labels:
+          items:
+            properties:
+              key: {type: string}
+              label: {type: string}
+              description: {type: string}
+              colorHex: {type: string}
+            type: object
+          type: array
+        roomPrefix: {type: string}
+        severity: {type: string}
+        status: {type: string}
+        title: {type: string}
+      required: [title, severity, roomPrefix]
+      additionalProperties: false
+  - name: create_snapshot
+    description: Create a Grafana snapshot from a full dashboard payload.
+    input_schema:
+      type: object
+      properties:
+        dashboard: {type: object}
+        deleteKey: {type: string}
+        expires: {type: integer}
+        external: {type: boolean}
+        key: {type: string}
+        name: {type: string}
+      required: [dashboard]
+      additionalProperties: false
+  - name: delete_annotation
+    description: Permanently delete an annotation by ID.
+    input_schema:
+      type: object
+      properties:
+        id: {type: integer}
+      required: [id]
+      additionalProperties: false
+  - name: delete_snapshot
+    description: Delete a Grafana snapshot by snapshot key.
+    input_schema:
+      type: object
+      properties:
+        key: {type: string}
+      required: [key]
+      additionalProperties: false
+  - name: diff_tempo_traces
+    description: Compare two complete traces.
+    input_schema:
+      type: object
+      properties:
+        base_end: {type: string}
+        base_start: {type: string}
+        base_trace_id: {type: string}
+        compare_end: {type: string}
+        compare_start: {type: string}
+        compare_trace_id: {type: string}
+        datasourceUid: {type: string}
+        format:
+          type: string
+          enum: [trace-summary-v0-composed, trace-summary-v0-native, trace-patch-v0]
+          default: trace-summary-v0-composed
+      required: [base_trace_id, compare_trace_id]
+      additionalProperties: false
+  - name: generate_deeplink
+    description: Generate deeplink URLs for Grafana resources.
+    input_schema:
+      type: object
+      properties:
+        dashboardUid: {type: string}
+        datasourceUid: {type: string}
+        panelId: {type: integer}
+        provisioningPreview:
+          properties:
+            repo: {type: string}
+            path: {type: string}
+            ref: {type: string}
+            pullRequestUrl: {type: string}
+          type: object
+          required: [repo, path]
+        queries:
+          items: {type: object}
+          type: array
+        queryParams:
+          additionalProperties:
+            oneOf:
+              - {type: string}
+              - items: {type: string}
+                type: array
+          type: object
+        resourceType: {type: string}
+        shorten: {type: boolean}
+        timeRange:
+          properties:
+            from: {type: string}
+            to: {type: string}
+          type: object
+      required: [resourceType]
+      additionalProperties: false
+  - name: get_alert_group
+    description: Get a specific alert group from Grafana OnCall by its ID.
+    input_schema:
+      type: object
+      properties:
+        alertGroupId: {type: string}
+      required: [alertGroupId]
+      additionalProperties: false
+  - name: get_annotation_tags
+    description: Returns annotation tags with optional filtering by tag name.
+    input_schema:
+      type: object
+      properties:
+        limit: {type: integer, minimum: 1}
+        tag: {type: string}
+      additionalProperties: false
+  - name: get_annotations
+    description: Fetch Grafana annotations using filters such as dashboard UID, time range and tags.
+    input_schema:
+      type: object
+      properties:
+        alertUid: {type: string}
+        dashboardUid: {type: string}
+        from: {type: integer}
+        limit: {type: integer}
+        matchAny: {type: boolean}
+        panelId: {type: integer}
+        tags:
+          items: {type: string}
+          type: array
+        to: {type: integer}
+        type: {type: string}
+        userId: {type: integer}
+      additionalProperties: false
+  - name: get_assertions
+    description: Get assertion summary for a given entity with its type, name, env, site, namespace, and a time
+      range.
+    input_schema:
+      type: object
+      properties:
+        endTime: {type: string}
+        entityName: {type: string}
+        entityType: {type: string}
+        env: {type: string}
+        namespace: {type: string}
+        site: {type: string}
+        startTime: {type: string}
+      required: [startTime, endTime]
+      additionalProperties: false
+  - name: get_chart_options
+    description: List the options of one chart.
+    input_schema:
+      type: object
+      properties:
+        advanced: {type: boolean, default: false}
+        type: {type: string, minLength: 1}
+      required: [type]
+      additionalProperties: false
+  - name: get_current_oncall_users
+    description: Get the list of users currently on-call for a specific Grafana OnCall schedule ID.
+    input_schema:
+      type: object
+      properties:
+        scheduleId: {type: string}
+      required: [scheduleId]
+      additionalProperties: false
+  - name: get_dashboard_by_uid
+    description: Retrieves the complete dashboard, including panels, variables, and settings, for a specific dashboard
+      identified by its UID.
+    input_schema:
+      type: object
+      properties:
+        uid: {type: string}
+        version: {type: integer, minimum: 1}
+      required: [uid]
+      additionalProperties: false
+  - name: get_dashboard_panel_queries
+    description: Retrieve panel queries from a Grafana dashboard.
+    input_schema:
+      type: object
+      properties:
+        end: {type: string}
+        panelId: {type: integer}
+        start: {type: string}
+        uid: {type: string}
+        variables:
+          additionalProperties: {type: string}
+          type: object
+      required: [uid]
+      additionalProperties: false
+  - name: get_dashboard_property
+    description: Get specific parts of a dashboard using JSONPath expressions to minimize context window usage.
+    input_schema:
+      type: object
+      properties:
+        jsonPath: {type: string}
+        uid: {type: string}
+      required: [uid, jsonPath]
+      additionalProperties: false
+  - name: get_dashboard_summary
+    description: Get a compact summary of a dashboard including title, panel count, panel types, variables, and
+      other metadata without the full JSON.
+    input_schema:
+      type: object
+      properties:
+        uid: {type: string}
+      required: [uid]
+      additionalProperties: false
+  - name: get_datasource
+    description: Retrieves detailed information about a specific datasource by UID or name.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        uid: {type: string}
+      additionalProperties: false
+  - name: get_doc
+    description: Fetch a Grafana documentation page.
+    input_schema:
+      type: object
+      properties:
+        limit: {type: integer}
+        offset: {type: integer}
+        outline_only: {type: boolean}
+        section: {type: string}
+        url: {type: string}
+      required: [url]
+      additionalProperties: false
+  - name: get_incident
+    description: Get a single incident by ID.
+    input_schema:
+      type: object
+      properties:
+        id: {type: string}
+      required: [id]
+      additionalProperties: false
+  - name: get_oncall_shift
+    description: Get detailed information for a specific Grafana OnCall shift using its ID.
+    input_schema:
+      type: object
+      properties:
+        shiftId: {type: string}
+      required: [shiftId]
+      additionalProperties: false
+  - name: get_panel_image
+    description: Export a static PNG of a Grafana dashboard panel, full dashboard or Explore view.
+    input_schema:
+      type: object
+      properties:
+        dashboardUid: {type: string}
+        explore:
+          properties:
+            datasourceUid: {type: string}
+            queries:
+              items: {type: object}
+              type: array
+          type: object
+          required: [datasourceUid]
+        height: {type: integer}
+        panelId: {type: integer}
+        provisioningPreview:
+          properties:
+            repo: {type: string}
+            path: {type: string}
+            ref: {type: string}
+          type: object
+          required: [repo, path]
+        scale: {type: integer}
+        theme: {type: string}
+        timeRange:
+          properties:
+            from: {type: string}
+            to: {type: string}
+          type: object
+        timeout: {type: integer}
+        variables:
+          additionalProperties:
+            oneOf:
+              - {type: string}
+              - items: {type: string}
+                type: array
+          type: object
+        width: {type: integer}
+      additionalProperties: false
+  - name: get_plugin
+    description: Check whether a Grafana plugin is installed and retrieve its details (name, version, type, enabled
+      status).
+    input_schema:
+      type: object
+      properties:
+        pluginId: {type: string}
+      required: [pluginId]
+      additionalProperties: false
+  - name: get_query_schema
+    description: Get query schema.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        type: {type: string}
+      required: [datasourceUid]
+      additionalProperties: false
+  - name: get_snapshot
+    description: Get a Grafana snapshot by key, including snapshot metadata and dashboard payload.
+    input_schema:
+      type: object
+      properties:
+        key: {type: string}
+      required: [key]
+      additionalProperties: false
+  - name: get_tempo_trace
+    description: Retrieve a specific trace by ID.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        end: {type: string}
+        focus_span_id: {type: string}
+        start: {type: string}
+        trace_id: {type: string}
+      required: [trace_id]
+      additionalProperties: false
+  - name: get_tempo_traceql_docs
+    description: Retrieve TraceQL reference documentation with examples, covering attribute filters, aggregates,
+      structural operators, and metrics queries.
+    input_schema:
+      type: object
+      properties:
+        topic:
+          type: string
+          enum: [basic, aggregates, structural, metrics]
+      required: [topic]
+      additionalProperties: false
+  - name: grafana_api_request
+    description: Make an authenticated HTTP request to the Grafana API.
+    input_schema:
+      type: object
+      properties:
+        body: {type: string}
+        endpoint: {type: string}
+        headers:
+          additionalProperties: {type: string}
+          type: object
+        jq: {type: string}
+        method:
+          type: string
+          enum: [GET, POST, PUT, PATCH, DELETE]
+      required: [endpoint]
+      additionalProperties: false
+  - name: install_plugin
+    description: Install a Grafana plugin by its plugin ID.
+    input_schema:
+      type: object
+      properties:
+        pluginId: {type: string}
+        version: {type: string}
+      required: [pluginId]
+      additionalProperties: false
+  - name: list_alert_groups
+    description: List alert groups from Grafana OnCall with filtering options.
+    input_schema:
+      type: object
+      properties:
+        id: {type: string}
+        integrationId: {type: string}
+        labels:
+          items: {type: string}
+          type: array
+        name: {type: string}
+        page: {type: integer}
+        routeId: {type: string}
+        startedAt: {type: string}
+        state: {type: string}
+        teamId: {type: string}
+      additionalProperties: false
+  - name: list_dashboard_versions
+    description: List saved versions of a Grafana dashboard.
+    input_schema:
+      type: object
+      properties:
+        limit: {type: integer, minimum: 1}
+        start: {type: integer, minimum: 1}
+        uid: {type: string}
+      required: [uid]
+      additionalProperties: false
+  - name: list_datasources
+    description: List all configured datasources in Grafana.
+    input_schema:
+      type: object
+      properties:
+        limit: {type: integer, default: 50}
+        name: {type: string}
+        offset: {type: integer, default: 0}
+        type: {type: string}
+      additionalProperties: false
+  - name: list_incident_custom_fields
+    description: List the custom fields configured for Grafana incidents, including their type and, for select fields,
+      the options that may be chosen.
+    input_schema:
+      type: object
+      properties:
+        includeArchived: {type: boolean}
+      additionalProperties: false
+  - name: list_incidents
+    description: List Grafana incidents.
+    input_schema:
+      type: object
+      properties:
+        cursor: {type: string}
+        drill: {type: boolean}
+        includeCustomFields: {type: boolean}
+        limit: {type: integer, default: 10}
+        status: {type: string}
+      additionalProperties: false
+  - name: list_loki_label_names
+    description: Lists all available label/field names (keys) found in logs within a specified Loki or VictoriaLogs
+      datasource and time range.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endRfc3339: {type: string}
+        matcher: {type: string}
+        startRfc3339: {type: string}
+      additionalProperties: false
+  - name: list_loki_label_values
+    description: Retrieves all unique values associated with a specific labelName within a Loki or VictoriaLogs
+      datasource and time range.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endRfc3339: {type: string}
+        labelName: {type: string}
+        matcher: {type: string}
+        startRfc3339: {type: string}
+      required: [labelName]
+      additionalProperties: false
+  - name: list_oncall_escalation_chains
+    description: List Grafana OnCall escalation chains, optionally filtered by name.
+    input_schema:
+      type: object
+      properties:
+        chainId: {type: string}
+        name: {type: string}
+        page: {type: integer}
+      additionalProperties: false
+  - name: list_oncall_integrations
+    description: List Grafana OnCall integrations, optionally filtered by name.
+    input_schema:
+      type: object
+      properties:
+        integrationId: {type: string}
+        name: {type: string}
+        page: {type: integer}
+      additionalProperties: false
+  - name: list_oncall_outgoing_webhooks
+    description: List Grafana OnCall outgoing webhooks, optionally filtered by name.
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        page: {type: integer}
+      additionalProperties: false
+  - name: list_oncall_schedules
+    description: List Grafana OnCall schedules, optionally filtering by team ID.
+    input_schema:
+      type: object
+      properties:
+        page: {type: integer}
+        scheduleId: {type: string}
+        teamId: {type: string}
+      additionalProperties: false
+  - name: list_oncall_teams
+    description: List teams configured in Grafana OnCall.
+    input_schema:
+      type: object
+      properties:
+        page: {type: integer}
+      additionalProperties: false
+  - name: list_oncall_users
+    description: List users from Grafana OnCall.
+    input_schema:
+      type: object
+      properties:
+        page: {type: integer}
+        userId: {type: string}
+        username: {type: string}
+      additionalProperties: false
+  - name: list_prometheus_label_names
+    description: List label names in a PromQL-compatible datasource (Prometheus, Thanos, Mimir, Cloud Monitoring,
+      etc.).
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endRfc3339: {type: string}
+        limit: {type: integer, default: 100}
+        matches:
+          items:
+            oneOf:
+              - {type: string}
+              - properties:
+                  filters:
+                    items:
+                      properties:
+                        name: {type: string}
+                        value: {type: string}
+                        type: {type: string}
+                      type: object
+                      required: [name, value, type]
+                    type: array
+                type: object
+          type: array
+        projectName: {type: string}
+        startRfc3339: {type: string}
+      additionalProperties: false
+  - name: list_prometheus_label_values
+    description: Gets the values for a specific label name in a PromQL-compatible datasource (Prometheus, Thanos,
+      Mimir, Cloud Monitoring, etc.).
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endRfc3339: {type: string}
+        labelName: {type: string}
+        limit: {type: integer, default: 100}
+        matches:
+          items:
+            oneOf:
+              - {type: string}
+              - properties:
+                  filters:
+                    items:
+                      properties:
+                        name: {type: string}
+                        value: {type: string}
+                        type: {type: string}
+                      type: object
+                      required: [name, value, type]
+                    type: array
+                type: object
+          type: array
+        projectName: {type: string}
+        startRfc3339: {type: string}
+      required: [labelName]
+      additionalProperties: false
+  - name: list_prometheus_metric_metadata
+    description: List Prometheus metric metadata.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        limit: {type: integer, default: 10}
+        limitPerMetric: {type: integer}
+        metric: {type: string}
+        projectName: {type: string}
+      additionalProperties: false
+  - name: list_prometheus_metric_names
+    description: Lists metric names in a PromQL-compatible datasource (Prometheus, Thanos, Mimir, Cloud Monitoring,
+      etc.).
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endRfc3339: {type: string}
+        limit: {type: integer, default: 10}
+        page: {type: integer, default: 1}
+        projectName: {type: string}
+        regex: {type: string}
+        startRfc3339: {type: string}
+      additionalProperties: false
+  - name: list_provisioning_repositories
+    description: List provisioning repositories (e.g. git-sync sources) configured for this Grafana instance.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: list_pyroscope_label_names
+    description: Lists all available label names (keys) found in profiles within a specified Pyroscope datasource,
+      time range, and.
+    input_schema:
+      type: object
+      properties:
+        data_source_uid: {type: string}
+        end_rfc_3339: {type: string}
+        matchers: {type: string}
+        start_rfc_3339: {type: string}
+      required: [data_source_uid]
+      additionalProperties: false
+  - name: list_pyroscope_label_values
+    description: Lists all available label values for a particular label name found in profiles within a specified
+      Pyroscope datasource,.
+    input_schema:
+      type: object
+      properties:
+        data_source_uid: {type: string}
+        end_rfc_3339: {type: string}
+        matchers: {type: string}
+        name: {type: string}
+        start_rfc_3339: {type: string}
+      required: [data_source_uid, name]
+      additionalProperties: false
+  - name: list_pyroscope_profile_types
+    description: Lists all available profile types available in a specified Pyroscope datasource and time range.
+    input_schema:
+      type: object
+      properties:
+        data_source_uid: {type: string}
+        end_rfc_3339: {type: string}
+        start_rfc_3339: {type: string}
+      required: [data_source_uid]
+      additionalProperties: false
+  - name: list_snapshots
+    description: List Grafana dashboard snapshots with optional query and result limit filters.
+    input_schema:
+      type: object
+      properties:
+        limit: {type: integer}
+        query: {type: string}
+      additionalProperties: false
+  - name: list_tempo_attribute_names
+    description: List available attribute names for TraceQL queries.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        end: {type: string}
+        scope: {type: string}
+        start: {type: string}
+      additionalProperties: false
+  - name: list_tempo_attribute_values
+    description: List values for a fully scoped attribute name (e.g. resource.service.name).
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        end: {type: string}
+        filter-query: {type: string}
+        name: {type: string}
+        start: {type: string}
+      required: [name]
+      additionalProperties: false
+  - name: query_datasource
+    description: Return Grafana datasource query values as frames, with field names, labels and samples, without
+      opening a chart.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        from:
+          anyOf:
+            - {type: string}
+            - {type: integer}
+        queries:
+          items: {type: object}
+          type: array
+        to:
+          anyOf:
+            - {type: string}
+            - {type: integer}
+      required: [datasourceUid, queries]
+      additionalProperties: false
+  - name: query_loki_logs
+    description: Executes a log query against a Loki or VictoriaLogs datasource and returns matching log entries
+      (or metric samples on Loki).
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        direction: {type: string}
+        endRfc3339: {type: string}
+        format:
+          type: string
+          enum: [full, compact, loki]
+        limit: {type: integer, default: 10}
+        logql: {type: string}
+        queryType:
+          type: string
+          enum: [range, instant]
+        startRfc3339: {type: string}
+        stepSeconds: {type: integer}
+      required: [logql]
+      additionalProperties: false
+  - name: query_loki_patterns
+    description: Retrieves detected log patterns from a Loki datasource for a given stream selector and time range.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endRfc3339: {type: string}
+        logql: {type: string}
+        startRfc3339: {type: string}
+        step: {type: string}
+      required: [logql]
+      additionalProperties: false
+  - name: query_loki_stats
+    description: Retrieves index-level statistics about log streams matching a given selector within a Loki or VictoriaLogs
+      datasource and time range.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endRfc3339: {type: string}
+        logql: {type: string}
+        startRfc3339: {type: string}
+      required: [logql]
+      additionalProperties: false
+  - name: query_prometheus
+    description: Query a PromQL-compatible datasource (Prometheus, Thanos, Mimir, Cloud Monitoring, etc.) using
+      a PromQL expression.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endTime: {type: string}
+        expr: {type: string}
+        projectName: {type: string}
+        queryType: {type: string}
+        startTime: {type: string}
+        stepSeconds: {type: integer}
+      required: [expr]
+      additionalProperties: false
+  - name: query_prometheus_histogram
+    description: Query Prometheus histogram percentiles from classic histogram '_bucket' series.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        endTime: {type: string}
+        labels: {type: string}
+        metric: {type: string}
+        percentile: {type: number}
+        projectName: {type: string}
+        rateInterval: {type: string}
+        startTime: {type: string}
+        stepSeconds: {type: integer}
+      required: [metric, percentile]
+      additionalProperties: false
+  - name: query_pyroscope
+    description: Unified Pyroscope query tool for fetching profiles or metrics from Pyroscope.
+    input_schema:
+      type: object
+      properties:
+        data_source_uid: {type: string}
+        end_rfc_3339: {type: string}
+        format: {type: string}
+        group_by:
+          items: {type: string}
+          type: array
+        matchers: {type: string}
+        max_node_depth: {type: integer}
+        profile_type: {type: string}
+        query_type: {type: string}
+        start_rfc_3339: {type: string}
+        step: {type: number}
+      required: [data_source_uid, profile_type]
+      additionalProperties: false
+  - name: query_tempo_exceptions
+    description: Group exception messages on error spans by service, type and message, as the Traces Drilldown Exceptions
+      tab does.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        end: {type: string}
+        limit: {type: integer, default: 300}
+        query: {type: string}
+        start: {type: string}
+      additionalProperties: false
+  - name: query_tempo_metrics
+    description: Compute trace-derived metrics using a TraceQL metrics query.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        end: {type: string}
+        query: {type: string}
+        start: {type: string}
+        step: {type: string}
+        type:
+          type: string
+          enum: [instant, range]
+          default: range
+      required: [query]
+      additionalProperties: false
+  - name: render_grafana_app
+    description: Run a query tool and display its result in the interactive Grafana App.
+    input_schema:
+      properties:
+        arguments:
+          anyOf:
+            - properties:
+                datasourceUid: {type: string}
+                end: {type: string}
+                focus_span_id: {type: string}
+                start: {type: string}
+                trace_id: {type: string}
+              additionalProperties: false
+              type: object
+              required: [trace_id]
+            - {type: object}
+          type: object
+        toolName:
+          type: string
+          enum: [get_tempo_trace, query_datasource]
+      additionalProperties: false
+      type: object
+      required: [toolName, arguments]
+  - name: save_chart
+    description: Save a chart of the Grafana App to a Grafana dashboard or notebook as a new panel.
+    input_schema:
+      type: object
+      properties:
+        chart:
+          properties:
+            type: {type: string, minLength: 1}
+          type: object
+          required: [type]
+        dashboardUid: {type: string, minLength: 1}
+        folderUid: {type: string, minLength: 1}
+        notebookTitle: {type: string, pattern: \S}
+        notebookUid: {type: string, minLength: 1}
+        title: {type: string, pattern: \S}
+      required: [chart]
+      additionalProperties: false
+  - name: search_dashboards
+    description: Search Grafana dashboards by query and/or folderUid, folderPath, tag, and starred.
+    input_schema:
+      type: object
+      properties:
+        folderPath: {type: string}
+        folderUid: {type: string}
+        limit: {type: integer, default: 50}
+        page: {type: integer, default: 1}
+        query: {type: string}
+        starred: {type: boolean}
+        tag:
+          items: {type: string}
+          type: array
+      additionalProperties: false
+  - name: search_docs
+    description: Search Grafana documentation.
+    input_schema:
+      type: object
+      properties:
+        limit: {type: integer}
+        product: {type: string}
+        query: {type: string}
+      additionalProperties: false
+  - name: search_folders
+    description: Search for Grafana folders by a query string.
+    input_schema:
+      type: object
+      properties:
+        query: {type: string}
+      additionalProperties: false
+  - name: search_plugin_information
+    description: Search the Grafana plugin catalog by keyword, purpose, or partial name (e.g. 'azure monitoring',
+      'loki', 'database').
+    input_schema:
+      type: object
+      properties:
+        query: {type: string}
+      required: [query]
+      additionalProperties: false
+  - name: search_tempo_traces
+    description: Search for traces using TraceQL queries.
+    input_schema:
+      type: object
+      properties:
+        datasourceUid: {type: string}
+        end: {type: string}
+        limit: {type: integer, default: 20}
+        query: {type: string}
+        spss: {type: integer, default: 3}
+        start: {type: string}
+      required: [query]
+      additionalProperties: false
+  - name: suggest_loki_alloy_label_config
+    description: Generates an Alloy loki.process snippet enforcing an approved label set via stage.label_keep, with
+      optional log-level normalisation and soft-enforcement placeholders.
+    input_schema:
+      type: object
+      properties:
+        approvedLabels:
+          items: {type: string}
+          type: array
+        componentName: {type: string}
+        forwardTo: {type: string}
+        normalizeLogLevel: {type: boolean}
+        requiredLabels:
+          items: {type: string}
+          type: array
+      required: [approvedLabels]
+      additionalProperties: false
+  - name: update_alert_group
+    description: Update the state of a Grafana OnCall alert group.
+    input_schema:
+      type: object
+      properties:
+        alertGroupId: {type: string}
+        state: {type: string}
+      required: [alertGroupId, state]
+      additionalProperties: false
+  - name: update_annotation
+    description: Updates the provided properties of an annotation by ID.
+    input_schema:
+      type: object
+      properties:
+        data: {type: object}
+        id: {type: integer}
+        tags:
+          items: {type: string}
+          type: array
+        text: {type: string}
+        time: {type: integer}
+        timeEnd: {type: integer}
+      additionalProperties: false
+  - name: update_dashboard
+    description: Create or update a dashboard.
+    input_schema:
+      type: object
+      properties:
+        dashboard: {type: object}
+        folderUid: {type: string}
+        message: {type: string}
+        operations:
+          items:
+            properties:
+              op: {type: string}
+              path: {type: string}
+              value:
+                type: [string, number, integer, boolean, object, array, 'null']
+            type: object
+            required: [op, path]
+          type: array
+        overwrite: {type: boolean}
+        ref: {type: string}
+        uid: {type: string}
+        userId: {type: integer}
+      additionalProperties: false
+  - name: update_datasource
+    description: Update non-secret datasource fields by UID in two steps.
+    input_schema:
+      type: object
+      properties:
+        access: {type: string}
+        basicAuth: {type: boolean}
+        database: {type: string}
+        fields: {type: object}
+        isDefault: {type: boolean}
+        jsonData: {type: object}
+        name: {type: string}
+        schemaReviewed: {type: boolean}
+        uid: {type: string}
+        url: {type: string}
+      required: [uid]
+      additionalProperties: false
+  - name: update_incident
+    description: Update an existing Grafana incident by ID.
+    input_schema:
+      type: object
+      properties:
+        customFields:
+          items:
+            properties:
+              field: {type: string}
+              values:
+                items: {type: string}
+                type: array
+            type: object
+            required: [field]
+          type: array
+        incidentId: {type: string}
+        severity: {type: string}
+        status: {type: string}
+        title: {type: string}
+      required: [incidentId]
+      additionalProperties: false
+  - name: user_info
+    description: Get information about the current Grafana identity.
+    input_schema:
+      type: object
+      properties: {}
+      additionalProperties: false
+  - name: validate_provisioning_file
+    description: Validate a file in a provisioning repository at a given branch or commit by dry-run applying it.
+    input_schema:
+      type: object
+      properties:
+        path: {type: string}
+        ref: {type: string}
+        repo: {type: string}
+      required: [repo, path]
+      additionalProperties: false

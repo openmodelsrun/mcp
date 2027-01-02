@@ -1,11 +1,11 @@
 id: qdrant
 name: Qdrant MCP Server
 description: >
-  Official MCP server for Qdrant vector search engine. Acts as a semantic memory layer
-  enabling AI agents to store and retrieve information using vector similarity search.
-  Supports storing text with metadata, semantic querying, configurable embedding models
-  via FastEmbed, and both cloud-hosted and local Qdrant instances. Useful for building
-  RAG pipelines, code search, knowledge bases, and long-term agent memory.
+  Official MCP server for Qdrant vector search engine. Acts as a semantic memory layer enabling AI agents to store
+  and retrieve information using vector similarity search. Supports storing text with metadata, semantic querying,
+  configurable embedding models via FastEmbed, and both cloud-hosted and local Qdrant instances. Useful for building
+  RAG pipelines, code search, knowledge bases, and long-term agent memory. The first launch may download an embedding
+  model. This tool list assumes no fixed collection.
 author:
   name: Qdrant
   github: qdrant
@@ -22,55 +22,50 @@ tags:
   - rag
   - memory
   - similarity-search
-created_at: "2025-01-20T00:00:00.000Z"
-updated_at: "2026-05-20T00:00:00.000Z"
-tools:
-  - name: qdrant-store
-    description: Store information in the Qdrant database with optional metadata.
-    input_schema:
-      type: object
-      properties:
-        information:
-          type: string
-          description: Text information to store and index
-        metadata:
-          type: object
-          description: Optional key-value metadata to attach to the stored entry
-        collection_name:
-          type: string
-          description: Name of the collection to store in (required if no default set)
-      required:
-        - information
-  - name: qdrant-find
-    description: Retrieve relevant information from Qdrant using semantic similarity search.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Natural language query to search for
-        collection_name:
-          type: string
-          description: Name of the collection to search in (required if no default set)
-      required:
-        - query
+created_at: '2025-01-20T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   command: uvx
   args:
-    - "mcp-server-qdrant"
+    - mcp-server-qdrant==0.9.0
+  pip: mcp-server-qdrant
 env_vars:
   - name: QDRANT_URL
-    description: URL of the Qdrant server (e.g., http://localhost:6333 or Qdrant Cloud URL)
-    required: false
+    description: Qdrant instance URL including the HTTP port
+    required: true
   - name: QDRANT_API_KEY
-    description: API key for Qdrant Cloud authentication
+    description: API key for an authenticated instance
     required: false
   - name: COLLECTION_NAME
-    description: Default collection name to use
+    description: A fixed collection hides the collection_name tool parameter
     required: false
   - name: EMBEDDING_MODEL
-    description: FastEmbed model for encoding (default sentence-transformers/all-MiniLM-L6-v2)
+    description: Name of the embedding model to load
     required: false
 license: Apache-2.0
-version: "0.8.1"
+version: 0.9.0
 stars: 1400
+tools:
+  - name: qdrant-find
+    description: Look up memories in Qdrant.
+    input_schema:
+      properties:
+        query: {type: string}
+        collection_name: {type: string}
+      required: [query, collection_name]
+      type: object
+      additionalProperties: false
+  - name: qdrant-store
+    description: Qdrant store.
+    input_schema:
+      properties:
+        information: {type: string}
+        collection_name: {type: string}
+        metadata:
+          anyOf:
+            - {additionalProperties: true, type: object}
+            - {type: 'null'}
+          default: null
+      required: [information, collection_name]
+      type: object
+      additionalProperties: false

@@ -1,15 +1,16 @@
 id: langfuse
 name: Langfuse MCP Server
 description: >
-  MCP server for Langfuse, the open-source LLM observability and prompt management platform.
-  Enables AI agents to fetch and render managed prompts, list prompt versions, and query traces,
-  helping teams manage prompts and inspect LLM application behavior from AI-powered tools.
+  Langfuse’s MCP server exposes project data including prompts. This example uses the EU cloud endpoint. Choose
+  your project’s region or self-hosted domain, then configure the Authorization header in your client using the
+  project credentials as documented by Langfuse. The listed tools are documented examples. Check the connected server
+  for available tools and their input schemas.
 author:
   name: Langfuse
   github: langfuse
-repository: https://github.com/langfuse/mcp-server-langfuse
+repository: https://langfuse.com/docs/api-and-data-platform/features/mcp-server
 transport:
-  - stdio
+  - http-streaming
 category: AI
 tags:
   - langfuse
@@ -17,46 +18,11 @@ tags:
   - prompt-management
   - llm
   - tracing
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: get_prompt
-    description: Fetch a managed prompt by name and compile it with the given variables.
-    input_schema:
-      type: object
-      properties:
-        name:
-          type: string
-          description: Name of the prompt in Langfuse
-        variables:
-          type: object
-          description: Variables to compile into the prompt template
-      required:
-        - name
-  - name: list_prompts
-    description: List available prompts and their versions in the Langfuse project.
-    input_schema:
-      type: object
-      properties:
-        label:
-          type: string
-          description: Optional label filter (for example production)
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@langfuse/mcp-server-langfuse"
-  command: npx
-  args:
-    - "-y"
-    - "@langfuse/mcp-server-langfuse"
-env_vars:
-  - name: LANGFUSE_PUBLIC_KEY
-    description: Langfuse project public key
-    required: true
-  - name: LANGFUSE_SECRET_KEY
-    description: Langfuse project secret key
-    required: true
-  - name: LANGFUSE_HOST
-    description: Langfuse host URL (cloud or self-hosted)
-    required: false
-license: MIT
-version: "0.3.0"
-stars: 233
+  url: https://cloud.langfuse.com/api/public/mcp
+tools:
+  - name: listPrompts
+    description: List prompts in the connected Langfuse project.
+    input_schema: {type: object}

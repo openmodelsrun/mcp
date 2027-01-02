@@ -1,10 +1,10 @@
 id: apify
 name: Apify MCP Server
 description: >
-  Official Apify MCP server that gives AI agents access to thousands of Actors for web scraping
-  and automation. Agents can run Actors to extract data from websites, search engines, social
-  platforms, and maps, then retrieve structured results from the dataset, enabling rich web
-  research and data collection.
+  Official Apify MCP server that gives AI agents access to thousands of Actors for web scraping and automation.
+  Agents can run Actors to extract data from websites, search engines, social platforms, and maps, then retrieve
+  structured results from the dataset, enabling rich web research and data collection. The local command selects
+  the docs and actors tool groups. The hosted service and individual Actors can expose additional tools.
 author:
   name: Apify
   github: apify
@@ -20,48 +20,196 @@ tags:
   - automation
   - data-extraction
   - actors
-created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-12-26T10:56:19.000Z"
-tools:
-  - name: run_actor
-    description: Run an Apify Actor with the given input and wait for results.
-    input_schema:
-      type: object
-      properties:
-        actor_id:
-          type: string
-          description: Actor identifier (e.g., apify/web-scraper)
-        input:
-          type: object
-          description: Actor input configuration
-      required:
-        - actor_id
-        - input
-  - name: get_dataset_items
-    description: Retrieve items from an Actor run's dataset.
-    input_schema:
-      type: object
-      properties:
-        dataset_id:
-          type: string
-          description: Dataset ID returned by an Actor run
-        limit:
-          type: integer
-          description: Maximum number of items to return
-      required:
-        - dataset_id
+created_at: '2026-06-24T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  # https://github.com/apify/apify-mcp-server/blob/master/README.md
-  url: https://mcp.apify.com
-  npm: "@apify/actors-mcp-server"
   command: npx
   args:
-    - "-y"
-    - "@apify/actors-mcp-server"
+    - -y
+    - '@apify/actors-mcp-server@0.25.3'
+    - --tools
+    - docs,actors
+  npm: '@apify/actors-mcp-server'
+  url: https://mcp.apify.com
 env_vars:
   - name: APIFY_TOKEN
     description: Apify API token
     required: true
 license: Apache-2.0
-version: "0.5.0"
+version: 0.25.3
 stars: 1100
+tools:
+  - name: search-apify-docs
+    description: Search Apify and Crawlee documentation using full-text search.
+    input_schema:
+      type: object
+      properties:
+        docSource:
+          default: apify
+          type: string
+          enum: [apify, crawlee-js, crawlee-py]
+        query: {type: string, minLength: 1, maxLength: 150}
+        limit: {default: 5, type: number, minimum: 1, maximum: 20}
+        offset: {default: 0, type: number}
+      required: [query]
+      additionalProperties: false
+  - name: fetch-apify-docs
+    description: Fetch the full content of an Apify or Crawlee documentation page by its URL.
+    input_schema:
+      type: object
+      properties:
+        url: {type: string, minLength: 1}
+      required: [url]
+      additionalProperties: false
+  - name: search-actors
+    description: Search Apify Store for Actors by keyword.
+    input_schema:
+      type: object
+      properties:
+        keywords: {default: '', type: string}
+        limit: {default: 5, type: integer, minimum: 1, maximum: 10}
+        offset: {default: 0, type: integer, minimum: 0, maximum: 9007199254740991}
+        useCase: {type: string}
+      required: []
+      additionalProperties: false
+  - name: fetch-actor-details
+    description: Fetch actor details.
+    input_schema:
+      type: object
+      properties:
+        actor: {type: string, minLength: 1, maxLength: 256}
+        output:
+          type: object
+          properties:
+            description: {type: boolean}
+            stats: {type: boolean}
+            pricing: {type: boolean}
+            rating: {type: boolean}
+            metadata: {type: boolean}
+            inputSchema: {type: boolean}
+            readme: {type: boolean}
+            outputSchema: {type: boolean}
+            serverInterface:
+              type: [boolean, string]
+          additionalProperties: false
+      required: [actor]
+      additionalProperties: false
+  - name: call-actor
+    description: Start a batch run of an Actor with an input.
+    input_schema:
+      type: object
+      properties:
+        actor: {type: string, maxLength: 256}
+        input:
+          type: object
+          properties: {}
+          additionalProperties: true
+        waitSecs: {default: 30, type: integer, minimum: 0, maximum: 45}
+        callOptions:
+          type: object
+          properties:
+            memory: {type: number, minimum: 128, maximum: 32768}
+            timeout: {type: number, minimum: 0}
+            build: {type: string}
+            maxItems: {type: integer, exclusiveMinimum: 0, maximum: 9007199254740991}
+            maxTotalChargeUsd: {type: number, exclusiveMinimum: 0}
+          additionalProperties: false
+      required: [actor, input]
+      additionalProperties: false
+  - name: get-actor-run
+    description: Get detailed information about a specific Actor run.
+    input_schema:
+      type: object
+      properties:
+        runId: {type: string, minLength: 1, maxLength: 17}
+        waitSecs: {default: 30, type: integer, minimum: 0, maximum: 45}
+      required: [runId]
+      additionalProperties: false
+  - name: get-dataset-items
+    description: Get items (rows) from a dataset — the output/results produced by an Actor run.
+    input_schema:
+      type: object
+      properties:
+        datasetId: {type: string, minLength: 1, maxLength: 256}
+        runId: {type: string, minLength: 1, maxLength: 17}
+        clean: {type: boolean}
+        offset: {type: number, minimum: 0}
+        limit: {type: integer, minimum: 1, maximum: 9007199254740991}
+        fields: {type: string}
+        omit: {type: string}
+        desc: {type: boolean}
+        flatten: {type: string}
+      additionalProperties: false
+  - name: get-key-value-store-record
+    description: Read a specific record from an Apify key-value store.
+    input_schema:
+      type: object
+      properties:
+        keyValueStoreId: {type: string, minLength: 1, maxLength: 256}
+        runId: {type: string, minLength: 1, maxLength: 17}
+        recordKey: {type: string, minLength: 1, maxLength: 256}
+      required: [recordKey]
+      additionalProperties: false
+  - name: abort-actor-run
+    description: Abort an Actor run that is currently starting or running.
+    input_schema:
+      type: object
+      properties:
+        runId: {type: string, minLength: 1, maxLength: 17}
+        gracefully: {type: boolean}
+      required: [runId]
+      additionalProperties: false
+  - name: fetch-actor-mcp-tool-list
+    description: List an Actor's MCP tools with each tool's name, description, input schema, annotations, and metadata,
+      as the server reports them.
+    input_schema:
+      type: object
+      properties:
+        actor: {type: string, minLength: 1, maxLength: 256}
+      required: [actor]
+      additionalProperties: false
+  - name: call-actor-mcp-tool
+    description: Call one tool on an Actor's MCP server and return its result.
+    input_schema:
+      type: object
+      properties:
+        actor: {type: string, minLength: 1, maxLength: 256}
+        tool: {type: string, minLength: 1, maxLength: 128}
+        arguments:
+          type: object
+          properties: {}
+          additionalProperties: true
+      required: [actor, tool]
+      additionalProperties: false
+  - name: send-server-actor-request
+    description: Send one HTTP request to an Actor Server, the live HTTP API of a Server Actor.
+    input_schema:
+      type: object
+      properties:
+        actor: {type: string, minLength: 1, maxLength: 256}
+        method:
+          type: string
+          enum: [GET, POST, PUT, PATCH, DELETE]
+        path: {type: string, minLength: 1}
+        query:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties:
+            anyOf:
+              - {type: string}
+              - {type: number}
+              - {type: boolean}
+              - type: array
+                items:
+                  type: [string, number, boolean]
+        body:
+          anyOf:
+            - {type: object}
+            - type: array
+              items: {$ref: '#/properties/body'}
+            - {type: string}
+            - {type: number}
+            - {type: boolean}
+            - {type: 'null'}
+      required: [actor, method, path]
+      additionalProperties: false

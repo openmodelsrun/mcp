@@ -1,10 +1,9 @@
 id: neo4j
 name: Neo4j MCP Server
 description: >
-  Official MCP server for the Neo4j graph database. Enables AI agents to run Cypher queries,
-  inspect graph schemas, and manage nodes and relationships. Includes support for natural-language
-  to Cypher translation and graph-backed memory for agents. Useful for knowledge graphs,
-  recommendations, fraud detection, and relationship-heavy data.
+  Official MCP server for the Neo4j graph database. Enables AI agents to run Cypher queries, inspect graph schemas,
+  and manage nodes and relationships. Includes support for natural-language to Cypher translation and graph-backed
+  memory for agents. Useful for knowledge graphs, recommendations, fraud detection, and relationship-heavy data.
 author:
   name: Neo4j
   github: neo4j-contrib
@@ -18,31 +17,13 @@ tags:
   - cypher
   - knowledge-graph
   - data
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: read_cypher
-    description: Execute a read-only Cypher query and return matching nodes and relationships.
-    input_schema:
-      type: object
-      properties:
-        query:
-          type: string
-          description: Cypher query to execute
-        params:
-          type: object
-          description: Query parameters
-      required:
-        - query
-  - name: get_schema
-    description: Return the graph schema including node labels, relationship types, and properties.
-    input_schema:
-      type: object
-      properties: {}
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   command: uvx
   args:
-    - "mcp-neo4j-cypher"
+    - mcp-neo4j-cypher==0.6.0
+  pip: mcp-neo4j-cypher
 env_vars:
   - name: NEO4J_URI
     description: Neo4j connection URI (e.g., bolt://localhost:7687)
@@ -54,5 +35,34 @@ env_vars:
     description: Neo4j password
     required: true
 license: MIT
-version: "0.3.0"
+version: 0.6.0
 stars: 900
+tools:
+  - name: get_neo4j_schema
+    description: Returns nodes, their properties (with types and indexed flags), and relationships.
+    input_schema:
+      properties:
+        sample_size: {default: null, type: integer}
+      type: object
+  - name: read_neo4j_cypher
+    description: Execute a read Cypher query on the neo4j database.
+    input_schema:
+      properties:
+        query: {type: string}
+        params:
+          additionalProperties: true
+          default: {}
+          type: object
+      required: [query]
+      type: object
+  - name: write_neo4j_cypher
+    description: Execute a write Cypher query on the neo4j database.
+    input_schema:
+      properties:
+        query: {type: string}
+        params:
+          additionalProperties: true
+          default: {}
+          type: object
+      required: [query]
+      type: object

@@ -1,10 +1,8 @@
 id: time
 name: Time MCP Server
 description: >
-  Reference MCP server providing time and timezone conversion capabilities. Enables AI
-  agents to get the current time in any timezone, convert between timezones, calculate
-  time differences, and format dates. Useful for scheduling, international coordination,
-  and any task requiring accurate time awareness.
+  Look up the current time in a named timezone, convert between timezones and calculate relative time. The local
+  command uses UTC as its default timezone.
 author:
   name: Anthropic
   github: modelcontextprotocol
@@ -18,44 +16,47 @@ tags:
   - date
   - scheduling
   - conversion
-created_at: "2024-11-25T00:00:00.000Z"
-updated_at: "2026-01-27T00:00:00.000Z"
-tools:
-  - name: get_current_time
-    description: Get the current time in a specified timezone.
-    input_schema:
-      type: object
-      properties:
-        timezone:
-          type: string
-          description: IANA timezone name (e.g. America/New_York, Europe/London, Asia/Tokyo)
-      required:
-        - timezone
-  - name: convert_time
-    description: Convert a time from one timezone to another.
-    input_schema:
-      type: object
-      properties:
-        time:
-          type: string
-          description: Time to convert (ISO 8601 format)
-        from_timezone:
-          type: string
-          description: Source timezone
-        to_timezone:
-          type: string
-          description: Target timezone
-      required:
-        - time
-        - from_timezone
-        - to_timezone
+created_at: '2024-11-25T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   command: uvx
   args:
-    - "mcp-server-time"
-    - "--local-timezone"
-    - "UTC"
+    - mcp-server-time==2026.12.25
+    - --local-timezone
+    - UTC
+  pip: mcp-server-time
 env_vars: []
 license: Apache-2.0
-version: "2026.1.26"
+version: 2026.12.25
 stars: 86206
+tools:
+  - name: get_current_time
+    description: Get current time in a specific timezone.
+    input_schema:
+      properties:
+        timezone: {default: UTC, type: string}
+      type: object
+  - name: convert_time
+    description: Convert time between timezones.
+    input_schema:
+      properties:
+        source_timezone: {default: Etc/UTC, type: string}
+        time: {type: string}
+        target_timezone: {default: Etc/UTC, type: string}
+        date:
+          anyOf:
+            - {type: string}
+            - {type: 'null'}
+          default: null
+      required: [time]
+      type: object
+  - name: get_time_ago
+    description: Get the time a given number of days, hours, minutes and seconds ago in a specific timezone.
+    input_schema:
+      properties:
+        timezone: {default: Etc/UTC, type: string}
+        days_ago: {default: 0, minimum: 0, type: integer}
+        hours_ago: {default: 0, minimum: 0, type: integer}
+        minutes_ago: {default: 0, minimum: 0, type: integer}
+        seconds_ago: {default: 0, minimum: 0, type: integer}
+      type: object

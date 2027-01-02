@@ -1,16 +1,15 @@
 id: semgrep
 name: Semgrep MCP Server
 description: >
-  Official Semgrep MCP server for static application security testing. Lets AI agents scan code
-  for security vulnerabilities and bugs, run custom rules, and return findings with severity and
-  remediation guidance, embedding SAST into AI-powered development workflows.
+  Semgrep ships its MCP server inside the Semgrep CLI. The version and tools here refer to the CLI’s stdio integration.
+  It supports local scans, rule validation and access to cloud findings with an authorized account. The former semgrep-mcp
+  package has been retired.
 author:
   name: Semgrep
   github: semgrep
-repository: https://github.com/semgrep/mcp
+repository: https://github.com/semgrep/semgrep
 transport:
   - stdio
-  - sse
 category: Security
 tags:
   - semgrep
@@ -18,41 +17,123 @@ tags:
   - security
   - static-analysis
   - vulnerability
-created_at: "2026-07-09T00:00:00.000Z"
-updated_at: "2026-07-09T00:00:00.000Z"
-tools:
-  - name: semgrep_scan
-    description: Scan code or a directory with Semgrep and return security findings.
-    input_schema:
-      type: object
-      properties:
-        path:
-          type: string
-          description: File or directory path to scan
-        config:
-          type: string
-          description: Ruleset to use (for example "auto" or a registry ruleset)
-      required:
-        - path
-  - name: security_check
-    description: Run a fast security-focused scan and summarize high-severity findings.
-    input_schema:
-      type: object
-      properties:
-        code:
-          type: string
-          description: Code snippet to analyze
-      required:
-        - code
+created_at: '2026-07-09T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  pip: semgrep-mcp
   command: uvx
   args:
-    - semgrep-mcp
+    - --from
+    - semgrep==1.190.0
+    - semgrep
+    - mcp
+  pip: semgrep
 env_vars:
   - name: SEMGREP_APP_TOKEN
     description: Semgrep App token for using hosted rules and findings (optional)
     required: false
-license: MIT
-version: "0.4.0"
-stars: 512
+version: 1.190.0
+tools:
+  - name: semgrep_rule_schema
+    description: Get the schema for a Semgrep rule.
+    input_schema:
+      properties: {}
+      type: object
+  - name: get_supported_languages
+    description: Returns a list of supported languages by Semgrep.
+    input_schema:
+      properties: {}
+      type: object
+  - name: semgrep_findings
+    description: Fetches findings from the Semgrep AppSec Platform Findings API.
+    input_schema:
+      properties:
+        issue_type:
+          default: ISSUE_TYPE_SAST
+          enum: [ISSUE_TYPE_SAST, ISSUE_TYPE_SCA]
+          type: string
+        repos:
+          default: []
+          items: {type: string}
+          type: array
+        status:
+          default: ISSUE_TAB_OPEN
+          enum:
+            - ISSUE_TAB_OPEN
+            - ISSUE_TAB_CLOSED
+            - ISSUE_TAB_IGNORED
+            - ISSUE_TAB_REVIEWING
+            - ISSUE_TAB_FIXING
+          type: string
+        severities:
+          anyOf:
+            - items:
+                enum: [SEVERITY_CRITICAL, SEVERITY_HIGH, SEVERITY_MEDIUM, SEVERITY_LOW]
+                type: string
+              type: array
+            - {type: 'null'}
+          default: null
+        confidence:
+          anyOf:
+            - items:
+                enum: [CONFIDENCE_HIGH, CONFIDENCE_MEDIUM, CONFIDENCE_LOW]
+                type: string
+              type: array
+            - {type: 'null'}
+          default: null
+        autotriage_verdict:
+          anyOf:
+            - enum: [VERDICT_TRUE_POSITIVE, VERDICT_FALSE_POSITIVE]
+              type: string
+            - {type: 'null'}
+          default: null
+        refs:
+          default: []
+          items: {type: string}
+          type: array
+        limit: {default: 10, type: integer}
+      type: object
+  - name: semgrep_scan_with_custom_rule
+    description: Runs a Semgrep scan with a custom rule on provided code content.
+    input_schema:
+      $defs:
+        CodeFile:
+          properties:
+            path: {type: string}
+            content: {type: string}
+          required: [path, content]
+          type: object
+      properties:
+        code_files:
+          items: {$ref: '#/$defs/CodeFile'}
+          type: array
+        rule: {type: string}
+      required: [code_files, rule]
+      type: object
+  - name: semgrep_scan
+    description: Runs a Semgrep scan locally on provided code files returns the findings in JSON format.
+    input_schema:
+      $defs:
+        CodePath:
+          properties:
+            path: {type: string}
+          required: [path]
+          type: object
+      properties:
+        code_files:
+          items: {$ref: '#/$defs/CodePath'}
+          type: array
+      required: [code_files]
+      type: object
+  - name: get_abstract_syntax_tree
+    description: Returns the Abstract Syntax Tree (AST) for the provided code file in JSON format.
+    input_schema:
+      properties:
+        code: {type: string}
+        language: {type: string}
+      required: [code, language]
+      type: object
+  - name: semgrep_scan_supply_chain
+    description: Runs a Semgrep supply chain scan on the provided workspace directory,.
+    input_schema:
+      properties: {}
+      type: object

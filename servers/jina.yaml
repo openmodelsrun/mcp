@@ -1,18 +1,23 @@
 id: jina
 name: Jina AI MCP Server
 description: >
-  Jina AI's official remote MCP server. It exposes Jina's Reader, search, embeddings,
-  and reranker APIs as tools for reading web pages as clean text, searching the web,
-  and ranking results. An API key is optional and raises rate limits.
+  Jina AI’s remote MCP server reads URLs and PDFs, captures screenshots, searches the web and research sources,
+  and ranks and deduplicates results. The tool list reflects public access. An optional API key can raise rate limits.
 author:
   name: Jina AI
   github: jina-ai
 repository: https://github.com/jina-ai/MCP
-transport: [http-streaming]
+transport:
+  - http-streaming
 category: Research
-tags: [jina, web-reader, web-search, embeddings, reranker]
-created_at: "2026-10-01T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
+tags:
+  - jina
+  - web-reader
+  - web-search
+  - embeddings
+  - reranker
+created_at: '2026-10-01T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
   url: https://mcp.jina.ai/v1
 env_vars:
@@ -20,4 +25,240 @@ env_vars:
     description: Optional Jina API key sent as a bearer token
     required: false
 license: Apache-2.0
+version: 1.19.0
 stars: 869
+tools:
+  - name: primer
+    description: Read an overview of Jina’s capabilities and available tools.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties: {}
+  - name: guess_datetime_url
+    description: Estimate the publication time of a web page.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        url: {type: string, format: uri}
+      required: [url]
+      additionalProperties: false
+  - name: capture_screenshot_url
+    description: Capture a screenshot of a web page.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        url: {type: string, format: uri}
+        firstScreenOnly: {default: false, type: boolean}
+        return_url: {default: false, type: boolean}
+      required: [url]
+      additionalProperties: false
+  - name: read_url
+    description: Read the contents of a web page.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        url:
+          anyOf:
+            - {type: string, format: uri}
+            - minItems: 1
+              maxItems: 5
+              type: array
+              items: {type: string, format: uri}
+        withAllLinks: {type: boolean}
+        withAllImages: {type: boolean}
+        question: {type: string}
+        chunk_size: {type: integer, minimum: 1, maximum: 4096}
+        topk: {type: integer, minimum: 1, maximum: 50}
+        ocr: {type: boolean}
+        page: {type: integer, minimum: 1, maximum: 9007199254740991}
+        verify: {type: boolean}
+        safety_filter: {type: boolean}
+      required: [url]
+      additionalProperties: false
+  - name: search_web
+    description: Search the web for matching pages.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query:
+          anyOf:
+            - {type: string}
+            - minItems: 1
+              maxItems: 5
+              type: array
+              items: {type: string}
+        num: {default: 10, type: integer, minimum: 1, maximum: 10}
+        tbs: {type: string}
+        location: {type: string}
+        gl: {type: string}
+        hl: {type: string}
+        safety_filter: {type: boolean}
+      required: [query]
+      additionalProperties: false
+  - name: search_arxiv
+    description: Find papers on arXiv.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query:
+          anyOf:
+            - {type: string}
+            - minItems: 1
+              maxItems: 5
+              type: array
+              items: {type: string}
+        num: {default: 10, type: integer, minimum: 1, maximum: 10}
+        tbs: {type: string}
+        safety_filter: {type: boolean}
+      required: [query]
+      additionalProperties: false
+  - name: search_ssrn
+    description: Find research papers on SSRN.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query:
+          anyOf:
+            - {type: string}
+            - minItems: 1
+              maxItems: 5
+              type: array
+              items: {type: string}
+        num: {default: 10, type: integer, minimum: 1, maximum: 10}
+        tbs: {type: string}
+        safety_filter: {type: boolean}
+      required: [query]
+      additionalProperties: false
+  - name: search_jina_blog
+    description: Search Jina AI’s published articles.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query:
+          anyOf:
+            - {type: string}
+            - minItems: 1
+              maxItems: 5
+              type: array
+              items: {type: string}
+        num: {default: 30, type: integer, minimum: 1, maximum: 100}
+        tbs: {type: string}
+        safety_filter: {type: boolean}
+      required: [query]
+      additionalProperties: false
+  - name: search_images
+    description: Find images for a search query.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query: {type: string}
+        num: {default: 10, type: integer, minimum: 1, maximum: 50}
+        return_url: {default: false, type: boolean}
+        tbs: {type: string}
+        location: {type: string}
+        gl: {type: string}
+        hl: {type: string}
+        safety_filter: {type: boolean}
+      required: [query]
+      additionalProperties: false
+  - name: sort_by_relevance
+    description: Rank items by their relevance to a query.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        query: {type: string}
+        documents:
+          minItems: 1
+          maxItems: 1024
+          type: array
+          items: {type: string}
+        top_n: {type: integer, minimum: 1, maximum: 9007199254740991}
+      required: [query, documents]
+      additionalProperties: false
+  - name: deduplicate_strings
+    description: Find and remove duplicate strings.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        strings:
+          minItems: 1
+          maxItems: 1000
+          type: array
+          items: {type: string}
+        k: {type: integer, minimum: 1, maximum: 9007199254740991}
+      required: [strings]
+      additionalProperties: false
+  - name: decide
+    description: Compare alternatives using the supplied criteria.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        state: {type: string}
+        questions:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: string}
+              type:
+                type: string
+                enum: [choice, noul, score]
+              instructions: {type: string}
+              criteria:
+                anyOf:
+                  - type: object
+                    additionalProperties: {type: string}
+                  - type: array
+                    items: {type: string}
+            required: [id, type]
+            additionalProperties: false
+      required: [state, questions]
+      additionalProperties: false
+  - name: security_check
+    description: Check content for potential risks.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        state: {type: string}
+        pack:
+          type: string
+          enum:
+            - direct-injection
+            - indirect-injection
+            - tool-guardrails
+            - command-safety
+            - secret-exfiltration
+            - malicious-skills
+            - policy-refusal
+            - security-triage
+        question_ids:
+          minItems: 1
+          type: array
+          items: {type: string}
+        max_chars: {type: integer, minimum: 1, maximum: 9007199254740991}
+      required: [state, pack]
+      additionalProperties: false
+  - name: extract_pdf
+    description: Extract readable content from a PDF.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        id: {type: string}
+        url: {type: string, format: uri}
+        max_edge: {default: 1024, type: number}
+        type: {type: string}
+        safety_filter: {type: boolean}
+      additionalProperties: false

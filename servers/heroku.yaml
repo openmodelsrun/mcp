@@ -1,10 +1,9 @@
 id: heroku
 name: Heroku MCP Server
 description: >
-  Official Heroku MCP server that lets AI agents manage Heroku Platform resources. Supports
-  listing and inspecting apps, scaling dynos, viewing logs, managing config vars and add-ons,
-  and running one-off commands, so deployment and operations tasks can be handled
-  conversationally.
+  Official Heroku MCP server that lets AI agents manage Heroku Platform resources. Supports listing and inspecting
+  apps, scaling dynos, viewing logs, managing config vars and add-ons, and running one-off commands, so deployment
+  and operations tasks can be handled conversationally.
 author:
   name: Heroku
   github: heroku
@@ -19,58 +18,381 @@ tags:
   - devops
   - cloud
   - operations
-created_at: "2026-06-24T00:00:00.000Z"
-updated_at: "2026-06-24T00:00:00.000Z"
-tools:
-  - name: list_apps
-    description: List Heroku apps accessible to the account.
-    input_schema:
-      type: object
-      properties:
-        team:
-          type: string
-          description: Optional team to scope results
-  - name: scale_dynos
-    description: Scale the dyno formation for an app process type.
-    input_schema:
-      type: object
-      properties:
-        app:
-          type: string
-          description: App name
-        process_type:
-          type: string
-          description: Process type to scale (e.g., web, worker)
-        quantity:
-          type: integer
-          description: Desired number of dynos
-      required:
-        - app
-        - process_type
-        - quantity
-  - name: get_logs
-    description: Fetch recent log lines for an app.
-    input_schema:
-      type: object
-      properties:
-        app:
-          type: string
-          description: App name
-        lines:
-          type: integer
-          description: Number of log lines to return
-      required:
-        - app
+created_at: '2026-06-24T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@heroku/mcp-server"
   command: npx
   args:
-    - "-y"
-    - "@heroku/mcp-server"
+    - -y
+    - '@heroku/mcp-server@1.3.0'
+  npm: '@heroku/mcp-server'
 env_vars:
   - name: HEROKU_API_KEY
     description: Heroku API key
     required: true
 license: Apache-2.0
-version: "1.0.0"
+version: 1.3.0
 stars: 480
+tools:
+  - name: list_apps
+    description: List apps.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        all: {type: boolean}
+        personal: {type: boolean}
+        space: {type: string}
+        team: {type: string}
+  - name: get_app_info
+    description: Get app details.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        json: {type: boolean}
+      required: [app]
+  - name: create_app
+    description: Create app.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        region:
+          type: string
+          enum: [us, eu]
+        space: {type: string}
+        team: {type: string}
+  - name: rename_app
+    description: Rename a Heroku app.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        newName: {type: string}
+      required: [app, newName]
+  - name: maintenance_on
+    description: Put a Heroku app in maintenance mode.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+      required: [app]
+  - name: maintenance_off
+    description: Disable maintenance mode and restore normal app operations.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+      required: [app]
+  - name: get_app_logs
+    description: Get an app's 100 most recent log lines (not streamed), optionally filtered by dyno, process type
+      or source.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        dynoName: {type: string}
+        source: {type: string}
+        processType: {type: string}
+      required: [app]
+  - name: list_private_spaces
+    description: List private spaces.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        json: {type: boolean}
+  - name: list_teams
+    description: List teams.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        json: {type: boolean}
+  - name: list_addons
+    description: List the add-ons provisioned for a Heroku app (with attachments), or for all accessible apps.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        all: {type: boolean}
+        app: {type: string}
+  - name: get_addon_info
+    description: Get add-on details.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        addon: {type: string}
+        app: {type: string}
+      required: [addon]
+  - name: create_addon
+    description: Provision an add-on on an app (billed to the app owner per plan).
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        as: {type: string}
+        name: {type: string}
+        serviceAndPlan: {type: string}
+        confirm: {type: string}
+      required: [app, serviceAndPlan]
+  - name: list_addon_services
+    description: List available add-on services (slug, name, state).
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        json: {type: boolean}
+  - name: list_addon_plans
+    description: List the plans for an add-on service, cheapest first, with price and default marker.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        service: {type: string}
+        json: {type: boolean}
+      required: [service]
+  - name: pg_psql
+    description: Run SQL that can change data or schema.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        command: {type: string}
+        credential: {type: string}
+        app: {type: string}
+        database: {type: string}
+      required: [command, app]
+      additionalProperties: false
+  - name: pg_query
+    description: Run one read-only SQL query (SELECT, WITH, SHOW, EXPLAIN, TABLE or VALUES) to inspect data, schema
+      and query plans.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        command: {type: string}
+        credential: {type: string}
+        app: {type: string}
+        database: {type: string}
+      required: [command, app]
+  - name: pg_info
+    description: Show database details.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        database: {type: string}
+      required: [app]
+  - name: pg_ps
+    description: List running queries with their pid, state, user, source, time running and whether they are waiting.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        verbose: {type: boolean}
+        database: {type: string}
+      required: [app]
+  - name: pg_locks
+    description: List queries holding exclusive locks, with their pid, table, transaction ID, whether the lock was
+      granted, and age.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        truncate: {type: boolean}
+        database: {type: string}
+      required: [app]
+  - name: pg_outliers
+    description: Show the queries with the longest total execution time, from pg_stat_statements.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        num: {type: number}
+        truncate: {type: boolean}
+        database: {type: string}
+      required: [app]
+      additionalProperties: false
+  - name: pg_outliers_reset
+    description: Reset the query statistics (pg_stat_statements) that pg_outliers reports on.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        database: {type: string}
+      required: [app]
+  - name: pg_credentials
+    description: List database credentials and their state.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        database: {type: string}
+      required: [app]
+  - name: pg_kill
+    description: Cancel a running query by pid, or with force end its connection.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        pid: {type: number}
+        force: {type: boolean}
+        database: {type: string}
+      required: [app, pid]
+  - name: pg_maintenance
+    description: View data add-on maintenance.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        database: {type: string}
+      required: [app]
+  - name: pg_backups
+    description: List database backups, restores and backup schedules.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+      required: [app]
+  - name: pg_upgrade
+    description: Upgrade the PostgreSQL version.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        action:
+          type: string
+          enum: [prepare, run, dryrun, cancel]
+        version: {type: string}
+        confirm: {type: string}
+        database: {type: string}
+      required: [app, action, confirm]
+  - name: ps_list
+    description: List an app's dynos grouped by process type, with size, command, state and age (including one-off
+      dynos).
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        json: {type: boolean}
+      required: [app]
+  - name: ps_scale
+    description: Scale dyno quantity and/or size per process type.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        dyno: {type: string}
+      required: [app]
+  - name: ps_restart
+    description: Restart a specific dyno, a process type, or all dynos on an app.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        dyno-name: {type: string}
+        process-type: {type: string}
+      required: [app]
+  - name: pipelines_create
+    description: Pipelines create.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        name: {type: string}
+        stage:
+          type: string
+          enum: [development, staging, production]
+        app: {type: string}
+        team: {type: string}
+      required: [name, stage]
+  - name: pipelines_promote
+    description: Pipelines promote.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        app: {type: string}
+        to: {type: string}
+      required: [app]
+  - name: pipelines_list
+    description: Pipelines list.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        json: {type: boolean}
+  - name: pipelines_info
+    description: Show a pipeline and its apps by stage.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        pipeline: {type: string}
+        json: {type: boolean}
+      required: [pipeline]
+  - name: deploy_to_heroku
+    description: Deploy to Heroku.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        name: {type: string, minLength: 5, maxLength: 30}
+        rootUri: {type: string, minLength: 1}
+        tarballUri: {type: string}
+        teamId: {type: string}
+        spaceId: {type: string}
+        internalRouting: {type: boolean}
+        env:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {}
+        appJson: {type: string}
+      required: [name, rootUri, appJson]
+  - name: deploy_one_off_dyno
+    description: Run code/commands in a new one-off dyno of an existing app, with network and filesystem access,
+      and return its output and exit code.
+    input_schema:
+      $schema: http://json-schema.org/draft-07/schema#
+      type: object
+      properties:
+        name: {type: string, minLength: 5, maxLength: 30}
+        command: {type: string}
+        sources:
+          type: array
+          items:
+            type: object
+            properties:
+              relativePath: {type: string, minLength: 1, maxLength: 512}
+              contents: {type: string}
+            required: [relativePath, contents]
+        size: {default: standard-1x, type: string}
+        timeToLive: {default: 3600, type: number}
+        env:
+          type: object
+          propertyNames: {type: string}
+          additionalProperties: {}
+      required: [name, command]

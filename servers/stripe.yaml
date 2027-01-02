@@ -1,17 +1,16 @@
 id: stripe
 name: Stripe MCP Server
 description: >
-  Official MCP server for the Stripe API. Enables AI agents to interact with Stripe's
-  payment infrastructure including creating and managing customers, payment intents,
-  subscriptions, invoices, and products. Supports reading transaction data, handling
-  refunds, and querying balance information. Useful for building payment integrations,
-  debugging billing issues, and automating financial operations.
+  Stripe’s hosted MCP server lets authorized clients discover Stripe API methods, read account data, perform approved
+  operations and search documentation. Connect over HTTP and complete OAuth in your client. Tool availability depends
+  on account access and preview enrollment. The hosted server has no public package version. The listed tools are
+  documented examples. Check the connected server for available tools and their input schemas.
 author:
   name: Stripe
   github: stripe
-repository: https://github.com/stripe/ai
+repository: https://docs.stripe.com/mcp
 transport:
-  - stdio
+  - http-streaming
 category: Development
 tags:
   - payments
@@ -20,80 +19,56 @@ tags:
   - fintech
   - api
   - e-commerce
-created_at: "2025-04-05T00:00:00.000Z"
-updated_at: "2026-10-01T00:00:00.000Z"
-tools:
-  - name: create_customer
-    description: Create a new Stripe customer with email, name, and metadata.
-    input_schema:
-      type: object
-      properties:
-        email:
-          type: string
-          description: Customer email address
-        name:
-          type: string
-          description: Customer full name
-        metadata:
-          type: object
-          description: Key-value metadata to attach to the customer
-      required:
-        - email
-  - name: create_payment_intent
-    description: Create a payment intent for processing a charge.
-    input_schema:
-      type: object
-      properties:
-        amount:
-          type: integer
-          description: Amount in smallest currency unit (e.g., cents)
-        currency:
-          type: string
-          description: Three-letter ISO currency code (e.g., usd)
-        customer:
-          type: string
-          description: Stripe customer ID
-      required:
-        - amount
-        - currency
-  - name: list_payments
-    description: List recent payment intents with optional filters.
-    input_schema:
-      type: object
-      properties:
-        customer:
-          type: string
-          description: Filter by customer ID
-        limit:
-          type: integer
-          description: Number of results to return (max 100)
-        status:
-          type: string
-          description: Filter by payment status
-  - name: create_refund
-    description: Create a refund for a payment intent.
-    input_schema:
-      type: object
-      properties:
-        payment_intent:
-          type: string
-          description: Payment intent ID to refund
-        amount:
-          type: integer
-          description: Amount to refund (partial refund if less than original)
-      required:
-        - payment_intent
+created_at: '2025-04-05T00:00:00.000Z'
+updated_at: '2027-01-02T08:48:00.000Z'
 install:
-  npm: "@stripe/agent-toolkit"
-  command: npx
-  args:
-    - "-y"
-    - "@stripe/agent-toolkit"
-    - "mcp"
-env_vars:
-  - name: STRIPE_SECRET_KEY
-    description: Stripe secret API key
-    required: true
-license: MIT
-version: "0.5.0"
-stars: 2890
+  url: https://mcp.stripe.com
+tools:
+  - name: stripe_api_search
+    description: Find Stripe API methods by keyword.
+    input_schema: {type: object}
+  - name: stripe_api_details
+    description: Inspect the parameters for a Stripe API operation.
+    input_schema: {type: object}
+  - name: stripe_api_read
+    description: Retrieve data through a Stripe API method.
+    input_schema: {type: object}
+  - name: stripe_api_write
+    description: Submit an authorized change through the Stripe API.
+    input_schema: {type: object}
+  - name: get_stripe_account_info
+    description: Read the connected Stripe account details.
+    input_schema: {type: object}
+  - name: atlas_company_formation
+    description: Prepare a Stripe Atlas company application.
+    input_schema: {type: object}
+  - name: stripe_analytics
+    description: Explore Stripe metrics and reports in public preview.
+    input_schema: {type: object}
+  - name: stripe_directory_search
+    description: Look up businesses in the private directory preview.
+    input_schema: {type: object}
+  - name: get_balance_summary
+    description: Summarize balances in the Treasury preview.
+    input_schema: {type: object}
+  - name: convert_currency
+    description: Request a currency conversion in Treasury.
+    input_schema: {type: object}
+  - name: send_money
+    description: Prepare a payment to a recipient in Treasury.
+    input_schema: {type: object}
+  - name: setup_recipient
+    description: Set up a recipient in Treasury.
+    input_schema: {type: object}
+  - name: transfer_money
+    description: Transfer funds between supported Stripe balances.
+    input_schema: {type: object}
+  - name: search_stripe_documentation
+    description: Find relevant guidance in Stripe documentation.
+    input_schema: {type: object}
+  - name: stripe_implementation_planner
+    description: Plan a Stripe integration for a payment workflow.
+    input_schema: {type: object}
+  - name: send_stripe_feedback
+    description: Send product feedback to Stripe.
+    input_schema: {type: object}
