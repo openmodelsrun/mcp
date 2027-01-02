@@ -2,10 +2,22 @@ from io import BytesIO
 import unittest
 from unittest.mock import patch
 
+import yaml
+
 import freshness as f
 
 
 class FreshnessTests(unittest.TestCase):
+    def test_weekly_workflow(self):
+        path = f.ROOT / ".github" / "workflows" / "freshness.yml"
+        workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+        self.assertEqual(workflow["on"]["schedule"], [{"cron": "17 5 * * 1"}])
+        self.assertIn("workflow_dispatch", workflow["on"])
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        steps = workflow["jobs"]["freshness"]["steps"]
+        self.assertTrue(any(step.get("run") == "python freshness.py" for step in steps))
+        self.assertTrue(any(step.get("with", {}).get("path") == "freshness.json" for step in steps))
+
     def test_pins_and_launchers(self):
         cases = [
             ("npx", ["-y", "@org/name@2.0.0"], ("npm", "@org/name", "2.0.0")),
