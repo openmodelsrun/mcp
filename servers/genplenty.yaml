@@ -1,0 +1,30 @@
+id: genplenty
+name: GenPlenty
+description: >-
+  Generate images and short videos from a coding agent. For example, use a product
+  photo as the first frame and describe a camera move. Sign in with a GenPlenty
+  account via OAuth with PKCE. Use find_models to inspect supported settings and
+  prepare_generation to request a credit quote before spending credits. With
+  automatic generation enabled, submit_generation can spend credits within the
+  user's limits. Otherwise, confirm the job on GenPlenty. Check status and final
+  cost with get_generation and retrieve a preview or download via get_output
+  with file access. The repository provides setup instructions and metadata for
+  the hosted service.
+author:
+  name: Creative Value Technology Limited
+  github: CreativeValue
+repository: https://github.com/CreativeValue/genplenty-mcp
+transport:
+  - http-streaming
+category: AI
+tags:
+  - image-generation
+  - video-generation
+  - image-to-video
+  - text-to-video
+  - product-photography
+created_at: '2026-12-19T04:42:28.000Z'
+updated_at: '2027-01-02T11:22:41.000Z'
+version: 1.0.0
+install:
+  url: https://genplenty.com/api/mcp
