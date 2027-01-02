@@ -1,0 +1,713 @@
+id: agent-delegate-mcp
+name: Agent Delegate MCP
+description: Delegate code reviews, test design and patch drafts to parallel workers over local stdio. The main agent
+  approves tool requests and reviews each result. Requires Node.js 22+ and a configured worker account or API for
+  live work.
+author:
+  name: JACKSKYHADES0910
+  github: JACKSKYHADES0910
+repository: https://github.com/JACKSKYHADES0910/Agent-Delegate-MCP
+transport:
+- stdio
+category: Development
+tags:
+- agents
+- delegation
+- code-review
+- parallel-tasks
+- testing
+created_at: '2026-12-29T13:58:22.685Z'
+updated_at: '2026-12-29T13:58:22.685Z'
+license: MIT
+version: 2.3.0
+install:
+  command: npx
+  args:
+  - -y
+  - https://github.com/JACKSKYHADES0910/Agent-Delegate-MCP/archive/790f66959d9a8144c3821463da37952315bd6406.tar.gz
+tools:
+- name: agent_delegate
+  description: Delegate a simple one-off text task to an authorized model profile. For staged development use agent_workflow_start.
+    For async, 1-to-N, doorbell, capability-request, and Work Buffer jobs use agent_job_start. Sends only the explicit
+    task and files to that provider. Never send secrets or unauthorized data. Independently verify results.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - task
+    properties:
+      profile:
+        type: string
+        description: Named subscription from agent_status. Omit for the configured default. Never send credentials.
+      task:
+        type: string
+        minLength: 1
+        maxLength: 12000
+        description: Self-contained task, constraints and acceptance criteria, without chat history.
+      project:
+        type: string
+        description: Exact absolute project root authorized for this profile. Required with files unless defaultProject
+          is set.
+      files:
+        type: array
+        maxItems: 160
+        items:
+          type: string
+        description: Explicit UTF-8 project-relative file names. No glob, secrets or hidden paths. Up to 768 KiB encoded
+          per call.
+      mode:
+        type: string
+        enum:
+        - report
+        - draft
+        - patch
+        description: report (default) returns findings. draft returns one complete file, patch a proposed git diff.
+          Long output and drafts go to temporary files for local review.
+- name: agent_revise
+  description: Correct a specific failed check on the original profile using the same taskId and input snapshot. Up
+    to two corrections. Stop on unchanged results or failure. No project writes.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - taskId
+    - feedback
+    properties:
+      taskId:
+        type: string
+        description: Task ID from agent_delegate in this MCP session.
+      feedback:
+        type: string
+        minLength: 1
+        maxLength: 4000
+        description: Failed criterion, concise sanitized evidence, and expected correction. No new materials or private
+          context.
+- name: agent_status
+  description: List subscription names and check local readiness. live=true sends a small billable arithmetic challenge
+    to the selected profile.
+  input_schema:
+    type: object
+    additionalProperties: false
+    properties:
+      profile:
+        type: string
+        description: Named subscription from agent_status. Omit for the configured default. Never send credentials.
+      live:
+        type: boolean
+        default: false
+- name: agent_workflow_start
+  description: Start the optional development workflow. The main agent performs client stages and owns file edits,
+    commands, verification and acceptance. When project, profile, or files supply a trusted project, the run also
+    opens a Work Buffer; pass buffer=false to opt out. Use agent_plan_update before leaving design review for Coding.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - task
+    properties:
+      task:
+        type: string
+        minLength: 1
+        maxLength: 12000
+      workflow:
+        type: string
+        enum:
+        - development
+        default: development
+      profile:
+        type: string
+        description: Named subscription from agent_status. Omit for the configured default. Never send credentials.
+      project:
+        type: string
+      files:
+        type: array
+        maxItems: 160
+        items:
+          type: string
+        description: Explicit UTF-8 project-relative file names. No glob, secrets or hidden paths. Up to 768 KiB encoded
+          per call.
+      buffer:
+        type: boolean
+        default: true
+- name: agent_workflow_step
+  description: Advance an active workflow. At a client stage, submit verdict and the required artifact or feedback.
+    At a worker stage, call with only runId to execute that stage once. A failed worker attempt consumes one of three
+    stage attempts.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - runId
+    properties:
+      runId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      verdict:
+        type: string
+        maxLength: 64
+      artifact:
+        type: string
+        maxLength: 262144
+      feedback:
+        type: string
+        maxLength: 4000
+- name: agent_workflow_status
+  description: Inspect one workflow run or list recent runs. Returns stage, plan, buffer, attempts, artifact summaries
+    and transition summaries. Does not send model requests.
+  input_schema:
+    type: object
+    additionalProperties: false
+    properties:
+      runId:
+        type: string
+        maxLength: 64
+- name: agent_workflow_cancel
+  description: Cancel an idle workflow run. Use MCP notifications/cancelled to abort a worker call already in progress.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - runId
+    properties:
+      runId:
+        type: string
+        minLength: 1
+        maxLength: 64
+- name: agent_job_start
+  description: Start one asynchronous session with 1 to 8 Worker assignments. One assignment is 1-to-1; multiple assignments
+    form 1-to-N with bounded concurrency. Each assignment locks its own subscription, model, capabilities and snapshot.
+    Default worker capabilities are empty. Returns immediately with sessionId and jobIds; use agent_job_wait to receive
+    doorbell events.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - goal
+    - project
+    - assignments
+    properties:
+      goal:
+        type: string
+        minLength: 1
+        maxLength: 12000
+      title:
+        type: string
+        maxLength: 200
+      project:
+        type: string
+        description: Exact trusted project root shared by all assignments and the project-local Work Buffer.
+      maxConcurrency:
+        type: integer
+        minimum: 1
+        maximum: 8
+        default: 2
+      maxRounds:
+        type: integer
+        minimum: 1
+        maximum: 12
+        default: 8
+      plan:
+        type: object
+        additionalProperties: false
+        required:
+        - items
+        description: Optional shared plan created before dispatch. Do not include assignment-private material.
+        properties:
+          title:
+            type: string
+            minLength: 1
+            maxLength: 200
+          items:
+            type: array
+            minItems: 1
+            maxItems: 100
+            items:
+              type: object
+              additionalProperties: false
+              required:
+              - id
+              - title
+              - owner
+              - acceptance
+              - status
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  maxLength: 32
+                  pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 200
+                owner:
+                  type: string
+                  enum:
+                  - main
+                  - worker
+                  - both
+                acceptance:
+                  type: string
+                  minLength: 1
+                  maxLength: 1000
+                status:
+                  type: string
+                  enum:
+                  - pending
+                  - in_progress
+                  - review
+                  - completed
+                  - blocked
+                  - failed
+                  - skipped
+                assignmentIds:
+                  type: array
+                  maxItems: 8
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                evidenceRefs:
+                  type: array
+                  maxItems: 16
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                note:
+                  type: string
+                  maxLength: 1000
+      assignments:
+        type: array
+        minItems: 1
+        maxItems: 8
+        items:
+          type: object
+          additionalProperties: false
+          required:
+          - task
+          properties:
+            id:
+              type: string
+              minLength: 1
+              maxLength: 40
+              pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+            task:
+              type: string
+              minLength: 1
+              maxLength: 12000
+            profile:
+              type: string
+              description: Named subscription from agent_status. Omit for the configured default. Never send credentials.
+            files:
+              type: array
+              maxItems: 160
+              items:
+                type: string
+              description: Explicit UTF-8 project-relative file names. No glob, secrets or hidden paths. Up to 768
+                KiB encoded per call.
+            mode:
+              type: string
+              enum:
+              - report
+              - draft
+              - patch
+              default: report
+            capabilityIds:
+              type: array
+              maxItems: 32
+              uniqueItems: true
+              items:
+                type: string
+                minLength: 1
+                maxLength: 64
+            grants:
+              type: array
+              maxItems: 32
+              items:
+                type: object
+                additionalProperties: false
+                required:
+                - id
+                - kind
+                - label
+                - description
+                properties:
+                  id:
+                    type: string
+                    minLength: 1
+                    maxLength: 64
+                  kind:
+                    type: string
+                    enum:
+                    - skill
+                    - mcp
+                    - plugin
+                  label:
+                    type: string
+                    minLength: 1
+                    maxLength: 120
+                  description:
+                    type: string
+                    minLength: 1
+                    maxLength: 500
+                  maxCalls:
+                    type: integer
+                    minimum: 1
+                    maximum: 16
+                    default: 1
+- name: agent_job_status
+  description: Inspect one async session or job, or list recent sessions. Returns statuses, doorbell summary, plan,
+    Work Buffer metadata and usage. Does not wait or call a model.
+  input_schema:
+    type: object
+    additionalProperties: false
+    properties:
+      sessionId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      jobId:
+        type: string
+        minLength: 1
+        maxLength: 64
+- name: agent_job_wait
+  description: Doorbell long-poll for Worker questions, capability requests, results and failures. Use even when the
+    host ignores notifications. Pass the returned leaseId to agent_job_reply. Supply the current focus and reply costs
+    to receive scheduling suggestions.
+  input_schema:
+    type: object
+    additionalProperties: false
+    properties:
+      sessionId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      jobId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      kinds:
+        type: array
+        maxItems: 16
+        items:
+          type: string
+          minLength: 1
+          maxLength: 40
+      timeoutMs:
+        type: integer
+        minimum: 0
+        maximum: 60000
+        default: 15000
+      leaseMs:
+        type: integer
+        minimum: 1000
+        maximum: 300000
+        default: 30000
+      focus:
+        type: object
+        additionalProperties: false
+        properties:
+          interruptible:
+            type: boolean
+            default: true
+          switchCost:
+            type: string
+            enum:
+            - low
+            - medium
+            - high
+            default: medium
+          costByKind:
+            type: object
+            additionalProperties:
+              type: string
+              enum:
+              - low
+              - medium
+              - high
+- name: agent_job_reply
+  description: 'Atomically resolve one doorbell event. Question: reply or takeover. Capability request: approve, deny
+    or takeover; approve may include a descriptor grant and sanitized result, but the service never executes tools.
+    Result: ack, feedback or takeover. Failure: retry or takeover. Only the main agent can grant capabilities.'
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - eventId
+    - action
+    properties:
+      eventId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      leaseId:
+        type: string
+        minLength: 1
+        maxLength: 64
+        description: Current wait lease. Required after redelivery. Recovered sessions only allow takeover or result
+          ack.
+      action:
+        type: string
+        enum:
+        - reply
+        - approve
+        - deny
+        - takeover
+        - ack
+        - feedback
+        - retry
+      content:
+        type: string
+        maxLength: 65536
+      grant:
+        type: object
+        additionalProperties: false
+        required:
+        - id
+        - kind
+        - label
+        - description
+        properties:
+          id:
+            type: string
+            minLength: 1
+            maxLength: 64
+          kind:
+            type: string
+            enum:
+            - skill
+            - mcp
+            - plugin
+          label:
+            type: string
+            minLength: 1
+            maxLength: 120
+          description:
+            type: string
+            minLength: 1
+            maxLength: 500
+          maxCalls:
+            type: integer
+            minimum: 1
+            maximum: 16
+            default: 1
+- name: agent_job_cancel
+  description: Cancel one assignment or all assignments in an async session. Waiting doorbell events are closed and
+    pending Worker calls are aborted. The final report and cleanup remain explicit through agent_work_finalize.
+  input_schema:
+    type: object
+    additionalProperties: false
+    properties:
+      sessionId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      jobId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      reason:
+        type: string
+        maxLength: 500
+- name: agent_capability_catalog
+  description: List capability descriptors explicitly declared in the service configuration. This reads no local plugin
+    directory, command, credential or environment value. Default Worker grants remain empty; the main agent must grant
+    descriptors per assignment.
+  input_schema:
+    type: object
+    additionalProperties: false
+    properties: {}
+- name: agent_work_buffer
+  description: List, read or append by sessionId. After restart use discover with the exact project and optional original
+    profile, then recover with the same fields and sessionId for local review, takeover and finalization. No model
+    requests or grants resume.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - action
+    properties:
+      action:
+        type: string
+        enum:
+        - list
+        - read
+        - append
+        - discover
+        - recover
+      project:
+        type: string
+        minLength: 1
+        maxLength: 4096
+      profile:
+        type: string
+        description: Named subscription from agent_status. Omit for the configured default. Never send credentials.
+      sessionId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      entryId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      assignmentId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      kind:
+        type: string
+        minLength: 1
+        maxLength: 40
+      actor:
+        type: string
+        enum:
+        - main
+        - worker
+        - system
+        default: main
+      visibility:
+        type: string
+        enum:
+        - shared
+        - assignment
+        - main
+        default: shared
+      title:
+        type: string
+        minLength: 1
+        maxLength: 200
+      content:
+        type: string
+        maxLength: 262144
+      summary:
+        type: string
+        maxLength: 1000
+      pinned:
+        type: boolean
+        default: false
+      refs:
+        type: array
+        maxItems: 16
+        items:
+          type: string
+          minLength: 1
+          maxLength: 64
+- name: agent_plan_update
+  description: Create or replace the main-agent-owned plan table. Use this after requirement brief/review, before
+    dispatching implementation. Items cover dispatch through acceptance and carry explicit status icons. A buffered
+    workflow cannot enter Coding without a non-empty plan.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - sessionId
+    - items
+    properties:
+      sessionId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      title:
+        type: string
+        minLength: 1
+        maxLength: 200
+        default: 本次任务计划
+      expectedRevision:
+        type: integer
+        minimum: 0
+      items:
+        type: array
+        minItems: 1
+        maxItems: 100
+        items:
+          type: object
+          additionalProperties: false
+          required:
+          - id
+          - title
+          - owner
+          - acceptance
+          - status
+          properties:
+            id:
+              type: string
+              minLength: 1
+              maxLength: 32
+              pattern: ^[A-Za-z0-9][A-Za-z0-9._-]*$
+            title:
+              type: string
+              minLength: 1
+              maxLength: 200
+            owner:
+              type: string
+              enum:
+              - main
+              - worker
+              - both
+            acceptance:
+              type: string
+              minLength: 1
+              maxLength: 1000
+            status:
+              type: string
+              enum:
+              - pending
+              - in_progress
+              - review
+              - completed
+              - blocked
+              - failed
+              - skipped
+            assignmentIds:
+              type: array
+              maxItems: 8
+              items:
+                type: string
+                minLength: 1
+                maxLength: 64
+            evidenceRefs:
+              type: array
+              maxItems: 16
+              items:
+                type: string
+                minLength: 1
+                maxLength: 64
+            note:
+              type: string
+              maxLength: 1000
+- name: agent_work_finalize
+  description: Finish an async job session after reviewing all results or taking over. The report includes the plan
+    and evidence. Cache cleanup follows a successful write. Nine-stage workflows finalize automatically.
+  input_schema:
+    type: object
+    additionalProperties: false
+    required:
+    - sessionId
+    - summary
+    properties:
+      sessionId:
+        type: string
+        minLength: 1
+        maxLength: 64
+      status:
+        type: string
+        enum:
+        - completed
+        - cancelled
+        - failed
+        default: completed
+      summary:
+        type: string
+        minLength: 1
+        maxLength: 4000
+      completed:
+        type: string
+        maxLength: 16000
+      verification:
+        type: string
+        maxLength: 16000
+      risks:
+        type: string
+        maxLength: 8000
